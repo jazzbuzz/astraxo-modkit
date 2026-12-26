@@ -36,7 +36,7 @@ This is a beta. Something looks wrong, or you have an idea? Tell us on [Discord]
 ## Start
 
 1. **[Download the ZIP](https://github.com/jazzbuzz/astraxo-modkit/releases/latest/download/Astra-XO-Modkit.zip)** and unpack it: right-click, **Extract All**.
-2. Open the folder and double-click **Astra XO Modkit**.
+2. Open the folder and double-click **Astra XO Modkit**, the file with our logo.
 
 The first start fetches Python and a few parts, about 50 MB, and checks each one. After that the modkit opens within seconds and works without the internet.
 Nothing is installed in Windows. You need Windows 10 or 11 with 64 bit.

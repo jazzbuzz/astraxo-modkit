@@ -1,5 +1,15 @@
 # Changes
 
+## 0.95.1
+
+26 December 2026
+
+- **Click a part to put it on, click it again to take it off.** The same for stickers, wraps, lights, engines, rims, roofs and whole kits.
+- **New since 0.95:** 28 cars in the showroom, 85 rims, 488 parts and 82 ready kits. One click and the whole car is done.
+- **A kit that goes off brings your old look back:** wheels, colours and height.
+- **Our logo is on the file you open.** Before it was a grey one with two gears.
+- **Also new since 0.95:** 81 paint finishes, 106 wraps, 468 stickers, 300 flags, 26 engines, and our Discord button at the top.
+
 ## 0.95.0
 
 26 December 2026
