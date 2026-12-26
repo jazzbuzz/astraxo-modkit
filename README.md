@@ -88,7 +88,7 @@ If anything goes wrong, the old version stays. Nothing about you or your cars is
 
 ## Good to know
 
-- The modkit is a garage. It does not put cars into a game.
+- The modkit is a editing garage. and it put cars into game.
 - Only use models you made or may use, and keep the maker's name with the car. The modkit fills it in when the file says who it was.
 - To remove it, delete the folder `%LOCALAPPDATA%\AstraXOModkit` and the shortcuts. Your cars are in `%LOCALAPPDATA%\VehicleForge\Projects`.
 
