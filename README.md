@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="pictures/banner.jpg" alt="Astra XO Modkit. Build your dream car." width="900">
+<img src="pictures/top.jpg" alt="Astra XO Modkit. Build your dream car." width="900">
 
 # Astra XO Modkit
 
