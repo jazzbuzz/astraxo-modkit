@@ -2,18 +2,26 @@
 
 Astra XO Modkit is made by JazzBuzz. It stands on the work of these people. Thank you.
 
-The program shows the same list under About.
+This file is written by `tools/release.py` from `modkit/brand.py` and `showroom/cars.json`.
 
 ## Programs, code and fonts
 
 | What | By | Used for | Licence |
 | --- | --- | --- | --- |
 | [Vehicle Forge](https://github.com/zexrox/vehicle-forge) | zexrox | The car engine that turns a 3D model into a game vehicle. The modkit is built on it. | GPL-3.0-only |
+| [Vise Forge](https://github.com/zexrox/vise-forge) | zexrox | The in-game menu that spawns installed cars. The modkit carries its source and builds it on your PC. | MIT |
+| [VISE](https://github.com/letilav0/VISE) | letilav0 | The menu and runtime Vise Forge comes from. | MIT |
+| [The frame rate fix](https://github.com/zexrox/vise-forge/pull/22) | T3ddyGrahams | Found out why the in-game menu cost a third of the frames, and wrote the fix this modkit builds on. | MIT |
+| [Dear ImGui](https://github.com/ocornut/imgui) | Omar Cornut | Draws the in-game menu. | MIT |
+| [Kerosene](https://github.com/ACDevkit/Kerosene) | ACDevkit and the Kerosene contributors | The lists of people and clothes in the in-game menu. | MIT |
+| [SixNG](https://github.com/holdmysocks/SixNG) | SixNG contributors | Reading your own game files, adapted by Vehicle Forge. | GPL-3.0-only |
 | [OpenRage](https://github.com/ragetools/openrage) | OpenRage contributors | Meshlet encoding used by the engine. | MIT |
 | [meshoptimizer](https://github.com/zeux/meshoptimizer) | Arseny Kapoulkine | Detail levels that keep the shape. | MIT |
 | [ufbx](https://github.com/ufbx/ufbx) | Samuli Raivio | FBX and OBJ import. | MIT |
 | [CodeWalker](https://github.com/dexyfex/CodeWalker) | dexyfex | Reads GTA 5 cars. Not part of the modkit: it is fetched from its own page the first time you bring in such a car. | Its own terms |
+| [Qt for Python](https://pypi.org/project/PySide6-Essentials/) | The Qt Company | The launcher setup window. Not part of the modkit: it is fetched from the Python package index the first time you open that window. | LGPL-3.0 |
 | [Draco and DracoPy](https://github.com/seung-lab/DracoPy) | Google and Seung Lab | Opens compressed GLB files. | Apache-2.0 |
+| [53 Rust packages](https://crates.io/) | Their authors | Read, resize and compress the pictures of your car. Every one is named in the file with their licences. | MIT, Apache-2.0 and others |
 | [mingw-w64 and GCC](https://www.mingw-w64.org/) | Their contributors | The code that starts the modkit's small helper programs. | ZPL-2.1 and GPL-3.0-or-later with the runtime exception |
 | [three.js](https://github.com/mrdoob/three.js) | three.js authors | The 3D view. | MIT |
 | [Preact, Signals and htm](https://github.com/preactjs/preact) | Preact contributors and Jason Miller | The interface. | MIT and Apache-2.0 |

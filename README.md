@@ -4,7 +4,7 @@
 
 # Astra XO Modkit
 
-### Build your dream car. A free garage for your PC.
+### Build your dream car. Drive it in GTA VI.
 
 [![Version](https://img.shields.io/github/v/release/jazzbuzz/astraxo-modkit?style=for-the-badge&label=version&color=7b5cff)](https://github.com/jazzbuzz/astraxo-modkit/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/jazzbuzz/astraxo-modkit/total?style=for-the-badge&label=downloads&color=2dd4bf)](https://github.com/jazzbuzz/astraxo-modkit/releases)
@@ -12,9 +12,9 @@
 
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-1f1530?style=flat-square)](#start)
 [![Auto update](https://img.shields.io/badge/updates-automatic-1f1530?style=flat-square)](#it-keeps-itself-up-to-date)
-[![License](https://img.shields.io/badge/license-free%20to%20use-1f1530?style=flat-square)](#thanks-and-licence)
+[![License](https://img.shields.io/badge/license-GPL--3.0-1f1530?style=flat-square)](#thanks-and-licence)
 
-<a href="https://github.com/jazzbuzz/astraxo-modkit/releases/latest/download/Astra-XO-Modkit.zip"><img src="https://img.shields.io/badge/%E2%AC%87%20DOWNLOAD-Windows%20.zip-ff4f9a?style=for-the-badge" alt="Download for Windows" height="50"></a>
+<a href="https://github.com/jazzbuzz/astraxo-modkit/releases/latest/download/Astra-XO-Modkit.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20DOWNLOAD-Windows%20.exe-ff4f9a?style=for-the-badge" alt="Download for Windows" height="50"></a>
 
 ### 💬 Come to our Discord
 
@@ -35,13 +35,15 @@ This is a beta. Something looks wrong, or you have an idea? Tell us on [Discord]
 
 ## Start
 
-1. **[Download the ZIP](https://github.com/jazzbuzz/astraxo-modkit/releases/latest/download/Astra-XO-Modkit.zip)** and unpack it: right-click, **Extract All**.
-2. Open the folder and double-click **Astra XO Modkit**, the file with our logo.
+1. **[Download Astra-XO-Modkit.exe](https://github.com/jazzbuzz/astraxo-modkit/releases/latest/download/Astra-XO-Modkit.exe)**. It is one single file, about 170 MB.
+2. Double-click it. That is all.
 
 The first start fetches Python and a few parts, about 50 MB, and checks each one. After that the modkit opens within seconds and works without the internet.
-Nothing is installed in Windows. You need Windows 10 or 11 with 64 bit.
+It puts a shortcut on your desktop. Nothing is installed in Windows. You need Windows 10 or 11 with 64 bit.
 
-Windows may ask once whether you want to run the file, because it is not signed. Choose **Run**, or **More info** and then **Run anyway**.
+Windows may ask once whether you want to run the file, because it is not signed. Choose **More info** and then **Run anyway**.
+
+You like a ZIP better? [Here it is](https://github.com/jazzbuzz/astraxo-modkit/releases/latest/download/Astra-XO-Modkit.zip): unpack it and double-click **Astra XO Modkit** in the folder.
 
 ## What you can do
 
@@ -81,6 +83,27 @@ Windows may ask once whether you want to run the file, because it is not signed.
 - 🎁 **Share your car as one file**, or save it as a 3D model for Blender and other programs.
 - 📖 **Guides are built in**, with undo, search and a quick look around.
 
+## Put your car into GTA VI (trial)
+
+Press **Put in game**. The first time, a setup asks for your launcher and your GTA VI folder and prepares a copy of the launcher that can load cars. Your launcher and your game stay as they are. After that it is one button per car: check, build, review, install. In the game press F4, then Vehicle Menu, Vehicle Spawner, Spawn and enter.
+
+> **This part is a trial.** Every step up to the build is checked on a PC without the game. We have not driven a finished car in GTA VI yet. Try it, and tell us on [Discord](https://discord.gg/vmpcVMerAN) what happens.
+
+You need your own copy of GTA VI for PC, version 1.0.2.1, and one of these launchers:
+
+| Launcher | Versions | What Vehicle Forge reports |
+| --- | --- | --- |
+| Vodka | 0.7.2, 0.8.1, 0.9.0 | Tested, driving included |
+| Vodka | 0.7.7, 0.8.0 | Cars load, driving not tested |
+| Vodka | 0.7.3 to 0.7.6 | Experimental |
+| LARP More Better | 0.8.1 | Tested, driving included, best with a controller |
+| PascalVODKA | 0.7.8 to 0.9.10 | Experimental |
+
+- Preparing a launcher builds it from its source. That needs Git, Rust, CMake and Microsoft's C++ Build Tools, all free. The setup names the ones that are missing.
+- The source pages of Vodka and PascalVODKA were closed when we looked in December 2026. For these two, the setup needs a source folder you already have. LARP More Better could still be downloaded.
+- The setup copies one file of the game, about 4.5 GB. You choose the drive.
+- **Mods are for playing alone.** Never go online with a changed game.
+
 ## It keeps itself up to date
 
 New versions arrive by themselves: the modkit looks here at every start and every hour, fetches a newer version, checks it and puts it in place.
@@ -88,21 +111,18 @@ If anything goes wrong, the old version stays. Nothing about you or your cars is
 
 ## Good to know
 
-- The modkit is a editing garage. and it put cars into game.
+- The modkit is an editing garage, and it puts cars into the game.
 - Only use models you made or may use, and keep the maker's name with the car. The modkit fills it in when the file says who it was.
 - To remove it, delete the folder `%LOCALAPPDATA%\AstraXOModkit` and the shortcuts. Your cars are in `%LOCALAPPDATA%\VehicleForge\Projects`.
 
 ## Thanks and licence
 
-Astra XO Modkit is made by JazzBuzz and is **free to use**: build your cars, show them, and drive them in your own game.
-You may not copy, sell, take apart or change and share the program or its parts, rims, stickers, pictures and cars
-([the terms](LICENSE-ASTRA-XO.txt)).
-
-It works together with [Vehicle Forge](https://github.com/zexrox/vehicle-forge) by zexrox, which is free software under the
-[GNU GPL, version 3](vehicle-forge/LICENSE) and runs as its own program. **Its full source is here**, in the folder
-[vehicle-forge](vehicle-forge), and in the download, with the list of our changes in [UPSTREAM.md](vehicle-forge/UPSTREAM.md).
+Astra XO Modkit is made by JazzBuzz. Since version 0.96.0 it is free software under the [GNU GPL, version 3](LICENSE), and its whole source is inside the download.
+It is built on [Vehicle Forge](https://github.com/zexrox/vehicle-forge) by zexrox, © 2026, under the same licence. Our changes to it are listed in [UPSTREAM.md](UPSTREAM.md).
 
 Everybody whose work is in here is named in [CREDITS.md](CREDITS.md), and every licence in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-24 of the 28 showroom cars are under CC BY 4.0, the other four are ours.
+24 of the 28 showroom cars are under CC BY 4.0. The other four are made by JazzBuzz, all rights reserved.
+
+The garage versions 0.9.0 to 0.95.1 had [their own terms](LICENSE-ASTRA-XO.txt). The folder [vehicle-forge](vehicle-forge) is the source that belongs to them.
 
 This is a fan project. It is not made or approved by Rockstar Games or Take-Two Interactive, and it contains no files of any game.

@@ -1,0 +1,72 @@
+# Vehicle Forge in this repository
+
+The folder `engine` is [Vehicle Forge](https://github.com/zexrox/vehicle-forge) by zexrox, GPL-3.0-only, at revision
+`08246b9cc8b062ef3d542cd7403f879e65134fc0` from 24 December 2026. Every file is byte for byte the same as there, except for
+the ones below. They were changed on 24 and 25 December 2026 for Astra XO Modkit.
+
+## Changed files
+
+| File in `engine` | What changed |
+| --- | --- |
+| `compiler/complex_drawable.py` | Uses the detail levels of `compiler/detail.py` when a project asks for them, also when a middle or far version vanishes because everything in it is smaller than the allowed error. Parts exported in tiny units no longer count as flat. Imports get proper damage records, see the next row |
+| `compiler/donor_deformation.py` | Body, glass and lamps take their damage records from their own joint of the donor. Before, they could inherit those of a door and swing with it after a light impact (found by T3ddyGrahams, [pull request 29](https://github.com/zexrox/vehicle-forge/pull/29)). The search is faster, with the same result |
+| `compiler/glb_geometry.py` | Reads numbers in one call, about ten times faster, with the same result |
+| `compiler/light_assignments.py` | Reads each part and picture once instead of once per lamp. New: `prepared()` for cars that bring their burning lamps as surfaces of their own |
+| `compiler/emitter_layout.py` | Takes the places of such prepared lamps |
+| `compiler/material_pixels.py`, `compiler/vehicle_lighting.py` | Faster search for lamps, with the same result |
+| `research/import_reference_vehicle.py` | Uses `prepared()` |
+| `studio/viewport.py`, `fit_scene.py`, `import_rules.py`, `occupant_pose.py`, `offline_passenger.py` | Two helpers moved to `studio/scene_arrays.py`, so that measuring a car no longer needs Qt and OpenGL |
+| `tools/setup_sources.py` | Takes the in-game menu from `tools/companion`. Asks for a launcher's version by its number when no branch leads to it any more |
+| `tools/managed_git.py` | Says so when a source page is closed |
+| `tests/test_donor_deformation.py`, `tests/test_emitter_layout.py` | Tests for the changes above |
+| `vehicle_runtime/library.py` | A car can be taken out of the game although another installed one is damaged or outdated. Before, one bad car blocked every way out |
+| `vehicle_runtime/launcher_link.py` | The helper behind the launcher's Play button remembers where it was made. It is made again when that place or the helper itself is gone |
+| `vehicle_runtime/runners.py` | A damaged note about the chosen launcher, or a launcher that was removed, no longer blocks choosing another one |
+| `vehicle_runtime/runner_storage.py` | “Start the game” works with a LARP More Better that was used before. It stopped with an error, because that launcher keeps its settings in a file of its own |
+| `studio/launcher_play.py` | Its message window uses the plain words of `modkit/words.py` |
+| `.gitignore` | Lets Git keep the picture encoder, the only `.exe` that comes along |
+
+## Added files
+
+| File in `engine` | What it is |
+| --- | --- |
+| `compiler/detail.py` | Detail levels that keep the shape, made with meshoptimizer |
+| `studio/scene_arrays.py` | The two helpers from `studio/viewport.py` |
+| `tests/test_prepared_lamps.py` | Tests for the prepared lamps |
+| `tools/companion/` | The source of the in-game menu Vise Forge with the frame rate fix, see its README |
+| `tools/vehicle-texture-dictionary.exe` | The picture encoder, built by `tools/make_encoder.py` from the unchanged source in `compiler/texture_dictionary`, with its licences next to it |
+
+## Left out
+
+`research/historical`, `.github`, `.portwatch` and `AGENTS.md`. The modkit does not use them.
+
+The download leaves out some more that only developers need: the engine's tests, example cars and screenshots. The list is in `tools/release.py`.
+
+## How the modkit uses the engine
+
+Everything goes through `modkit/engine.py`. A car is a normal Vehicle Forge project in the same folder, with one extra
+part called `modkit` that the classic Studio ignores. For a build, `Car.prepare()` writes a copy with paint, decals,
+parts, wheels and lamps worked into the 3D model, and hands it to the engine's own worker. The setup window for the launcher is the
+one of Vehicle Forge.
+
+## Taking over a new version
+
+Git brings the changes of a newer Vehicle Forge into the folder and keeps ours. In the folder of this repository:
+
+```
+git fetch https://github.com/zexrox/vehicle-forge main
+git diff --binary --output=new.patch 08246b9cc8b062ef3d542cd7403f879e65134fc0 FETCH_HEAD -- . :!research/historical :!.github :!.portwatch :!AGENTS.md
+git apply --3way --directory=engine new.patch
+```
+
+The long number is the revision at the top of this file. `git apply` ends with an error when something could not be merged by itself.
+That is normal: `git status` lists those files as `UU`, with both versions marked inside. Remove `new.patch` afterwards.
+
+Then:
+
+1. Solve the conflicts in the files above. If zexrox has fixed the same thing, take that version.
+2. Run `tools/test_engine.py` and the tests in `tests`.
+3. If `compiler/texture_dictionary` changed, run `tools/make_encoder.py`.
+4. If Vise Forge got its own fix for the frame rate, or is not needed any more, remove `tools/companion` and the change in
+   `tools/setup_sources.py`, and look at `modkit/menu.py`.
+5. Write the new revision at the top of this file and into the command above.

@@ -1,5 +1,14 @@
 # Changes
 
+## 0.96.0
+
+27 December 2026
+
+- **Put your car into GTA VI (trial).** The button Put in game is now in the version for everybody. We have not driven a finished car in the game yet, so tell us how it goes.
+- **One file to download.** Astra-XO-Modkit.exe is the whole modkit. Double-click it, that is all.
+- **It still updates itself.** You have an older version? It becomes this one, and your cars stay.
+- **Open source.** The modkit is now under the GNU GPL, version 3, with its whole source in the download.
+
 ## 0.95.1
 
 26 December 2026
