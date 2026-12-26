@@ -1,18 +1,21 @@
 # Licences of all parts
 
-Astra XO Modkit is GPL-3.0-only, see [LICENSE](LICENSE). It contains and uses the work of others. Who they are is in
-[CREDITS.md](CREDITS.md). This file says which licence covers what, and where its text is.
+Astra XO Modkit itself is made by JazzBuzz and is free to use, see [LICENSE-ASTRA-XO.txt](LICENSE-ASTRA-XO.txt). It runs
+one separate program, Vehicle Forge, and uses the work of others. Who they are is in [CREDITS.md](CREDITS.md). This file
+says which licence covers what, and where its text is.
 
 ## Inside the download
 
 | Part | Where | Licence | Text |
 | --- | --- | --- | --- |
-| Parts of Vehicle Forge, © 2026 zexrox | `engine` | GPL-3.0-only | `engine/LICENSE`. Our changes: [UPSTREAM.md](UPSTREAM.md) |
-| Code adapted from OpenRage | `engine/compiler` | MIT | `engine/compiler/OpenRage-LICENSE.txt` |
-| meshoptimizer, ufbx and the start code of mingw-w64 | `native/vendor`, `bin/astra_mesh.dll` | MIT, ZPL-2.1 | `bin/LICENSES.txt` |
+| The program itself and its art (parts, rims, stickers, pictures, our four showroom cars) | `modkit`, `web`, `bin/astra_mesh.dll` | © 2026 JazzBuzz, free to use, not for copying or resale | [LICENSE-ASTRA-XO.txt](LICENSE-ASTRA-XO.txt) |
+| Vehicle Forge, © 2026 zexrox, as its own program | `vehicle-forge` | GPL-3.0-only | `vehicle-forge/LICENSE`. Our changes: [vehicle-forge/UPSTREAM.md](vehicle-forge/UPSTREAM.md) |
+| Code adapted from OpenRage | `vehicle-forge/compiler` | MIT | `vehicle-forge/compiler/OpenRage-LICENSE.txt` |
+| meshoptimizer, ufbx and the start code of mingw-w64 | built into `bin/astra_mesh.dll` | MIT, ZPL-2.1 | `bin/LICENSES.txt` |
 | three.js, Preact, Signals and htm | `web/vendor` | MIT, Apache-2.0 | `web/vendor/LICENSES.txt` |
 | The typefaces Archivo and Onest | `web/fonts` | OFL-1.1 | `web/fonts/Archivo-OFL.txt`, `web/fonts/Onest-OFL.txt` |
-| The 15 showroom cars | `showroom` | CC BY 4.0 | [creativecommons.org/licenses/by/4.0](https://creativecommons.org/licenses/by/4.0/). Makers, sources and changes: [CREDITS.md](CREDITS.md) |
+| The flags of flag-icons, © 2013 Panayiotis Lipiridis | `web/flags/set`, `web/img/flags` | MIT | `web/flags/set/LICENSE` |
+| 24 of the 28 showroom cars | `showroom` | CC BY 4.0 | [creativecommons.org/licenses/by/4.0](https://creativecommons.org/licenses/by/4.0/). Makers, sources and changes: [CREDITS.md](CREDITS.md) |
 
 The look and the name come from Astra XO by JazzBuzz (https://github.com/jazzbuzz/astraxo-gta6-save-editor) - Discord: https://discord.gg/vmpcVMerAN
 

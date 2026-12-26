@@ -1,5 +1,16 @@
 # Changes
 
+## 0.95.0
+
+26 December 2026
+
+- **28 cars in the showroom.** New from the desert: the V8, the 98, the Shas, the five-door wagon, the big yellow box and the open red classic.
+- **85 rims and 488 parts.** Every part follows the shape of your car. Move it, turn it, make it bigger. Or draw your own rim.
+- **82 ready kits.** One click and the whole car is done.
+- **81 paint finishes, 106 wraps, 43 camouflages and 468 stickers.** Make your own sticker from any picture.
+- **300 flags** that move in the wind, lights that change their colour, pictures on the glass, open roofs, 26 engines and nitrous.
+- **Join our Discord:** the button is always at the top. And the modkit looks for a new version every hour.
+
 ## 0.9.0
 
 26 December 2026

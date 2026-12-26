@@ -1,0 +1,26 @@
+Astra XO Modkit - Licence
+
+© 2026 JazzBuzz, Astra XO. All rights reserved.
+
+You may:
+- use the program for free;
+- show pictures and videos of the cars you build;
+- use the cars you build in your own game.
+
+You may not:
+- copy, take out, change and share, or sell the program or any part of it;
+- copy, take out or sell its parts, rims, stickers, pictures, 3D cars or other art.
+
+This licence covers Astra XO Modkit itself — our own program and our own art.
+
+Two other things in this download are NOT ours and keep their own licences, which stay with them:
+- the Vehicle Forge program in the folder "vehicle-forge": free software under the GNU GPL,
+  version 3, © 2026 zexrox. Its source, its LICENSE and the list of our changes are in that
+  folder. You have every right the GPL gives you over that program.
+- the showroom cars of other makers: each under CC BY 4.0, with its maker named in CREDITS.md.
+  The cars made by JazzBuzz belong to Astra XO Modkit.
+
+The names of everyone else whose work helped build the program are in CREDITS.md, and the
+smallest parts' own licences are listed in THIRD_PARTY_NOTICES.md.
+
+Astra XO Modkit by JazzBuzz - https://github.com/jazzbuzz/astraxo-modkit - Discord: https://discord.gg/vmpcVMerAN
