@@ -1,14 +1,13 @@
 {
-  "version": "0.95.0",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.95.0/Astra-XO-Modkit.zip",
-  "size": 164017272,
-  "sha256": "b16aa61ba8871ffa74d1c97ee2456349f825911d90eb225b71e8a073738a030c",
+  "version": "0.95.1",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.95.1/Astra-XO-Modkit.zip",
+  "size": 164095026,
+  "sha256": "8920aa4269bf1fcea93c2f0967868146767d8b6f5f73744093f82c836c713493",
   "news": [
-    "28 cars in the showroom. New from the desert: the V8, the 98, the Shas, the five-door wagon, the big yellow box and the open red classic.",
-    "85 rims and 488 parts. Every part follows the shape of your car. Move it, turn it, make it bigger. Or draw your own rim.",
-    "82 ready kits. One click and the whole car is done.",
-    "81 paint finishes, 106 wraps, 43 camouflages and 468 stickers. Make your own sticker from any picture.",
-    "300 flags that move in the wind, lights that change their colour, pictures on the glass, open roofs, 26 engines and nitrous.",
-    "Join our Discord: the button is always at the top. And the modkit looks for a new version every hour."
+    "Click a part to put it on, click it again to take it off. The same for stickers, wraps, lights, engines, rims, roofs and whole kits.",
+    "New since 0.95: 28 cars in the showroom, 85 rims, 488 parts and 82 ready kits. One click and the whole car is done.",
+    "A kit that goes off brings your old look back: wheels, colours and height.",
+    "Our logo is on the file you open. Before it was a grey one with two gears.",
+    "Also new since 0.95: 81 paint finishes, 106 wraps, 468 stickers, 300 flags, 26 engines, and our Discord button at the top."
   ]
 }
