@@ -6,8 +6,8 @@
 
 ### Build your dream car. Drive it in GTA VI.
 
-[![Version](https://img.shields.io/github/v/release/jazzbuzz/astraxo-modkit?style=for-the-badge&label=version&color=7b5cff)](https://github.com/jazzbuzz/astraxo-modkit/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/jazzbuzz/astraxo-modkit/total?style=for-the-badge&label=downloads&color=2dd4bf)](https://github.com/jazzbuzz/astraxo-modkit/releases)
+[![Version](https://img.shields.io/github/v/release/jazzbuzz/astraxo-modkit?style=for-the-badge&label=version&color=7b5cff&cacheSeconds=300)](https://github.com/jazzbuzz/astraxo-modkit/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/jazzbuzz/astraxo-modkit/total?style=for-the-badge&label=downloads&color=2dd4bf&cacheSeconds=300)](https://github.com/jazzbuzz/astraxo-modkit/releases)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/vmpcVMerAN)
 
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-1f1530?style=flat-square)](#start)
