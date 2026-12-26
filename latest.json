@@ -1,13 +1,12 @@
 {
-  "version": "0.95.1",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.95.1/Astra-XO-Modkit.zip",
-  "size": 164095026,
-  "sha256": "8920aa4269bf1fcea93c2f0967868146767d8b6f5f73744093f82c836c713493",
+  "version": "0.96.0",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.96.0/Astra-XO-Modkit.zip",
+  "size": 168047083,
+  "sha256": "7b4447c8a9137e541aa8fa7da46725fb3fc769a1dfaaeef083e9548a18c5a797",
   "news": [
-    "Click a part to put it on, click it again to take it off. The same for stickers, wraps, lights, engines, rims, roofs and whole kits.",
-    "New since 0.95: 28 cars in the showroom, 85 rims, 488 parts and 82 ready kits. One click and the whole car is done.",
-    "A kit that goes off brings your old look back: wheels, colours and height.",
-    "Our logo is on the file you open. Before it was a grey one with two gears.",
-    "Also new since 0.95: 81 paint finishes, 106 wraps, 468 stickers, 300 flags, 26 engines, and our Discord button at the top."
+    "Put your car into GTA VI (trial). The button Put in game is now in the version for everybody. We have not driven a finished car in the game yet, so tell us how it goes.",
+    "One file to download. Astra-XO-Modkit.exe is the whole modkit. Double-click it, that is all.",
+    "It still updates itself. You have an older version? It becomes this one, and your cars stay.",
+    "Open source. The modkit is now under the GNU GPL, version 3, with its whole source in the download."
   ]
 }
