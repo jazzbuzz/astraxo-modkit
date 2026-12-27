@@ -1,5 +1,12 @@
 # Changes
 
+## 0.98.1
+
+- **You can put cars in the game again.** Version 0.98.0 stopped with “The launcher on this PC is not completely prepared”, with every launcher. That was our mistake, not yours.
+- **Six showroom cars work again:** Dune King V8, Dune King 98, Sand Hauler Shas, Sand Hauler Wagon, Fastback ’67 and Trail Jumper stopped while they were built for the game.
+- **Changing a key in your launcher** no longer locks the modkit with “Your GTA VI files changed since the setup”. Your keys come along into the game with your cars.
+- **Drum brakes and small brake calipers** no longer stop a car on its way into the game.
+
 ## 0.98.0
 
 - **Every launcher works, just as it is.** Vodka, Vodka Continued, PascalVODKA, LARP More Better, Jaxe, Tequila, LarpCity and others of that kind.

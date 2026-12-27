@@ -25,6 +25,9 @@ the ones below. They were changed from 24 to 27 December 2026 for Astra XO Modki
 | `vehicle_runtime/direct.py`, `families.py`, `core.py`, `processes.py`, `tight_pack.py` | Ours. The original launcher in a private copy with cars, who is who among the launchers, a small helper for it, the question what runs right now without `tasklist.exe`, and the start file packed on all cores |
 | `vehicle_runtime/forge_package.py`, `stock_vfs.py`, `layered_startup.py` | From Vehicle Forge `b1e9ac99`: the package of Vise Forge (shortened from `player.py`), the cars as loose files, and what is added to the game's list. The last two are unchanged |
 | `vehicle_runtime/startup.py`, `runners.py`, `reference_host.py`, `runner_storage.py`, `game_environment.py`, `tools/build_runner.py` | Know the private copies, and ask `processes.py` what runs |
+| `vehicle_runtime/game_environment.py`, `shared_game.py` | What a launcher writes beside the game, `bindings.ini` with the keys for example, is not a change of the game. The view gets a copy of the newest one before every start |
+| `compiler/native_preflight.py` | A car may have no brake calipers, or none in the far tier. Only the four wheels have to be there |
+| `studio/build_worker.py` | Makes no Play command and no window of LARP More Better for a private copy, the modkit starts those |
 | `vehicle_runtime/launcher_link.py` | The helper behind the launcher's Play button remembers where it was made. It is made again when that place or the helper itself is gone |
 | `vehicle_runtime/runners.py` | A damaged note about the chosen launcher, or a launcher that was removed, no longer blocks choosing another one |
 | `vehicle_runtime/runner_storage.py` | “Start the game” works with a LARP More Better that was used before. It stopped with an error, because that launcher keeps its settings in a file of its own |
