@@ -1,5 +1,15 @@
 # Changes
 
+## 0.96.1
+
+27 December 2026
+
+- **The modkit always starts on My garage.** Also when it is still empty: then a car from the showroom waits there, ready to take.
+- **Every car in My garage has a bin.** Point at the card of the car and press it. Pressed by mistake? Press Bring it back.
+- **Find free cars online opens GTA5-Mods.com.** Download a car there and drop it on the modkit. The button is under Add a car.
+- **New since 0.96: put your car into GTA VI (trial).** Build your car and press Put in game. We have not driven a finished car in the game yet, so tell us how it goes.
+- **Also new since 0.96:** the whole modkit is one file to download, and it is open source.
+
 ## 0.96.0
 
 27 December 2026
