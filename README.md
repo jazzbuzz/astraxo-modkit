@@ -112,7 +112,8 @@ You need your own copy of GTA VI for PC, version 1.0.2.1, and one of these launc
 | PascalVODKA | 0.7.8 to 0.9.10 | Experimental |
 
 - Preparing a launcher builds it from its source. That needs Git, Rust, CMake and Microsoft's C++ Build Tools, all free. The setup names the ones that are missing.
-- The source pages of Vodka and PascalVODKA were closed when we looked in December 2026. For these two, the setup needs a source folder you already have. LARP More Better could still be downloaded.
+- The source pages of Vodka and PascalVODKA were closed when we looked in December 2026. For these two, the setup needs a source folder you already have. LARP More Better could still be downloaded, so the setup makes version 0.8.1 of it for your cars, whichever launcher you play with. It has saves of its own.
+- The modkit finds LARP More Better and Vodka by itself in most cases, on any drive. For that it reads folder names on your PC. If yours is missing, choose its folder in the setup.
 - The setup copies one file of the game, about 4.5 GB. You choose the drive.
 - **Mods are for playing alone.** Never go online with a changed game.
 

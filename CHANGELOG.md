@@ -1,5 +1,14 @@
 # Changes
 
+## 0.97.2
+
+27 December 2026
+
+- **The setup under Put in game opens again.** On a PC that wasn't set up yet it stopped with an error. That was our mistake.
+- **LARP More Better is found,** wherever you unpacked it, on any drive. Until now the modkit only looked for Vodka.
+- **The launcher that still works is chosen for you.** Vodka's and PascalVODKA's source pages are closed, so the setup makes LARP More Better 0.8.1 for your cars. Your own launcher stays as it is.
+- **You can choose the folder of your launcher yourself** in the setup, also when nothing was found.
+
 ## 0.97.1
 
 27 December 2026
