@@ -1,14 +1,12 @@
 {
-  "version": "0.97.1",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.97.1/Astra-XO-Modkit.zip",
-  "size": 181580666,
-  "sha256": "453de6265eda254d05a1670572ba24960a1ee4c759cf61dc4938d83e0864fc10",
+  "version": "0.97.2",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.97.2/Astra-XO-Modkit.zip",
+  "size": 181586900,
+  "sha256": "379b2a2beb023a53bdcd34da70ae08545eed19ad098acbbc0df46501bb9536ab",
   "news": [
-    "Your car in the game looks more like the one here. Put each of your cars into the game once more for it.",
-    "Strong colours. They came out washed, because every part had taken over shine and dirt from the game's own car.",
-    "Tyres you can see. They were as black as the shadow under the car. Now they look like rubber, and you see how wide you made them.",
-    "Every glass style shows, also galaxy, banners and words on the windscreen.",
-    "Hologram and oil have full colours in the game instead of pale ones.",
-    "Wheels that stand right. Under Wheel size you see how your tyres stand in the game, and Fit the road puts them right."
+    "The setup under Put in game opens again. On a PC that wasn't set up yet it stopped with an error. That was our mistake.",
+    "LARP More Better is found, wherever you unpacked it, on any drive. Until now the modkit only looked for Vodka.",
+    "The launcher that still works is chosen for you. Vodka's and PascalVODKA's source pages are closed, so the setup makes LARP More Better 0.8.1 for your cars. Your own launcher stays as it is.",
+    "You can choose the folder of your launcher yourself in the setup, also when nothing was found."
   ]
 }
