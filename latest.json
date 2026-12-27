@@ -1,14 +1,12 @@
 {
-  "version": "0.98.0",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.98.0/Astra-XO-Modkit.zip",
-  "size": 181626097,
-  "sha256": "7fba721985970a5ca08ae380a0495860e71413934cd4065283d1cfe4ed3bfc4c",
+  "version": "0.98.1",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.98.1/Astra-XO-Modkit.zip",
+  "size": 181628280,
+  "sha256": "58fdc8cef5822e67c8c3a98cf6d98385f008bbe7efbcfe53aa9903a56b527618",
   "news": [
-    "Every launcher works, just as it is. Vodka, Vodka Continued, PascalVODKA, LARP More Better, Jaxe, Tequila, LarpCity and others of that kind.",
-    "A setup without other tools. It takes about a minute. No Git, no Rust, no CMake, no C++, and no “The source code is missing” any more.",
-    "Your saves go on. The game with your cars uses the saves and settings of your launcher.",
-    "Change the launcher whenever you like. Under Put in game every launcher on your PC has one button. A few seconds later your cars are there, too.",
-    "A new version of your launcher shows up on that list by itself. If something is wrong with it, you can go back.",
-    "LARP More Better 0.9: your cars drive in version 0.8.1 of it, with your own saves. The setup gets that one from its makers' page."
+    "You can put cars in the game again. Version 0.98.0 stopped with “The launcher on this PC is not completely prepared”, with every launcher. That was our mistake, not yours.",
+    "Six showroom cars work again: Dune King V8, Dune King 98, Sand Hauler Shas, Sand Hauler Wagon, Fastback ’67 and Trail Jumper stopped while they were built for the game.",
+    "Changing a key in your launcher no longer locks the modkit with “Your GTA VI files changed since the setup”. Your keys come along into the game with your cars.",
+    "Drum brakes and small brake calipers no longer stop a car on its way into the game."
   ]
 }
