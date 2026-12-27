@@ -1,13 +1,14 @@
 {
-  "version": "0.96.1",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.96.1/Astra-XO-Modkit.zip",
-  "size": 168047453,
-  "sha256": "61dcfda7914f1ebc5f0987f153b902d56dcdcca5a689083c47f25d4b83d18ba1",
+  "version": "0.97.0",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.97.0/Astra-XO-Modkit.zip",
+  "size": 181569629,
+  "sha256": "57a1c3fe1ed28395d5f43173fee233969ffe97032fe8ee673a592939b7a90b0f",
   "news": [
-    "The modkit always starts on My garage. Also when it is still empty: then a car from the showroom waits there, ready to take.",
-    "Every car in My garage has a bin. Point at the card of the car and press it. Pressed by mistake? Press Bring it back.",
-    "Find free cars online opens GTA5-Mods.com. Download a car there and drop it on the modkit. The button is under Add a car.",
-    "New since 0.96: put your car into GTA VI (trial). Build your car and press Put in game. We have not driven a finished car in the game yet, so tell us how it goes.",
-    "Also new since 0.96: the whole modkit is one file to download, and it is open source."
+    "The front right wheel is back. It was missing in the game. We found the fault: put each of your cars into the game once more, then it is built the right way.",
+    "83 gadgets for your car (trial). Guns, lasers, rockets, flamethrowers, water, saw blades and plain fun. In the game, G fires. Tell us how they do in yours.",
+    "Added: everything on your car in one list. Switch a thing off, throw it away, or go back in the history to how the car was before.",
+    "New versions show themselves. A loading screen says how far it is, then the modkit restarts by itself and your car is open again.",
+    "Wheels from 40 to 400 %. They follow the slider, and one click makes them low, fat, stretched, monster or giant.",
+    "Every paint shows your stickers. Hologram, chameleon and five others hid them here, while the game showed them."
   ]
 }
