@@ -1,5 +1,17 @@
 # Changes
 
+## 0.97.1
+
+27 December 2026
+
+- **Your car in the game looks more like the one here.** Put each of your cars into the game once more for it.
+- **Strong colours.** They came out washed, because every part had taken over shine and dirt from the game's own car.
+- **Tyres you can see.** They were as black as the shadow under the car. Now they look like rubber, and you see how wide you made them.
+- **Every glass style shows,** also galaxy, banners and words on the windscreen.
+- **Hologram and oil** have full colours in the game instead of pale ones.
+- **Wheels that stand right.** Under **Wheel size** you see how your tyres stand in the game, and **Fit the road** puts them right.
+- **Rims from the modkit drive in the game.** We have seen it now, so the old warning is gone.
+
 ## 0.97.0
 
 27 December 2026

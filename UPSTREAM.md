@@ -9,6 +9,7 @@ the ones below. They were changed from 24 to 27 December 2026 for Astra XO Modki
 | File in `engine` | What changed |
 | --- | --- |
 | `compiler/complex_drawable.py` | Uses the detail levels of `compiler/detail.py` when a project asks for them, also when a middle or far version vanishes because everything in it is smaller than the allowed error. Parts exported in tiny units no longer count as flat. Imports get proper damage records, see the next row. Imported wheels: see “The wheel corrections” |
+| `compiler/native_materials.py`, `compiler/automotive.py` | Clean materials, and a new role `film` for a picture on a window. See “The materials” |
 | `compiler/donor_deformation.py` | Body, glass and lamps take their damage records from their own joint of the donor. Before, they could inherit those of a door and swing with it after a light impact (found by T3ddyGrahams, [pull request 29](https://github.com/zexrox/vehicle-forge/pull/29)). The search is faster, with the same result |
 | `compiler/glb_geometry.py` | Reads numbers in one call, about ten times faster, with the same result |
 | `compiler/light_assignments.py` | Reads each part and picture once instead of once per lamp. New: `prepared()` for cars that bring their burning lamps as surfaces of their own |
@@ -27,6 +28,18 @@ the ones below. They were changed from 24 to 27 December 2026 for Astra XO Modki
 | `vehicle_runtime/reference_host.py` | Before the game starts, `modkit/ingame.py` may put the gadgets' plugin and their list into the prepared launcher. When that fails, the game starts without them |
 | `studio/launcher_play.py` | Its message window uses the plain words of `modkit/words.py` |
 | `.gitignore` | Lets Git keep the picture encoder, the only `.exe` that comes along |
+
+## The materials
+
+A new material is a copy of a native one, and the first native one of a family can be trim of the dashboard. Its bump picture, its dirt and its shine
+(`fresnel` .75) were on every part of every car, and the colours looked washed out on the owner's photos of 27 December 2026. In
+`compiler/native_materials.py` every copy now gets `fresnel` 0, `bumpiness` 0, a flat bump picture of our own and the pair of dirt and noise pictures that
+the reference car wears on its clean parts (`neutral_overlay`). zexrox had corrected the same in his `main` at `b1e9ac99`, with `select_template` and
+`neutral_auxiliary`. He also has real bump pictures and the game's own paint in two layers, which are not here yet. When you take over his version, take his file.
+
+The role `film` is ours. The glass of the game (`standard_vehicle_glass`) draws no picture, so a picture on a window goes to `standard_vehicle`, which leaves
+out what is see-through, and far away to the glass, because the far material would draw its empty parts. `modkit/garage/cutouts.py` prepares the picture.
+`tests/test_neutral_materials.py` tests all of this.
 
 ## The wheel corrections
 
