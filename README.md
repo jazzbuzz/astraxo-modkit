@@ -93,7 +93,7 @@ You like a ZIP better? [Here it is](https://github.com/jazzbuzz/astraxo-modkit/r
 
 ## Put your car into GTA VI (trial)
 
-Press **Put in game**. The first time, a setup asks for your launcher and your GTA VI folder and prepares a copy of the launcher that can load cars. Your launcher and your game stay as they are. After that it is one button per car: check, build, review, install. In the game press F4, then Vehicle Menu, Vehicle Spawner, Spawn and enter.
+Press **Put in game**. The first time, a setup asks for your launcher and your GTA VI folder and makes a private copy of the launcher that can load cars, in about a minute. Your launcher, your saves and your game stay as they are. After that it is one button per car: check, build, review, install. In the game press F4, then Vehicle Menu, Vehicle Spawner, Spawn and enter.
 
 > **This part is a trial.** Cars from the modkit drive in GTA VI. The first ones came out with washed colours and tyres as black as a shadow. 0.97.1 changes that, and we have not looked at it in the game yet, nor at every single gadget. Try it, and tell us on [Discord](https://discord.gg/vmpcVMerAN) what happens.
 
@@ -101,20 +101,20 @@ Press **Put in game**. The first time, a setup asks for your launcher and your G
 
 **Gadgets** go along with the car. At the wheel, **G** fires, **H** is for lights, smoke and other extras, **1, 2, 3** change the level, **B** switches them on and off. The controller works, too. Play in borderless or windowed mode: in exclusive full screen you don't see the fire and the beams.
 
-You need your own copy of GTA VI for PC, version 1.0.2.1, and one of these launchers:
+You need your own copy of GTA VI for PC, version 1.0.2.1, and a launcher. Any of the usual ones works, just as it is:
 
-| Launcher | Versions | What Vehicle Forge reports |
-| --- | --- | --- |
-| Vodka | 0.7.2, 0.8.1, 0.9.0 | Tested, driving included |
-| Vodka | 0.7.7, 0.8.0 | Cars load, driving not tested |
-| Vodka | 0.7.3 to 0.7.6 | Experimental |
-| LARP More Better | 0.8.1 | Tested, driving included, best with a controller |
-| PascalVODKA | 0.7.8 to 0.9.10 | Experimental |
+| Launcher | How your cars get in |
+| --- | --- |
+| Vodka, Vodka Continued, PascalVODKA | As it is. Driving was tested with Vodka 0.9.0 |
+| LARP More Better up to 0.8.1 | As it is. Driving was tested with 0.8.1, best with a controller |
+| LARP More Better from 0.9.0 on | In its version 0.8.1, which the setup gets from its makers' page, with your own saves |
+| Jaxe, Tequila, LarpCity and others of that kind | As they are. New, so tell us how it goes |
 
-- Preparing a launcher builds it from its source. That needs Git, Rust, CMake and Microsoft's C++ Build Tools, all free. The setup names the ones that are missing.
-- The source pages of Vodka and PascalVODKA were closed when we looked in December 2026. For these two, the setup needs a source folder you already have. LARP More Better could still be downloaded, so the setup makes version 0.8.1 of it for your cars, whichever launcher you play with. It has saves of its own.
-- The modkit finds LARP More Better and Vodka by itself in most cases, on any drive. For that it reads folder names on your PC. If yours is missing, choose its folder in the setup.
-- The setup copies one file of the game, about 4.5 GB. You choose the drive.
+- **Another launcher, or a new version of yours?** Press **Put in game**, then **Show** next to **Change the launcher**. It takes a few seconds, and your cars come along.
+- The setup needs no other tools. It adds Vise Forge by zexrox to the private copy, about 5 MB. Your saves and settings go on: every Vodka shares them, the others have their own.
+- The modkit finds launchers by itself in most cases, on any drive. For that it reads folder names on your PC and looks into programs with a launcher's name. If yours is missing, choose its folder in the setup.
+- The setup copies one file of the game, about 4.5 GB. You choose the drive. Keep the launcher outside the folder of the game.
+- A game on an exFAT drive needs the old way: a launcher built from its source, with Git, Rust, CMake and Microsoft's C++ Build Tools, all free. Moving the game to an NTFS drive is easier.
 - **Mods are for playing alone.** Never go online with a changed game.
 
 ## It keeps itself up to date

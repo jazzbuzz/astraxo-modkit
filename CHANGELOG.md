@@ -1,5 +1,23 @@
 # Changes
 
+## 0.98.0
+
+- **Every launcher works, just as it is.** Vodka, Vodka Continued, PascalVODKA, LARP More Better, Jaxe, Tequila, LarpCity and others of that kind.
+- **A setup without other tools.** It takes about a minute. No Git, no Rust, no CMake, no C++, and no “The source code is missing” any more.
+- **Your saves go on.** The game with your cars uses the saves and settings of your launcher.
+- **Change the launcher whenever you like.** Under **Put in game** every launcher on your PC has one button. A few seconds later your cars are there, too.
+- **A new version of your launcher** shows up on that list by itself. If something is wrong with it, you can go back.
+- **LARP More Better 0.9:** your cars drive in version 0.8.1 of it, with your own saves. The setup gets that one from its makers' page.
+- **The first start after a new car takes seconds.** It took minutes before.
+- **Start the game** no longer waits forever on some PCs.
+
+## 0.97.3
+
+27 December 2026
+
+- **Copy look for PS5.** Your modkit car can't go onto a PS5, but its look can: colour, paint type, rims, height and plate. The button is in **Put in game**.
+- **In Astra XO press Paste a code.** It puts that look onto the closest real GTA car in your save. You need Astra XO 2.7.0 or newer.
+
 ## 0.97.2
 
 27 December 2026
