@@ -1,12 +1,13 @@
 {
-  "version": "0.96.0",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.96.0/Astra-XO-Modkit.zip",
-  "size": 168047083,
-  "sha256": "7b4447c8a9137e541aa8fa7da46725fb3fc769a1dfaaeef083e9548a18c5a797",
+  "version": "0.96.1",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.96.1/Astra-XO-Modkit.zip",
+  "size": 168047453,
+  "sha256": "61dcfda7914f1ebc5f0987f153b902d56dcdcca5a689083c47f25d4b83d18ba1",
   "news": [
-    "Put your car into GTA VI (trial). The button Put in game is now in the version for everybody. We have not driven a finished car in the game yet, so tell us how it goes.",
-    "One file to download. Astra-XO-Modkit.exe is the whole modkit. Double-click it, that is all.",
-    "It still updates itself. You have an older version? It becomes this one, and your cars stay.",
-    "Open source. The modkit is now under the GNU GPL, version 3, with its whole source in the download."
+    "The modkit always starts on My garage. Also when it is still empty: then a car from the showroom waits there, ready to take.",
+    "Every car in My garage has a bin. Point at the card of the car and press it. Pressed by mistake? Press Bring it back.",
+    "Find free cars online opens GTA5-Mods.com. Download a car there and drop it on the modkit. The button is under Add a car.",
+    "New since 0.96: put your car into GTA VI (trial). Build your car and press Put in game. We have not driven a finished car in the game yet, so tell us how it goes.",
+    "Also new since 0.96: the whole modkit is one file to download, and it is open source."
   ]
 }
