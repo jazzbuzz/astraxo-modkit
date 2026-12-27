@@ -13,7 +13,8 @@ Astra XO Modkit is GPL-3.0-only, see [LICENSE](LICENSE). It contains and uses th
 | Patches for the launchers | `engine/tools/runner-patches` | GPL-3.0-or-later | `engine/tools/runner-patches/LICENSE` |
 | Vise Forge, VISE, Dear ImGui and Kerosene | `engine/tools/companion/vise-forge.bundle` | MIT | `engine/tools/companion/LICENSES.txt` |
 | 53 Rust packages and the start code of mingw-w64 and GCC in the picture encoder | `engine/tools/vehicle-texture-dictionary.exe` | MIT, Apache-2.0, BSD, Zlib and others | `engine/tools/vehicle-texture-dictionary-LICENSES.txt` |
-| meshoptimizer, ufbx and the start code of mingw-w64 | `native/vendor`, `bin/astra_mesh.dll` | MIT, ZPL-2.1 | `bin/LICENSES.txt` |
+| meshoptimizer, ufbx, the start code of mingw-w64, and parts of Zig's runtime and of musl | `native/vendor`, `bin/astra_mesh.dll` | MIT, ZPL-2.1 | `bin/LICENSES.txt` |
+| The plugin interface of VISE, © 2026 letilav0 and zexrox, the start code of mingw-w64, and parts of Zig's runtime and of musl | `native/gadgets/sdk`, `bin/astraxo-gadgets.asi` | MIT, ZPL-2.1 | `native/gadgets/sdk/LICENSE.txt`, `bin/LICENSES.txt` |
 | three.js, Preact, Signals and htm | `web/vendor` | MIT, Apache-2.0 | `web/vendor/LICENSES.txt` |
 | The typefaces Archivo and Onest | `web/fonts` | OFL-1.1 | `web/fonts/Archivo-OFL.txt`, `web/fonts/Onest-OFL.txt` |
 | The 24 showroom cars of other makers | `showroom` | CC BY 4.0 | [creativecommons.org/licenses/by/4.0](https://creativecommons.org/licenses/by/4.0/). Makers, sources and changes: [CREDITS.md](CREDITS.md) |

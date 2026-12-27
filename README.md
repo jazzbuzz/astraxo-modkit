@@ -35,7 +35,7 @@ This is a beta. Something looks wrong, or you have an idea? Tell us on [Discord]
 
 ## Start
 
-1. **[Download Astra-XO-Modkit.exe](https://github.com/jazzbuzz/astraxo-modkit/releases/latest/download/Astra-XO-Modkit.exe)**. It is one single file, about 170 MB.
+1. **[Download Astra-XO-Modkit.exe](https://github.com/jazzbuzz/astraxo-modkit/releases/latest/download/Astra-XO-Modkit.exe)**. It is one single file, about 180 MB.
 2. Double-click it. That is all.
 
 The first start fetches Python and a few parts, about 50 MB, and checks each one. After that the modkit opens within seconds and works without the internet.
@@ -54,7 +54,7 @@ You like a ZIP better? [Here it is](https://github.com/jazzbuzz/astraxo-modkit/r
 </tr>
 <tr>
 <td><b>Kits</b><br>82 ready looks, from desert to race to ladies. One click and the whole car is done.</td>
-<td><b>Wheels</b><br>85 rims with your own size, spokes and colours, 17 kinds of tyres. Or draw your own rim.</td>
+<td><b>Wheels</b><br>85 rims from 40 to 400 %, with your own spokes and colours, 17 kinds of tyres. Or draw your own rim.</td>
 </tr>
 <tr>
 <td><img src="pictures/parts.jpg" alt="Parts that follow the shape of the car"></td>
@@ -72,6 +72,14 @@ You like a ZIP better? [Here it is](https://github.com/jazzbuzz/astraxo-modkit/r
 <td><b>Lights</b><br>Every lamp in your own colour, also rainbow, breathing and police.</td>
 <td><b>Flags</b><br>300 flags of cloth that moves in the wind and with the speed.</td>
 </tr>
+<tr>
+<td><img src="pictures/gadgets.jpg" alt="Gadgets on a car, with fire"></td>
+<td><img src="pictures/added.jpg" alt="Everything on the car in one list"></td>
+</tr>
+<tr>
+<td><b>Gadgets</b><br>83 of them: guns, lasers, rockets, flamethrowers, water, saw blades and plain fun. Try them here, then in the game.</td>
+<td><b>Added</b><br>Everything on your car in one list. Switch it off, throw it away, or go back in the history.</td>
+</tr>
 </table>
 
 - 🏜️ **28 cars wait in the showroom.** Four of them we made ourselves, the others come from artists who are all named.
@@ -87,7 +95,11 @@ You like a ZIP better? [Here it is](https://github.com/jazzbuzz/astraxo-modkit/r
 
 Press **Put in game**. The first time, a setup asks for your launcher and your GTA VI folder and prepares a copy of the launcher that can load cars. Your launcher and your game stay as they are. After that it is one button per car: check, build, review, install. In the game press F4, then Vehicle Menu, Vehicle Spawner, Spawn and enter.
 
-> **This part is a trial.** Every step up to the build is checked on a PC without the game. We have not driven a finished car in GTA VI yet. Try it, and tell us on [Discord](https://discord.gg/vmpcVMerAN) what happens.
+> **This part is a trial.** Cars from the modkit drive in GTA VI. What we have not looked at in the game yet are the wheels as they are built since 0.97.0, and every single gadget. Try it, and tell us on [Discord](https://discord.gg/vmpcVMerAN) what happens.
+
+**You put cars into the game with 0.96.0 or 0.96.1?** Put them in once more. The front right wheel was missing, and the fix is in how a car is built.
+
+**Gadgets** go along with the car. At the wheel, **G** fires, **H** is for lights, smoke and other extras, **1, 2, 3** change the level, **B** switches them on and off. The controller works, too. Play in borderless or windowed mode: in exclusive full screen you don't see the fire and the beams.
 
 You need your own copy of GTA VI for PC, version 1.0.2.1, and one of these launchers:
 
@@ -106,8 +118,8 @@ You need your own copy of GTA VI for PC, version 1.0.2.1, and one of these launc
 
 ## It keeps itself up to date
 
-New versions arrive by themselves: the modkit looks here at every start and every hour, fetches a newer version, checks it and puts it in place.
-If anything goes wrong, the old version stays. Nothing about you or your cars is sent. You can switch this off in the settings.
+New versions arrive by themselves: the modkit looks here at every start and every hour. A loading screen shows how far a new version is, then the modkit restarts by itself and your car is open again.
+It never restarts while a car is built or while the game runs. If anything goes wrong, the old version opens again. Nothing about you or your cars is sent. You can switch this off in the settings.
 
 ## Good to know
 

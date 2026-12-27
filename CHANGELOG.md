@@ -1,5 +1,17 @@
 # Changes
 
+## 0.97.0
+
+27 December 2026
+
+- **The front right wheel is back.** It was missing in the game. We found the fault: put each of your cars into the game once more, then it is built the right way.
+- **83 gadgets for your car (trial).** Guns, lasers, rockets, flamethrowers, water, saw blades and plain fun. In the game, G fires. Tell us how they do in yours.
+- **Added: everything on your car in one list.** Switch a thing off, throw it away, or go back in the history to how the car was before.
+- **New versions show themselves.** A loading screen says how far it is, then the modkit restarts by itself and your car is open again.
+- **Wheels from 40 to 400 %.** They follow the slider, and one click makes them low, fat, stretched, monster or giant.
+- **Every paint shows your stickers.** Hologram, chameleon and five others hid them here, while the game showed them.
+- Also fixed: right wheels that rolled backwards, the windshield, the car from far away, the back wheels of GTA 5 cars, and a camouflage that covered the paint you picked.
+
 ## 0.96.1
 
 27 December 2026

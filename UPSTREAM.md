@@ -2,13 +2,13 @@
 
 The folder `engine` is [Vehicle Forge](https://github.com/zexrox/vehicle-forge) by zexrox, GPL-3.0-only, at revision
 `08246b9cc8b062ef3d542cd7403f879e65134fc0` from 24 December 2026. Every file is byte for byte the same as there, except for
-the ones below. They were changed on 24 and 25 December 2026 for Astra XO Modkit.
+the ones below. They were changed from 24 to 27 December 2026 for Astra XO Modkit.
 
 ## Changed files
 
 | File in `engine` | What changed |
 | --- | --- |
-| `compiler/complex_drawable.py` | Uses the detail levels of `compiler/detail.py` when a project asks for them, also when a middle or far version vanishes because everything in it is smaller than the allowed error. Parts exported in tiny units no longer count as flat. Imports get proper damage records, see the next row |
+| `compiler/complex_drawable.py` | Uses the detail levels of `compiler/detail.py` when a project asks for them, also when a middle or far version vanishes because everything in it is smaller than the allowed error. Parts exported in tiny units no longer count as flat. Imports get proper damage records, see the next row. Imported wheels: see “The wheel corrections” |
 | `compiler/donor_deformation.py` | Body, glass and lamps take their damage records from their own joint of the donor. Before, they could inherit those of a door and swing with it after a light impact (found by T3ddyGrahams, [pull request 29](https://github.com/zexrox/vehicle-forge/pull/29)). The search is faster, with the same result |
 | `compiler/glb_geometry.py` | Reads numbers in one call, about ten times faster, with the same result |
 | `compiler/light_assignments.py` | Reads each part and picture once instead of once per lamp. New: `prepared()` for cars that bring their burning lamps as surfaces of their own |
@@ -16,6 +16,7 @@ the ones below. They were changed on 24 and 25 December 2026 for Astra XO Modkit
 | `compiler/material_pixels.py`, `compiler/vehicle_lighting.py` | Faster search for lamps, with the same result |
 | `research/import_reference_vehicle.py` | Uses `prepared()` |
 | `studio/viewport.py`, `fit_scene.py`, `import_rules.py`, `occupant_pose.py`, `offline_passenger.py` | Two helpers moved to `studio/scene_arrays.py`, so that measuring a car no longer needs Qt and OpenGL |
+| `studio/gta5_convert.py` | A GTA 5 car whose file has no wheels of its own for the back gets those of the front there, as in GTA 5. Before, its hubs at the back were guessed |
 | `tools/setup_sources.py` | Takes the in-game menu from `tools/companion`. Asks for a launcher's version by its number when no branch leads to it any more |
 | `tools/managed_git.py` | Says so when a source page is closed |
 | `tests/test_donor_deformation.py`, `tests/test_emitter_layout.py` | Tests for the changes above |
@@ -23,8 +24,27 @@ the ones below. They were changed on 24 and 25 December 2026 for Astra XO Modkit
 | `vehicle_runtime/launcher_link.py` | The helper behind the launcher's Play button remembers where it was made. It is made again when that place or the helper itself is gone |
 | `vehicle_runtime/runners.py` | A damaged note about the chosen launcher, or a launcher that was removed, no longer blocks choosing another one |
 | `vehicle_runtime/runner_storage.py` | “Start the game” works with a LARP More Better that was used before. It stopped with an error, because that launcher keeps its settings in a file of its own |
+| `vehicle_runtime/reference_host.py` | Before the game starts, `modkit/ingame.py` may put the gadgets' plugin and their list into the prepared launcher. When that fails, the game starts without them |
 | `studio/launcher_play.py` | Its message window uses the plain words of `modkit/words.py` |
 | `.gitignore` | Lets Git keep the picture encoder, the only `.exe` that comes along |
+
+## The wheel corrections
+
+On 27 December 2026 the owner's car stood in the game with three wheels. zexrox had corrected the same things the night before. These parts of his
+`main` at `b1e9ac99` are taken over, the rest of that version is not:
+
+- `compiler/meshlet_buffer.py` and `compiler/native_palette.py` are his files. A joint above 255 needs two bytes, and bit 17 of the mesh header has to say so.
+  Before, the front right wheel (joint 258) and the windshield (275) of every car, and every piece of its far version, were read from the wrong joint.
+- `compiler/donor_deformation.py`: `wheel_bindings()`. Wheels and calipers own their damage records. Before, they belonged to the passenger door.
+- `compiler/wheel_assembly.py` is new here and holds two functions of his file of that name. Right wheels roll with their spacer, on their socket they rolled backwards.
+- `compiler/complex_drawable.py`: uses all that, and keeps each wheel round and centred on its own hub.
+- `compiler/native_preflight.py`: his checks of the header, the owners and the joints, for packages that say `meshletJointRevision` 1. Older ones stay installed.
+- `research/startup_family.py`, `startup_package.py`, `import_reference_vehicle.py`, `vehicle_runtime/startup.py`: the rims, tyres and brakes of the game car leave
+  where a car brings its own. He finds out by their shape which ones those are. Here `modkit/garage/bake.py` names them in `config.wheel_components`.
+- `tests/test_own_wheels.py` and a part of `tests/test_wheel_orientation.py` test it.
+
+When you take over his next version, take his files. Then only `wheel_components` has to be handed to his `wheel_assembly.plan()`, because he stops the build for
+wheels whose brakes don't fit, and somebody who plays with the sizes should get the car anyway.
 
 ## Added files
 
