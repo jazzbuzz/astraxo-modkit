@@ -1,12 +1,12 @@
 {
-  "version": "0.99.0",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.0/Astra-XO-Modkit.zip",
-  "size": 181642760,
-  "sha256": "081d80f4ee0670eb27ea7fab75e4fe938990e9b200b55842db838c2370eb5722",
+  "version": "0.99.1",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.1/Astra-XO-Modkit.zip",
+  "size": 181662881,
+  "sha256": "0fc2244dff3748b4e5dd10c877809c9b9743fd4a8d5e73707fe3a428c2342a3f",
   "news": [
-    "The same settings as from your launcher. The game with your cars gets all of them now: the size of your screen, memory limits, rain, your own keys and more.",
-    "Frame generation comes along: the menu on Backspace, XeSS, and the way for RTX 20 and 30 cards. Players of LARP More Better 0.9 get all their own settings now, before they had none.",
-    "A newer in-game menu, VISE 1.2.0. The older one could stop the game for almost a second while you drove.",
-    "The garage sleeps while you play. Its 3D view kept up to 950 MB of your graphics memory. It wakes up when you close the game."
+    "How smooth it runs. Put in game shows how smooth your last drive was. One button makes the next one smoother, and Undo brings everything back.",
+    "Frame generation that fits your card and your screen. An RTX 20, 30 or 40 gets the MFG Unlocker by dashdogy with one button.",
+    "It gives up first what nobody sees, and never more than your PC needs. If there is room left, the picture gets sharper.",
+    "It finds hidden brakes: memory that is full or too slow, or a screen that Windows runs too slowly. Tested on one PC so far, so tell us how it goes on yours."
   ]
 }
