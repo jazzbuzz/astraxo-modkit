@@ -1,5 +1,14 @@
 # Changes
 
+## 0.99.4
+
+- **Fixed: “[Errno 17] File exists … VISE.txt”** stopped the setup if VISE or Kerosene had been installed in the launcher.
+- **New: Automatic second attempt.** If a virus scanner, the internet or leftovers of an earlier attempt interrupt the setup, it cleans up and continues by itself.
+- **Improved: Clear messages.** Windows error numbers are replaced by plain instructions, with a report to copy for support.
+- **Improved: Fewer warnings.** A finished car no longer shows a warning for every door and window.
+- **Fixed: Exhaust fire.** In the garage, flames and nitrous come out of the exhaust you added, or out of the car's own pipes.
+- **Fixed: Rims of GTA V cars** showed their back on the right side of the car. Your cars are corrected automatically. Put them in the game again to see it there.
+
 ## 0.99.3
 
 - **New: Automatic game detection.** The setup finds your GTA VI folder on any drive. If you choose a folder yourself, one above the game will do.

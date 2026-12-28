@@ -17,7 +17,7 @@ the ones below. They were changed from 24 to 27 December 2026 for Astra XO Modki
 | `compiler/material_pixels.py`, `compiler/vehicle_lighting.py` | Faster search for lamps, with the same result |
 | `research/import_reference_vehicle.py` | Uses `prepared()` |
 | `studio/viewport.py`, `fit_scene.py`, `import_rules.py`, `occupant_pose.py`, `offline_passenger.py` | Two helpers moved to `studio/scene_arrays.py`, so that measuring a car no longer needs Qt and OpenGL |
-| `studio/gta5_convert.py` | A GTA 5 car whose file has no wheels of its own for the back gets those of the front there, as in GTA 5. Before, its hubs at the back were guessed |
+| `studio/gta5_convert.py` | A GTA 5 car whose file has no wheels of its own for the back gets those of the front there, as in GTA 5. Before, its hubs at the back were guessed. A wheel taken from the other side is turned half around, or its rim would show its back |
 | `tools/setup_sources.py` | Takes the in-game menu from `tools/companion`. Asks for a launcher's version by its number when no branch leads to it any more |
 | `tools/managed_git.py` | Says so when a source page is closed |
 | `tests/test_donor_deformation.py`, `tests/test_emitter_layout.py` | Tests for the changes above |
