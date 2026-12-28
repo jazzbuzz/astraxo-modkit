@@ -1,12 +1,12 @@
 {
-  "version": "0.99.1",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.1/Astra-XO-Modkit.zip",
-  "size": 181662881,
-  "sha256": "0fc2244dff3748b4e5dd10c877809c9b9743fd4a8d5e73707fe3a428c2342a3f",
+  "version": "0.99.2",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.2/Astra-XO-Modkit.zip",
+  "size": 181663430,
+  "sha256": "875dc52a925fe2ea0972a41462ee06b51ee0dca5aef309e5f3930e680696485d",
   "news": [
-    "How smooth it runs. Put in game shows how smooth your last drive was. One button makes the next one smoother, and Undo brings everything back.",
-    "Frame generation that fits your card and your screen. An RTX 20, 30 or 40 gets the MFG Unlocker by dashdogy with one button.",
-    "It gives up first what nobody sees, and never more than your PC needs. If there is room left, the picture gets sharper.",
-    "It finds hidden brakes: memory that is full or too slow, or a screen that Windows runs too slowly. Tested on one PC so far, so tell us how it goes on yours."
+    "New: Performance analysis. “How smooth it runs” under Put in game shows your real frame rate, frame pacing and what limits your PC. One click optimizes the settings, Undo restores them.",
+    "New: Automatic frame generation. DLSS, FSR or XeSS is selected for your graphics card and display. The MFG Unlocker for RTX 20, 30 and 40 is available with one click.",
+    "Improved: Support for Vodka Continued 1.1.3, including its Resizable BAR option and custom environment variables.",
+    "Fixed: Incorrect virus scanner warning about the gadgets after changing the launcher."
   ]
 }
