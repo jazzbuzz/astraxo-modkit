@@ -1,13 +1,14 @@
 {
-  "version": "0.99.3",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.3/Astra-XO-Modkit.zip",
-  "size": 181677332,
-  "sha256": "e111011f0234f964aa71b5ef94c13b5e7547c1c971a9b2e0d7decdabd4c5fba5",
+  "version": "0.99.4",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.4/Astra-XO-Modkit.zip",
+  "size": 181687919,
+  "sha256": "e0c8cf820f08e9db2551ec9d9e5325cbf4f4c05061893439f77e25387fbe1538",
   "news": [
-    "New: Automatic game detection. The setup finds your GTA VI folder on any drive. If you choose a folder yourself, one above the game will do.",
-    "Improved: Flexible folders. Your launcher can stay inside the GTA VI folder, and parts of the game can be on another drive (linked folders).",
-    "Improved: Automatic repair. Replaced game files, a moved game folder or a deleted game view no longer require a manual fix.",
-    "Fixed: “This folder is only a link to another place” stopped the setup at 83 percent.",
-    "Fixed: Empty pictures in the garage while the PC was under heavy load."
+    "Fixed: “[Errno 17] File exists … VISE.txt” stopped the setup if VISE or Kerosene had been installed in the launcher.",
+    "New: Automatic second attempt. If a virus scanner, the internet or leftovers of an earlier attempt interrupt the setup, it cleans up and continues by itself.",
+    "Improved: Clear messages. Windows error numbers are replaced by plain instructions, with a report to copy for support.",
+    "Improved: Fewer warnings. A finished car no longer shows a warning for every door and window.",
+    "Fixed: Exhaust fire. In the garage, flames and nitrous come out of the exhaust you added, or out of the car's own pipes.",
+    "Fixed: Rims of GTA V cars showed their back on the right side of the car. Your cars are corrected automatically. Put them in the game again to see it there."
   ]
 }
