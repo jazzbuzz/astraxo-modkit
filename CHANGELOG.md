@@ -1,36 +1,42 @@
 # Changes
 
+## 0.99.2
+
+- **New: Performance analysis.** “How smooth it runs” under Put in game shows your real frame rate, frame pacing and what limits your PC. One click optimizes the settings, Undo restores them.
+- **New: Automatic frame generation.** DLSS, FSR or XeSS is selected for your graphics card and display. The MFG Unlocker for RTX 20, 30 and 40 is available with one click.
+- **Improved: Support for Vodka Continued 1.1.3,** including its Resizable BAR option and custom environment variables.
+- **Fixed: Incorrect virus scanner warning** about the gadgets after changing the launcher.
+
 ## 0.99.1
 
-- **How smooth it runs.** **Put in game** shows how smooth your last drive was. One button makes the next one smoother, and Undo brings everything back.
-- **Frame generation that fits your card and your screen.** An RTX 20, 30 or 40 gets the MFG Unlocker by dashdogy with one button.
-- **It gives up first what nobody sees,** and never more than your PC needs. If there is room left, the picture gets sharper.
-- **It finds hidden brakes:** memory that is full or too slow, or a screen that Windows runs too slowly. Tested on one PC so far, so tell us how it goes on yours.
+- **New: Performance analysis.** “How smooth it runs” under Put in game shows your real frame rate, frame pacing and what limits your PC after every session.
+- **New: One-click optimization.** “Make it smoother” applies a frame rate your PC can sustain, with the least visual impact. Undo restores your previous settings.
+- **New: Automatic frame generation.** DLSS, FSR or XeSS is selected for your graphics card and display. The MFG Unlocker for RTX 20, 30 and 40 is available with one click.
+- **New: System checks** for low available memory, memory below its rated speed, and displays below their maximum refresh rate.
 
 ## 0.99.0
 
-- **The same settings as from your launcher.** The game with your cars gets all of them now: the size of your screen, memory limits, rain, your own keys and more.
-- **Frame generation comes along:** the menu on Backspace, XeSS, and the way for RTX 20 and 30 cards. Players of LARP More Better 0.9 get all their own settings now, before they had none.
-- **A newer in-game menu,** VISE 1.2.0. The older one could stop the game for almost a second while you drove.
-- **The garage sleeps while you play.** Its 3D view kept up to 950 MB of your graphics memory. It wakes up when you close the game.
+- **New: Full launcher settings.** Resolution, memory limits, weather, audio, controller and key bindings of your launcher now apply when the game is started from the Modkit.
+- **New: Frame generation support.** The MFG Unlocker, XeSS and DLSS INT8 are applied as configured in your launcher, including LARP More Better 0.9.
+- **Improved: In-game menu** updated to VISE 1.2.0, which addresses stutter of up to one second.
+- **Improved: Memory use.** The 3D garage releases up to 950 MB of graphics memory while the game is running.
 
 ## 0.98.1
 
-- **You can put cars in the game again.** Version 0.98.0 stopped with “The launcher on this PC is not completely prepared”, with every launcher. That was our mistake, not yours.
-- **Six showroom cars work again:** Dune King V8, Dune King 98, Sand Hauler Shas, Sand Hauler Wagon, Fastback ’67 and Trail Jumper stopped while they were built for the game.
-- **Changing a key in your launcher** no longer locks the modkit with “Your GTA VI files changed since the setup”.
-- **Drum brakes and small brake calipers** no longer stop a car on its way into the game.
+- **Fixed: Installing cars.** Version 0.98.0 stopped with “The launcher on this PC is not completely prepared”.
+- **Fixed: Six showroom cars** could not be built: Dune King V8, Dune King 98, Sand Hauler Shas, Sand Hauler Wagon, Fastback ’67 and Trail Jumper.
+- **Fixed: Changed key bindings** no longer lock the Modkit with “Your GTA VI files changed since the setup”.
+- **Fixed: Drum brakes and small brake calipers** no longer stop a build.
 
 ## 0.98.0
 
-- **Every launcher works, just as it is.** Vodka, Vodka Continued, PascalVODKA, LARP More Better, Jaxe, Tequila, LarpCity and others of that kind.
-- **A setup without other tools.** It takes about a minute. No Git, no Rust, no CMake, no C++, and no “The source code is missing” any more.
-- **Your saves go on.** The game with your cars uses the saves and settings of your launcher.
-- **Change the launcher whenever you like.** Under **Put in game** every launcher on your PC has one button. A few seconds later your cars are there, too.
-- **A new version of your launcher** shows up on that list by itself. If something is wrong with it, you can go back.
-- **LARP More Better 0.9:** your cars drive in version 0.8.1 of it, with your own saves. The setup gets that one from its makers' page.
-- **The first start after a new car takes seconds.** It took minutes before.
-- **Start the game** no longer waits forever on some PCs.
+- **New: Support for all launchers.** Vodka, Vodka Continued, PascalVODKA, LARP More Better, Jaxe, Tequila, LarpCity and compatible launchers.
+- **New: Simplified setup.** Completes in about a minute. Git, Rust, CMake and C++ are no longer required.
+- **New: Switch launchers at any time** under Put in game. Installed cars are transferred automatically, and the previous version remains available after an update.
+- **Improved: Saves and settings** of your own launcher are used.
+- **Improved: LARP More Better 0.9.** Cars run in its version 0.8.1 with your existing saves. The setup downloads it from the official page.
+- **Improved: First start after installing a car** takes seconds instead of minutes.
+- **Fixed: Start the game** could wait indefinitely on some systems.
 
 ## 0.97.3
 
