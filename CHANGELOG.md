@@ -1,5 +1,12 @@
 # Changes
 
+## 0.99.1
+
+- **How smooth it runs.** **Put in game** shows how smooth your last drive was. One button makes the next one smoother, and Undo brings everything back.
+- **Frame generation that fits your card and your screen.** An RTX 20, 30 or 40 gets the MFG Unlocker by dashdogy with one button.
+- **It gives up first what nobody sees,** and never more than your PC needs. If there is room left, the picture gets sharper.
+- **It finds hidden brakes:** memory that is full or too slow, or a screen that Windows runs too slowly. Tested on one PC so far, so tell us how it goes on yours.
+
 ## 0.99.0
 
 - **The same settings as from your launcher.** The game with your cars gets all of them now: the size of your screen, memory limits, rain, your own keys and more.

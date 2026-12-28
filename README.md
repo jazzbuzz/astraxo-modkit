@@ -101,6 +101,8 @@ Press **Put in game**. The first time, a setup asks for your launcher and your G
 
 **Gadgets** go along with the car. At the wheel, **G** fires, **H** is for lights, smoke and other extras, **1, 2, 3** change the level, **B** switches them on and off. The controller works, too. Play in borderless or windowed mode: in exclusive full screen you don't see the fire and the beams.
 
+**How smooth does it run?** After every game the modkit shows how many pictures your PC really drew and how evenly they came. One button makes the next drive smoother, with the frame generation that fits your card and your screen, and Undo brings everything back.
+
 You need your own copy of GTA VI for PC, version 1.0.2.1, and a launcher. Any of the usual ones works, just as it is:
 
 | Launcher | How your cars get in |
@@ -110,6 +112,7 @@ You need your own copy of GTA VI for PC, version 1.0.2.1, and a launcher. Any of
 | LARP More Better from 0.9.0 on | In its version 0.8.1, which the setup gets from its makers' page, with your own saves |
 | Jaxe, Tequila, LarpCity and others of that kind | As they are. New, so tell us how it goes |
 
+- **Get launchers only from their makers.** Vodka Continued is on [GTA Hub](https://git.gtahub.st/ClemEsBot1/vodka-continued) and [CodeFloe](https://codefloe.com/ClemEsBot1/vodka-continued). Its makers warn: pages with the same name elsewhere, also here on GitHub, are not theirs, and some carry malware.
 - **Another launcher, or a new version of yours?** Press **Put in game**, then **Show** next to **Change the launcher**. It takes a few seconds, and your cars come along.
 - The setup needs no other tools. It adds Vise Forge by zexrox to the private copy, about 5 MB. Your saves and settings go on: every Vodka shares them, the others have their own.
 - The modkit finds launchers by itself in most cases, on any drive. For that it reads folder names on your PC and looks into programs with a launcher's name. If yours is missing, choose its folder in the setup.
