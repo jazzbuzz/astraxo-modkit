@@ -1,5 +1,13 @@
 # Changes
 
+## 0.99.3
+
+- **New: Automatic game detection.** The setup finds your GTA VI folder on any drive. If you choose a folder yourself, one above the game will do.
+- **Improved: Flexible folders.** Your launcher can stay inside the GTA VI folder, and parts of the game can be on another drive (linked folders).
+- **Improved: Automatic repair.** Replaced game files, a moved game folder or a deleted game view no longer require a manual fix.
+- **Fixed: “This folder is only a link to another place”** stopped the setup at 83 percent.
+- **Fixed: Empty pictures** in the garage while the PC was under heavy load.
+
 ## 0.99.2
 
 - **New: Performance analysis.** “How smooth it runs” under Put in game shows your real frame rate, frame pacing and what limits your PC. One click optimizes the settings, Undo restores them.
