@@ -1,12 +1,13 @@
 {
-  "version": "0.99.2",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.2/Astra-XO-Modkit.zip",
-  "size": 181663430,
-  "sha256": "875dc52a925fe2ea0972a41462ee06b51ee0dca5aef309e5f3930e680696485d",
+  "version": "0.99.3",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.3/Astra-XO-Modkit.zip",
+  "size": 181677332,
+  "sha256": "e111011f0234f964aa71b5ef94c13b5e7547c1c971a9b2e0d7decdabd4c5fba5",
   "news": [
-    "New: Performance analysis. “How smooth it runs” under Put in game shows your real frame rate, frame pacing and what limits your PC. One click optimizes the settings, Undo restores them.",
-    "New: Automatic frame generation. DLSS, FSR or XeSS is selected for your graphics card and display. The MFG Unlocker for RTX 20, 30 and 40 is available with one click.",
-    "Improved: Support for Vodka Continued 1.1.3, including its Resizable BAR option and custom environment variables.",
-    "Fixed: Incorrect virus scanner warning about the gadgets after changing the launcher."
+    "New: Automatic game detection. The setup finds your GTA VI folder on any drive. If you choose a folder yourself, one above the game will do.",
+    "Improved: Flexible folders. Your launcher can stay inside the GTA VI folder, and parts of the game can be on another drive (linked folders).",
+    "Improved: Automatic repair. Replaced game files, a moved game folder or a deleted game view no longer require a manual fix.",
+    "Fixed: “This folder is only a link to another place” stopped the setup at 83 percent.",
+    "Fixed: Empty pictures in the garage while the PC was under heavy load."
   ]
 }
