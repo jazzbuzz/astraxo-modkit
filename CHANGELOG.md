@@ -1,10 +1,17 @@
 # Changes
 
+## 0.99.0
+
+- **The same settings as from your launcher.** The game with your cars gets all of them now: the size of your screen, memory limits, rain, your own keys and more.
+- **Frame generation comes along:** the menu on Backspace, XeSS, and the way for RTX 20 and 30 cards. Players of LARP More Better 0.9 get all their own settings now, before they had none.
+- **A newer in-game menu,** VISE 1.2.0. The older one could stop the game for almost a second while you drove.
+- **The garage sleeps while you play.** Its 3D view kept up to 950 MB of your graphics memory. It wakes up when you close the game.
+
 ## 0.98.1
 
 - **You can put cars in the game again.** Version 0.98.0 stopped with “The launcher on this PC is not completely prepared”, with every launcher. That was our mistake, not yours.
 - **Six showroom cars work again:** Dune King V8, Dune King 98, Sand Hauler Shas, Sand Hauler Wagon, Fastback ’67 and Trail Jumper stopped while they were built for the game.
-- **Changing a key in your launcher** no longer locks the modkit with “Your GTA VI files changed since the setup”. Your keys come along into the game with your cars.
+- **Changing a key in your launcher** no longer locks the modkit with “Your GTA VI files changed since the setup”.
 - **Drum brakes and small brake calipers** no longer stop a car on its way into the game.
 
 ## 0.98.0

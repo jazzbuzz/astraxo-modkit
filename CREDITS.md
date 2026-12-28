@@ -9,8 +9,10 @@ This file is written by `tools/release.py` from `modkit/brand.py` and `showroom/
 | What | By | Used for | Licence |
 | --- | --- | --- | --- |
 | [Vehicle Forge](https://github.com/zexrox/vehicle-forge) | zexrox | The car engine that turns a 3D model into a game vehicle. The modkit is built on it. | GPL-3.0-only |
-| [Vise Forge](https://github.com/zexrox/vise-forge) | zexrox | The in-game menu that spawns installed cars. The modkit carries its source and builds it on your PC. The gadgets lie over the game the way its menu does. | MIT |
-| [VISE](https://github.com/letilav0/VISE) | letilav0 | The menu and runtime Vise Forge comes from. The gadgets run in the game as one of its plugins, and its notes explain the calls they use. VISE thanks reditec and ragetools for the table of these calls, and so do we. | MIT |
+| [Vise Forge](https://github.com/zexrox/vise-forge) | zexrox | The part that brings cars into the game without changing a file of it, and the first in-game menu that spawned them. The gadgets lie over the game the way its menu does. | MIT |
+| [VISE](https://github.com/letilav0/VISE) | letilav0 | The in-game menu that spawns installed cars, and the runtime below it. Vise Forge comes from it. The gadgets run in the game as one of its plugins, and its notes explain the calls they use. VISE thanks reditec and ragetools for the table of these calls, and so do we. | MIT |
+| [VODKA](https://github.com/vodka-continued/vodka-continued) | skuza and the makers of Vodka Continued | What its window tells the game before every start: the size of the picture, memory, frame generation, keys. The modkit follows the same rules for its private copy. | GPL-3.0 |
+| [LARP More Better](https://github.com/larp-more-better/larp-more-better) | Its makers | How its settings file works, and what its window sets in Windows before a start. The modkit does the same for its private copy. | GPL-3.0 |
 | [The frame rate fix](https://github.com/zexrox/vise-forge/pull/22) | T3ddyGrahams | Found out why the in-game menu cost a third of the frames, and wrote the fix this modkit builds on. | MIT |
 | [Dear ImGui](https://github.com/ocornut/imgui) | Omar Cornut | Draws the in-game menu. | MIT |
 | [Kerosene](https://github.com/ACDevkit/Kerosene) | ACDevkit and the Kerosene contributors | The lists of people and clothes in the in-game menu. | MIT |
