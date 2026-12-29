@@ -1,144 +1,247 @@
 <div align="center">
 
-<img src="pictures/top.jpg" alt="Astra XO Modkit. Build your dream car." width="900">
+<img src="pictures/hero.webp" width="100%" alt="Astra XO Modkit. Build your dream car. Drive it in GTA VI.">
 
-# Astra XO Modkit
+<br><br>
 
-### Build your dream car. Drive it in GTA VI.
+<a href="https://github.com/jazzbuzz/astraxo-modkit/releases/latest/download/Astra-XO-Modkit.exe"><img src="https://img.shields.io/badge/Download%20for%20Windows-FF2E88?style=for-the-badge" alt="Download for Windows" height="46"></a>
+&nbsp;
+<a href="https://discord.gg/vmpcVMerAN"><img src="https://img.shields.io/badge/Join%20the%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Discord" height="46"></a>
 
-[![Version](https://img.shields.io/github/v/release/jazzbuzz/astraxo-modkit?style=for-the-badge&label=version&color=7b5cff&cacheSeconds=300)](https://github.com/jazzbuzz/astraxo-modkit/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/jazzbuzz/astraxo-modkit/total?style=for-the-badge&label=downloads&color=2dd4bf&cacheSeconds=300)](https://github.com/jazzbuzz/astraxo-modkit/releases)
-[![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/vmpcVMerAN)
-
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-1f1530?style=flat-square)](#start)
-[![Auto update](https://img.shields.io/badge/updates-automatic-1f1530?style=flat-square)](#it-keeps-itself-up-to-date)
-[![License](https://img.shields.io/badge/license-GPL--3.0-1f1530?style=flat-square)](#thanks-and-licence)
-
-<a href="https://github.com/jazzbuzz/astraxo-modkit/releases/latest/download/Astra-XO-Modkit.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20DOWNLOAD-Windows%20.exe-ff4f9a?style=for-the-badge" alt="Download for Windows" height="50"></a>
-
-### 💬 Come to our Discord
-
-See new cars first, show what you built, get help and tell us what to build next.
-
-<a href="https://discord.gg/vmpcVMerAN"><img src="https://img.shields.io/badge/JOIN%20OUR%20DISCORD-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join our Discord" height="50"></a>
+[![Version](https://img.shields.io/github/v/release/jazzbuzz/astraxo-modkit?style=flat-square&label=version&color=FF7A3D&cacheSeconds=300)](https://github.com/jazzbuzz/astraxo-modkit/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/jazzbuzz/astraxo-modkit/total?style=flat-square&label=downloads&color=FFB547&cacheSeconds=300)](https://github.com/jazzbuzz/astraxo-modkit/releases)
+![Platform](https://img.shields.io/badge/Windows-10%20%7C%2011-150D2C?style=flat-square)
+[![License](https://img.shields.io/badge/license-GPL--3.0-150D2C?style=flat-square)](#credits-and-license)
 
 </div>
 
----
+## About
 
-<img src="pictures/desert.jpg" alt="Six cars from the desert in the showroom" width="100%">
+**Astra XO Modkit is a free car studio for GTA VI on PC.** Choose a car or bring your own, change every detail on a live 3D model, and put it into your single-player game with one button. Paint, parts, wheels, lights, engine and sound all come along, and the car shines, dents and breaks like the game's own cars.
 
-Pick a car, paint it, change its wheels, parts, lights and decals, and make it yours. Every change shows at once on a real 3D car.
-Made by JazzBuzz, the maker of the [Astra XO save editor](https://github.com/jazzbuzz/astraxo-gta6-save-editor).
+<img src="pictures/numbers.webp" width="100%" alt="28 cars, 82 kits, 491 parts, 85 rims, 81 finishes, 468 stickers, 26 engines, 83 gadgets">
 
-This is a beta. Something looks wrong, or you have an idea? Tell us on [Discord](https://discord.gg/vmpcVMerAN).
+<p align="center">
+<a href="#what-you-can-build">What you can build</a> &nbsp;·&nbsp;
+<a href="#before-and-after">Before and after</a> &nbsp;·&nbsp;
+<a href="#inside-the-studio">Inside the studio</a> &nbsp;·&nbsp;
+<a href="#get-started">Get started</a> &nbsp;·&nbsp;
+<a href="#questions">Questions</a>
+</p>
 
-## Start
+## What you can build
 
-1. **[Download Astra-XO-Modkit.exe](https://github.com/jazzbuzz/astraxo-modkit/releases/latest/download/Astra-XO-Modkit.exe)**. It is one single file, about 180 MB.
-2. Double-click it. That is all.
+### Cars and paint
 
-The first start fetches Python and a few parts, about 50 MB, and checks each one. After that the modkit opens within seconds and works without the internet.
-It puts a shortcut on your desktop. Nothing is installed in Windows. You need Windows 10 or 11 with 64 bit.
+Start with one of 28 showroom cars, or import your own: GLB, FBX, OBJ, Blender files and GTA V car mods. Choose from 81 finishes, from gloss and candy to chrome, carbon and rust, 106 wraps and camouflages, and 468 stickers.
 
-Windows may ask once whether you want to run the file, because it is not signed. Choose **More info** and then **Run anyway**.
+<img src="pictures/cars.webp" width="100%" alt="Cars from the showroom in the game">
 
-You like a ZIP better? [Here it is](https://github.com/jazzbuzz/astraxo-modkit/releases/latest/download/Astra-XO-Modkit.zip): unpack it and double-click **Astra XO Modkit** in the folder.
+### Kits and body parts
 
-## What you can do
+One click puts a complete kit on the car. 491 single parts follow the shape of your car: bumpers, arches, skirts, wings, hoods, roof racks, light bars and off-road gear.
+
+<img src="pictures/kits.webp" width="100%" alt="Four kits in the game">
+
+### Wheels and stance
+
+85 rims and 17 kinds of tires, or draw your own rim. Set the wheel size, the ride height, the nose and the lean, and the game drives it the way you set it.
+
+<img src="pictures/stance.webp" width="100%" alt="A low car and a high car">
+
+With **hydraulics** you lift the front, the back, one side or the whole car while you drive.
+
+<img src="pictures/hydraulics.webp" width="100%" alt="The car lifts its nose and its tail, moving in the game">
+
+### Lights
+
+Xenon, underglow, light bars, halo rings and sequential LED indicators. Rainbow, scanner and running light move in the game and color the road.
+
+<img src="pictures/lights.webp" width="100%" alt="Rainbow underglow, moving in the game">
+
+### Engine, sound and nitrous
+
+26 engines, from a small three-cylinder to a rocket, each with its own power and sound. Tuning parts add horsepower. Nitrous burns in nine styles, rainbow included, out of the exhaust you chose.
+
+<img src="pictures/engine.webp" width="100%" alt="Rainbow nitrous out of the exhaust, moving in the game">
+
+### Gadgets
+
+83 of them, from machine guns, lasers and rockets to water cannons, saw blades, bubbles and a fire-breathing dragon. You use them in the game, from the driver's seat.
+
+<img src="pictures/gadgets.webp" width="100%" alt="The dragon on the hood breathes fire, moving in the game">
+
+### More
+
+- **Bulletproof glass and tires.** The glass cracks and holds.
+- **Doors, hoods and tailgates** open on their own hinges. On most cars there is an engine under the hood and room for a subwoofer, nitrous or money in the trunk.
+- **Share your car** as one file, or export it as a 3D model.
+
+<img src="pictures/open.webp" width="100%" alt="The engine under the open hood, and the open trunk">
+
+> Features marked **Trial** in the Modkit are new in the game. Something looks wrong? Tell me on [Discord](https://discord.gg/vmpcVMerAN).
+
+## Before and after
+
+Version 0.99.5 is the largest update so far. Each pair shows the same car in the same spot in the game, with the previous version above and 0.99.5 below. The photos are real screenshots, only cropped.
+
+### Smooth bodies and deep paint
+
+Curves are smooth, and the clear coat reflects the street and the sky.
+
+<img src="pictures/ba-paint.webp" width="100%" alt="The same car before, with flat and blocky light, and now, with smooth, reflecting paint">
+
+### Parts that belong to the car
+
+Wide arches, bumpers and wings get the same paint, finish and light as the body.
+
+<img src="pictures/ba-parts.webp" width="100%" alt="A body kit before and now">
+
+### Lights that work
+
+Headlights, taillights, brake lights and turn signals are real lamps with ribbed glass and a reflector, and they light up the road.
+
+<img src="pictures/ba-lights.webp" width="100%" alt="The same car at night before and now">
+
+### Damage like the game's own cars
+
+Metal bends smoothly instead of breaking in steps, lamp glass shatters, paint scratches down to the primer, bumpers come loose, and a hood that is hit hard flies open on its own hinge.
+
+<img src="pictures/ba-damage.webp" width="100%" alt="The same crash into the same wall before and now">
+
+### Glass that breaks
+
+The windshield cracks where it is hit, and the rear window bursts.
+
+<img src="pictures/ba-glass.webp" width="100%" alt="The same four shots at the same windshield before and now">
+
+### A driver in the driver's seat
+
+Upright, with feet on the floor and both hands on the wheel, in a sports car and in an off-roader alike.
+
+<img src="pictures/ba-driver.webp" width="100%" alt="The driver before and now">
+
+## Inside the studio
+
+Every change shows at once on the 3D model. Four quality levels from Low to Ultra or automatic, photos up to 4K, undo for everything, search, and guides for every step.
+
+<img src="pictures/studio.webp" width="100%" alt="The Modkit with the paint page open">
 
 <table>
 <tr>
-<td width="50%"><img src="pictures/kits.jpg" alt="Kits: a whole look with one click"></td>
-<td width="50%"><img src="pictures/wheels.jpg" alt="Rims and tyres on a shelf"></td>
-</tr>
-<tr>
-<td><b>Kits</b><br>82 ready looks, from desert to race to ladies. One click and the whole car is done.</td>
-<td><b>Wheels</b><br>85 rims from 40 to 400 %, with your own spokes and colours, 17 kinds of tyres. Or draw your own rim.</td>
-</tr>
-<tr>
-<td><img src="pictures/parts.jpg" alt="Parts that follow the shape of the car"></td>
-<td><img src="pictures/stickers.jpg" alt="Stickers, wraps and your own pictures"></td>
-</tr>
-<tr>
-<td><b>Parts</b><br>488 parts: bumpers, wings, hoods, roof racks, light bars, desert gear and crazy things. Each one follows the shape of your car.</td>
-<td><b>Stickers and wraps</b><br>468 stickers, 106 wraps and 43 camouflages. Or make your own from a photo, even your face.</td>
-</tr>
-<tr>
-<td><img src="pictures/lights.jpg" alt="Lights: every lamp with its own colour"></td>
-<td><img src="pictures/flags.jpg" alt="Flags of real cloth"></td>
-</tr>
-<tr>
-<td><b>Lights</b><br>Every lamp in your own colour, also rainbow, breathing and police.</td>
-<td><b>Flags</b><br>300 flags of cloth that moves in the wind and with the speed.</td>
-</tr>
-<tr>
-<td><img src="pictures/gadgets.jpg" alt="Gadgets on a car, with fire"></td>
-<td><img src="pictures/added.jpg" alt="Everything on the car in one list"></td>
-</tr>
-<tr>
-<td><b>Gadgets</b><br>83 of them: guns, lasers, rockets, flamethrowers, water, saw blades and plain fun. Try them here, then in the game.</td>
-<td><b>Added</b><br>Everything on your car in one list. Switch it off, throw it away, or go back in the history.</td>
+<td width="50%"><img src="pictures/studio-parts.webp" alt="The parts page"></td>
+<td width="50%"><img src="pictures/studio-engine.webp" alt="The engine page"></td>
 </tr>
 </table>
 
-- 🏜️ **28 cars wait in the showroom.** Four of them we made ourselves, the others come from artists who are all named.
-- 📦 **Bring your own car**: GLB, glTF, FBX and OBJ, also as a folder, ZIP or RAR, Blender files, and GTA 5 car mods.
-- 🎨 **81 paint finishes**, from gloss and candy to chrome, carbon and gold.
-- ⚙️ **26 engines**, turbo and nitrous, and a button that makes your car fly.
-- 🚪 **Doors, hood and trunk open** if the model has them as separate pieces. Roofs open too.
-- 📸 **Photos up to 4K**, in the studio, by day, at sunset or in neon light.
-- 🎁 **Share your car as one file**, or save it as a 3D model for Blender and other programs.
-- 📖 **Guides are built in**, with undo, search and a quick look around.
+## Get started
 
-## Put your car into GTA VI (trial)
+**You need** 64-bit Windows 10 or 11. To drive your cars you also need your own copy of GTA VI for PC, version 1.0.2.1, and one of the [launchers below](#questions).
 
-Press **Put in game**. The first time, a setup asks for your launcher and your GTA VI folder and makes a private copy of the launcher that can load cars, in about a minute. Your launcher, your saves and your game stay as they are. After that it is one button per car: check, build, review, install. In the game press F4, then Vehicle Menu, Vehicle Spawner, Spawn and enter.
+1. **Download** [Astra-XO-Modkit.exe](https://github.com/jazzbuzz/astraxo-modkit/releases/latest/download/Astra-XO-Modkit.exe) and open it. The first start fetches a few parts, about 50 MB. After that the Modkit works without the internet, and new versions arrive by themselves.
+2. **Build your car.** Pick one in the showroom and make it yours.
+3. **Press Put in game.** The first time, a setup finds your game and your launcher, in about a minute. After that, each car is one button and a short review.
+4. **Press Start the game** in the Modkit. In the game press **F4**, then Vehicle Menu, Vehicle Spawner, and choose your car.
 
-> **This part is a trial.** Since 0.99.5 cars from the modkit shine, light up, dent and open in GTA VI like the game's own cars, and your wheels, ride height, engine, lights and gadgets come along. All of it was tried in the game. Something looks wrong? Tell us on [Discord](https://discord.gg/vmpcVMerAN).
+Windows may show a warning once, because the file is not signed. Choose **More info**, then **Run anyway**. There is also a [ZIP](https://github.com/jazzbuzz/astraxo-modkit/releases/latest/download/Astra-XO-Modkit.zip): unpack all of it, then open **Astra XO Modkit** in the folder.
 
-**You put cars into the game with an older version?** Build them once more, one button under **Put in game** does it for all of them. Lamps, doors, damage and wheels are all in how a car is built.
+**Updating from an older version?** Open **Put in game** and press **Build them again** once. Your cars get the new paint, lamps, doors and damage.
 
-**Gadgets** go along with the car. At the wheel, **G** fires, **H** is for lights, smoke and other extras, **1, 2, 3** change the level, **B** switches them on and off. The controller works, too. Play in borderless or windowed mode: in exclusive full screen you don't see the fire and the beams.
+## Questions
 
-**How smooth does it run?** After every game the modkit shows how many pictures your PC really drew and how evenly they came. One button makes the next drive smoother, with the frame generation that fits your card and your screen, and Undo brings everything back.
-
-You need your own copy of GTA VI for PC, version 1.0.2.1, and a launcher. Any of the usual ones works, just as it is:
+<details>
+<summary><b>Which launchers work?</b></summary>
+<br>
 
 | Launcher | How your cars get in |
 | --- | --- |
-| Vodka, Vodka Continued, PascalVODKA | As it is. Driving was tested with Vodka 0.9.0 |
-| LARP More Better up to 0.8.1 | As it is. Driving was tested with 0.8.1, best with a controller |
-| LARP More Better from 0.9.0 on | In its version 0.8.1, which the setup gets from its makers' page, with your own saves |
-| Jaxe, Tequila, LarpCity and others of that kind | As they are. New, so tell us how it goes |
+| Vodka, Vodka Continued, PascalVODKA | Works as it is |
+| LARP More Better up to 0.8.1 | Works as it is |
+| LARP More Better 0.9.0 and newer | Through its version 0.8.1, which the setup gets from its makers' page, with your own saves |
+| Jaxe, Tequila, LarpCity and others of that kind | Work as they are |
 
-- **Get launchers only from their makers.** Vodka Continued is on [GTA Hub](https://git.gtahub.st/ClemEsBot1/vodka-continued) and [CodeFloe](https://codefloe.com/ClemEsBot1/vodka-continued). Its makers warn: pages with the same name elsewhere, also here on GitHub, are not theirs, and some carry malware.
-- **Another launcher, or a new version of yours?** Press **Put in game**, then **Show** next to **Change the launcher**. It takes a few seconds, and your cars come along.
-- The setup needs no other tools. It adds Vise Forge by zexrox to the private copy, about 5 MB. Your saves and settings go on: every Vodka shares them, the others have their own.
-- The modkit finds launchers by itself in most cases, on any drive. For that it reads folder names on your PC and looks into programs with a launcher's name. If yours is missing, choose its folder in the setup.
-- The setup copies one file of the game, about 4.5 GB. You choose the drive. Keep the launcher outside the folder of the game.
-- A game on an exFAT drive needs the old way: a launcher built from its source, with Git, Rust, CMake and Microsoft's C++ Build Tools, all free. Moving the game to an NTFS drive is easier.
-- **Mods are for playing alone.** Never go online with a changed game.
+- **Get launchers only from their makers.** Vodka Continued is on [GTA Hub](https://git.gtahub.st/ClemEsBot1/vodka-continued) and [CodeFloe](https://codefloe.com/ClemEsBot1/vodka-continued). Its makers warn that pages with the same name elsewhere are not theirs, and that some carry malware. The page with that name on GitHub is not theirs either.
+- The setup makes a private copy of your launcher that can load cars. Your launcher, your saves and your game stay as they are. It needs room for one file of the game, about 4.5 GB.
+- **A new launcher, or a new version of yours?** Press **Put in game**, then **Show** next to **Change the launcher**. Your cars come along.
+- A game on an exFAT drive needs a launcher built from its source. Moving the game to an NTFS drive is easier.
 
-## It keeps itself up to date
+</details>
 
-New versions arrive by themselves: the modkit looks here at every start and every hour. A loading screen shows how far a new version is, then the modkit restarts by itself and your car is open again.
-It never restarts while a car is built or while the game runs. If anything goes wrong, the old version opens again. Nothing about you or your cars is sent. You can switch this off in the settings.
+<details>
+<summary><b>Which keys do I need?</b></summary>
+<br>
 
-## Good to know
+| At the wheel | Keyboard | Controller |
+| --- | --- | --- |
+| Fire the gadgets | G | Click the left stick |
+| Lights, smoke and other extras | H | LB and B |
+| Level of the gadgets | 1, 2, 3 | LB and X |
+| Gadgets on and off | B | LB and A |
+| Nitrous | N | LB and the gas |
+| Hydraulics | Number pad: 8 front, 2 back, 4 and 6 a side, 5 all, 0 hop | LB and the cross, RB for all |
+| Turn signals | Y and U | |
+| Flash, strength of the headlights | T, O | |
 
-- The modkit is an editing garage, and it puts cars into the game.
-- Only use models you made or may use, and keep the maker's name with the car. The modkit fills it in when the file says who it was.
-- To remove it, delete the folder `%LOCALAPPDATA%\AstraXOModkit` and the shortcuts. Your cars are in `%LOCALAPPDATA%\VehicleForge\Projects`.
+**No effect from your gadgets?** Press **B** once, they may be switched off. After the first drive with gadgets, **Put in game** has the button **Change keys**. Play in borderless or windowed mode: in exclusive full screen you don't see the fire and the beams.
 
-## Thanks and licence
+</details>
 
-Astra XO Modkit is made by JazzBuzz. Since version 0.96.0 it is free software under the [GNU GPL, version 3](LICENSE), and its whole source is inside the download.
-It is built on [Vehicle Forge](https://github.com/zexrox/vehicle-forge) by zexrox, © 2026, under the same licence. Our changes to it are listed in [UPSTREAM.md](UPSTREAM.md).
+<details>
+<summary><b>Does it run smoothly?</b></summary>
+<br>
 
-Everybody whose work is in here is named in [CREDITS.md](CREDITS.md), and every licence in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-24 of the 28 showroom cars are under CC BY 4.0. The other four are made by JazzBuzz, all rights reserved.
+After every drive the Modkit shows how many frames your PC really drew and how evenly they came. One button makes the next drive smoother, with the frame generation that fits your card and your screen. **Undo** brings everything back.
 
-The garage versions 0.9.0 to 0.95.1 had [their own terms](LICENSE-ASTRA-XO.txt). The folder [vehicle-forge](vehicle-forge) is the source that belongs to them.
+</details>
+
+<details>
+<summary><b>How many cars can I add?</b></summary>
+<br>
+
+The game starts with up to 23 added cars. The Modkit tells you when you reach that number, and under **Put in game** you switch cars off and on.
+
+</details>
+
+<details>
+<summary><b>How do updates work?</b></summary>
+<br>
+
+The Modkit looks here at every start and once an hour. A new version is fetched and checked, then the Modkit restarts and opens your car again. It never does that by itself while a car is built or while the game runs. If anything goes wrong, the old version opens again. Nothing about you or your cars is sent, and you can switch it off in the settings.
+
+</details>
+
+<details>
+<summary><b>What does not work yet?</b></summary>
+<br>
+
+- The rear doors of four-door cars open only in the studio, and the rear window of a hatch does not break.
+- A third brake light does not light up. Daytime lights and light strips glow in the dark only.
+- The power of the strongest engines ends at the limit of the game.
+
+</details>
+
+<details>
+<summary><b>Can I use it online?</b></summary>
+<br>
+
+No. Mods are for single player only. Never go online with a changed game.
+
+</details>
+
+<details>
+<summary><b>How do I remove it?</b></summary>
+<br>
+
+Delete the folder `%LOCALAPPDATA%\AstraXOModkit` and the shortcuts on the desktop and in the Start menu. Your cars stay in `%LOCALAPPDATA%\VehicleForge\Projects`, or on the drive you chose in the setup. Before you delete the folder `VehicleForge`, look in it for a folder called `saves` and keep a copy: games started with cars may have saved there.
+
+</details>
+
+## Credits and license
+
+Made by **JazzBuzz**, the maker of the [Astra XO save editor](https://github.com/jazzbuzz/astraxo-gta6-save-editor). Built on [Vehicle Forge](https://github.com/zexrox/vehicle-forge) by zexrox, © 2026.
+
+Astra XO Modkit is free software under the [GNU GPL, version 3](LICENSE), and its source is included in the download. Changes to Vehicle Forge are listed in [UPSTREAM.md](UPSTREAM.md). Everybody whose work is in here is named in [CREDITS.md](CREDITS.md), and every license in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Versions 0.9.0 to 0.95.1 had [their own terms](LICENSE-ASTRA-XO.txt), with the source in [vehicle-forge](vehicle-forge).
+
+24 of the 28 showroom cars are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), the other four are made by JazzBuzz, all rights reserved. **Cars in the pictures,** changed with the Modkit: [Kiri ’86](https://sketchfab.com/3d-models/kiri-86-low-poly-model-5c17c582ef9549798f694b660feea42a), [American Muscle ’71](https://sketchfab.com/3d-models/american-muscle-71-low-poly-model-955edc733c6d44fabc0ad7c246a15896), [Hot Rod ’33](https://sketchfab.com/3d-models/33-hot-rod-low-poly-model-c880d700b7ec445ea9718e1b73f97e3e), [City Compact ’95](https://sketchfab.com/3d-models/city-compact-95-low-poly-model-122a22d210234596ad23623588d0d166) and [Light Pickup ’93](https://sketchfab.com/3d-models/generic-90s-light-pickup-low-poly-model-6c48c94be8974dc7a5932f697c0ba68f) by [Daniel Zhabotinsky](https://sketchfab.com/DanielZhabotinsky), [Grand Tourer ’17](https://sketchfab.com/3d-models/2017-aston-martin-db11-52l-twin-turbo-v12-936854ba7dde46f09a47d355d433808c) by [Hari Prasath R](https://sketchfab.com/Haris3D), [Fastback ’67](https://sketchfab.com/3d-models/67-mustang-high-poly-4223fcc87baa4ac58be2910a5367d7d0) by [Nick Broad](https://sketchfab.com/nickbroad) and [Rally Evo ’93](https://sketchfab.com/3d-models/free-lancia-delta-hf-integrale-evo-2-85614131e0dc4613a948472aaa935fc7) by [TARANTULA](https://sketchfab.com/begemot.988888), all under CC BY 4.0, and the Dune King V8 by JazzBuzz.
 
 This is a fan project. It is not made or approved by Rockstar Games or Take-Two Interactive, and it contains no files of any game.
