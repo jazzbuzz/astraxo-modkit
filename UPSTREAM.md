@@ -11,13 +11,17 @@ the ones below. They were changed from 24 to 27 December 2026 for Astra XO Modki
 | `compiler/complex_drawable.py` | Uses the detail levels of `compiler/detail.py` when a project asks for them, also when a middle or far version vanishes because everything in it is smaller than the allowed error. Parts exported in tiny units no longer count as flat. Imports get proper damage records, see the next row. Imported wheels: see “The wheel corrections” |
 | `compiler/native_materials.py`, `compiler/automotive.py` | Clean materials, and a new role `film` for a picture on a window. See “The materials” |
 | `compiler/donor_deformation.py` | Body, glass and lamps take their damage records from their own joint of the donor. Before, they could inherit those of a door and swing with it after a light impact (found by T3ddyGrahams, [pull request 29](https://github.com/zexrox/vehicle-forge/pull/29)). The search is faster, with the same result |
+| `compiler/complex_drawable.py`, `research/import_reference_vehicle.py`, `research/startup_package.py` | Every corner gets the eight bytes that belong to its material (`CORNERS`), not those of the donor's first corner, which made the light flat. The version for across the street is a lighter one (`detail.lower`). Every package says how it was built (`LOOK`) |
+| `compiler/dents.py` (new), `compiler/donor_deformation.py` | Every corner has its own place in the damage cage. Before, it was the one of the nearest corner of the donor |
+| `compiler/automotive.py`, `compiler/native_materials.py`, `compiler/vehicle_lighting.py` | A new role `lamp`: the glass of a lamp hangs on its joint and says which lamp it is, so that the game can switch it |
 | `compiler/glb_geometry.py` | Reads numbers in one call, about ten times faster, with the same result |
 | `compiler/light_assignments.py` | Reads each part and picture once instead of once per lamp. New: `prepared()` for cars that bring their burning lamps as surfaces of their own |
 | `compiler/emitter_layout.py` | Takes the places of such prepared lamps |
 | `compiler/material_pixels.py`, `compiler/vehicle_lighting.py` | Faster search for lamps, with the same result |
 | `research/import_reference_vehicle.py` | Uses `prepared()` |
 | `studio/viewport.py`, `fit_scene.py`, `import_rules.py`, `occupant_pose.py`, `offline_passenger.py` | Two helpers moved to `studio/scene_arrays.py`, so that measuring a car no longer needs Qt and OpenGL |
-| `studio/gta5_convert.py` | A GTA 5 car whose file has no wheels of its own for the back gets those of the front there, as in GTA 5. Before, its hubs at the back were guessed. A wheel taken from the other side is turned half around, or its rim would show its back |
+| `studio/gta5_convert.py` | A GTA 5 car whose file has no wheels of its own for the back gets those of the front there, as in GTA 5. Before, its hubs at the back were guessed. A wheel taken from the other side is turned half around, or its rim would show its back. Liveries: the second diffuse picture of a paint (signs of the dictionary by their number, or the files a carcols.meta names VMT_LIVERY_MOD) is written beside the model as `skin-*.png` and listed in `extras.liveries`. Those files are no cars of their own any more. A car without a livery comes out to the byte as before |
+| `studio/gta5_archive.py` | Also reads `.lua` files, where FiveM mods name their liveries |
 | `tools/setup_sources.py` | Takes the in-game menu from `tools/companion`. Asks for a launcher's version by its number when no branch leads to it any more |
 | `tools/managed_git.py` | Says so when a source page is closed |
 | `tests/test_donor_deformation.py`, `tests/test_emitter_layout.py` | Tests for the changes above |

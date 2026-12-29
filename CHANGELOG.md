@@ -1,5 +1,25 @@
 # Changes
 
+## 0.99.5
+
+- **New: Real lamps.** Headlights, high beams, taillights, brakes, reversing lights and turn signals work like those of the game's own cars. The Brightness slider counts in the game.
+- **New: Moving lights** (Trial). Rainbow, running light, scanner and all other effects move in the game and color the road.
+- **New: LED indicators** (Trial). Sequential strips or single lamps for any car, front and back.
+- **New: Wheel sizes, ride height and stance** arrive in the game as you set them.
+- **New: Hydraulics, engines with real power, engine sounds and nitrous** (Trial).
+- **New: Trunk and engine bay** (Trial). Subwoofer, nitrous, spare wheel, tools or money in the trunk, and an engine under the hood.
+- **New: Tailgates, hatches and rear doors** of pickups, hatchbacks and off-roaders open in the game.
+- **New: Breaking windows on every car.** The windshield cracks where it is hit, rear and front side windows burst.
+- **New: Bulletproof glass and tires** (Trial).
+- **New: Liveries of GTA V mods.** Police, taxi and race liveries come along. Choose one under Paint.
+- **New: Quality presets from Low to Ultra** for the 3D garage.
+- **New: Build them again.** One click under Put in game brings cars from older versions up to date.
+- **Improved: Paint, chrome and rims** use the game's own surfaces.
+- **Improved: Damage.** Bodies and added parts dent, scratch and buckle. Every car has its own crash shape.
+- **Improved: Smooth surfaces** on every car, and builds in about half the time.
+- **Fixed: Driver and passenger** sat too low and behind their seats. Now they sit upright, with both hands on the wheel.
+- **Fixed: Dark headlights, brake lights beside the car, doors on the wrong hinge** and steering wheels that stood still.
+
 ## 0.99.4
 
 - **Fixed: “[Errno 17] File exists … VISE.txt”** stopped the setup if VISE or Kerosene had been installed in the launcher.

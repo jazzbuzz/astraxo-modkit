@@ -35,8 +35,8 @@ This file is written by `tools/release.py` from `modkit/brand.py` and `showroom/
 | [flag-icons](https://github.com/lipis/flag-icons) | Panayiotis Lipiridis | The flags of all countries, for flags and stickers. | MIT |
 | [Archivo and Onest](https://fonts.google.com/specimen/Archivo) | Omnibus-Type and the Onest authors | The typefaces. | OFL-1.1 |
 | [Python, NumPy, Pillow and pywebview](https://www.python.org/) | Their authors | What the modkit runs on. Fetched from their own pages on the first start. | PSF-2.0, BSD-3-Clause and MIT-CMU |
-| [Drawing of the desert wagon](https://getoutlines.com/blueprints/3976/2005-nissan-patrol-lwb-suv-blueprints) | Outlines | The side, front and rear view our Dune King V8 was measured on. | CC BY 4.0 |
-| [Photos of the desert cars](https://commons.wikimedia.org/) | Johannes Maximilian, Ethan Llamas, Minaldino, Dvermeirre, 4x4pro, Tokumeigakarinoaoshima, Mr.choppers, Captainmorlypogi1959 and Alekc2m | Our Dune King V8 and our Sand Hauler Shas were measured on their photos on Wikimedia Commons. The photos are not in the program. | CC BY-SA 3.0 and 4.0 |
+| [Drawing of the desert wagon](https://getoutlines.com/blueprints/3976/2005-nissan-patrol-lwb-suv-blueprints) | Outlines | The side, front and rear view my Dune King V8 was measured on. | CC BY 4.0 |
+| [Photos of the desert cars](https://commons.wikimedia.org/) | Johannes Maximilian, Ethan Llamas, Minaldino, Dvermeirre, 4x4pro, Tokumeigakarinoaoshima, Mr.choppers, Captainmorlypogi1959 and Alekc2m | My Dune King V8 and my Sand Hauler Shas were measured on their photos on Wikimedia Commons. The photos are not in the program. | CC BY-SA 3.0 and 4.0 |
 
 ## Showroom cars
 

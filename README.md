@@ -95,9 +95,9 @@ You like a ZIP better? [Here it is](https://github.com/jazzbuzz/astraxo-modkit/r
 
 Press **Put in game**. The first time, a setup asks for your launcher and your GTA VI folder and makes a private copy of the launcher that can load cars, in about a minute. Your launcher, your saves and your game stay as they are. After that it is one button per car: check, build, review, install. In the game press F4, then Vehicle Menu, Vehicle Spawner, Spawn and enter.
 
-> **This part is a trial.** Cars from the modkit drive in GTA VI. The first ones came out with washed colours and tyres as black as a shadow. 0.97.1 changes that, and we have not looked at it in the game yet, nor at every single gadget. Try it, and tell us on [Discord](https://discord.gg/vmpcVMerAN) what happens.
+> **This part is a trial.** Since 0.99.5 cars from the modkit shine, light up, dent and open in GTA VI like the game's own cars, and your wheels, ride height, engine, lights and gadgets come along. All of it was tried in the game. Something looks wrong? Tell us on [Discord](https://discord.gg/vmpcVMerAN).
 
-**You put cars into the game before 0.97.1?** Put them in once more. Strong colours, tyres you can see, pictures on windows and the front right wheel are all in how a car is built.
+**You put cars into the game with an older version?** Build them once more, one button under **Put in game** does it for all of them. Lamps, doors, damage and wheels are all in how a car is built.
 
 **Gadgets** go along with the car. At the wheel, **G** fires, **H** is for lights, smoke and other extras, **1, 2, 3** change the level, **B** switches them on and off. The controller works, too. Play in borderless or windowed mode: in exclusive full screen you don't see the fire and the beams.
 
