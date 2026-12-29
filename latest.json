@@ -1,14 +1,9 @@
 {
-  "version": "0.99.5",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.5/Astra-XO-Modkit.zip",
-  "size": 182188697,
-  "sha256": "2183e0f2733da10097b846553de2bec8cf472816a6aa37feef0c752d6ee65de3",
+  "version": "0.99.6",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.6/Astra-XO-Modkit.zip",
+  "size": 182190927,
+  "sha256": "c8a6dbf3987eba824d7217f8c4bb25da766e55dc7cf9eb7dcfb55cbc222f3b9c",
   "news": [
-    "New: Real lamps. Headlights, high beams, taillights, brakes, reversing lights and turn signals work like those of the game's own cars. The Brightness slider counts in the game.",
-    "New: Moving lights (Trial). Rainbow, running light, scanner and all other effects move in the game and color the road.",
-    "New: LED indicators (Trial). Sequential strips or single lamps for any car, front and back.",
-    "New: Wheel sizes, ride height and stance arrive in the game as you set them.",
-    "New: Hydraulics, engines with real power, engine sounds and nitrous (Trial).",
-    "New: Trunk and engine bay (Trial). Subwoofer, nitrous, spare wheel, tools or money in the trunk, and an engine under the hood."
+    "Fixed: Cars missing in the Kerosene menu. Every car you put in the game now appears there by itself: Spawner, Vehicle Spawner, My Modkit Cars."
   ]
 }
