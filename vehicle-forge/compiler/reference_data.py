@@ -283,9 +283,9 @@ def prepared_cache(home, profile, source_inputs, catalog_bytes, xml_bytes, names
 
 
 def prepare(title, catalog, changeset, *, profile=None, allow_partial=False, reuse=False, donor="phoenix", progress=lambda message:None):
-    from local_game_resources import LocalGameResources
+    from local_game_resources import LocalGameResources, in_its_folder
     import zlib
-    title = Path(title).resolve(strict=True)
+    title = in_its_folder(title)
     provider=LocalGameResources(title)
     provider.verify_title()
     before=provider.snapshot()

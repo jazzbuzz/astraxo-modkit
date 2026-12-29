@@ -1,5 +1,40 @@
 # Changes
 
+## 0.99.7
+
+- **New: One Customization Studio.** Paint, body, wheels, lights, gadgets, engine and setup in one screen. Everything you changed is in one list, with a switch for each.
+- **New: The car is the menu.** Point at any place of the car and it glows. Click it, and the camera goes there. Flip through all bumpers, hoods, wings or wheels with two arrows, live on the car.
+- **New: A completely new body kit.** Bumpers, hoods, wings, skirts, arches, exhausts and mirrors are built from the lines of your car, also of imported ones. Every part shows you where it goes.
+- **New: Ten tuning houses** with complete sets, each with its own style: Karbolt, Novarex, Stravo, Velocix, Quarzo, Torquell, Gripmor, Pistonia, Dunevark and Lumoretti.
+- **New: 14 hero cars**, complete looks with one click: the night car with its jet, the web car, the green giant, the iron armour, the old cartoon car and more. All drawn by us.
+- **New: Number plates of the world.** 158 designs from 98 countries, from Dubai and Saudi Arabia to Germany and the USA. Write your own number on it. The plate takes the place of the old one.
+- **New: GTA 5 cars bring all their own parts.** Bumpers, spoilers, skirts and roofs of a GTA 5 mod come along now. Flip through them on the car. The import card says what came in.
+- **New: Police lights and siren** (Trial) for police cars from GTA 5 and for any car with patrol lights. Key M: first press the lights, second press the siren, third press off.
+- **New: 149 stripes** that follow your car, with neon stripes that glow at night.
+- **New: 641 stickers and 229 wraps and camouflages**, in 25 rooms with search. With rooms for Arabic and for girls.
+- **New: 308 rims**, 223 of them new: polished in many colors, retro, off-road, funny, with tires to match.
+- **New: Real lights.** Every light you add is a real lamp in the game now. It lies on the edge of the car, lights the road, and stays in its place at any speed.
+- **New: Draw your own lights** (Trial). Strips, dots, rings, spots, underglow and words, drawn with the mouse on the car, in any color or as a rainbow, steady or moving.
+- **New: Handling page** (Trial). Twelve sliders from 0 to 100 and seven styles, from drift to perfect grip. 50 is the car as it is. The steps were measured in the game.
+- **New: Power goes to** rear wheels or all wheels. Strong engines get all wheels by themselves, so the car no longer spins around.
+- **New: A page for flags.** 269 countries and regions. Click one, move it on the car, change its size, or switch it to another country.
+- **New: The driver steers.** The steering wheel turns in the driver's hands.
+- **Improved: Import and export** are always at the top. After an import you choose: put in game now, or customize first.
+- **Improved: Colors look the same** in the tool and in the game.
+- **Improved: New parts take the place of the old ones.** The car's own wing, spare wheel or tail pipe goes away when you add a new one, and comes back when you take it off.
+- **Improved: A click changes only the part you clicked.** "All alike" changes every part with the same paint.
+- **Improved: Lights fit every shape of car.** Arch lights, sill lines and underglow follow the real edges, also on added arches, skirts and bumpers.
+- **Improved: Paint cannon and nitrous** use the game's own paint and flames. Paint sticks to cars and roads.
+- **Improved: White flags on the icons.** You choose the country after the click.
+- **Fixed: Bullet holes and paint marks** show on your cars, on doors, added parts and matte paint too.
+- **Fixed: The driver** stays in the seat after a crash.
+- **Fixed: Side windows** did not break right after a car appeared in the game.
+- **Fixed: "unresolved or ambiguous material override".** Cars whose colors share a name go into the game now, also after you paint them.
+- **Fixed: Broken 3D models repair themselves.** Missing materials, broken pictures or wheels in one piece no longer stop the way into the game. If a car still can't be built, you read what to do.
+- **Fixed: Missing panels** on cars from GTA 5, when the panel was a tuning part of the mod.
+- **Fixed: Rims** had a zigzag line where the spokes meet the ring.
+- **Fixed: Two-tone paint** had a saw-tooth edge.
+
 ## 0.99.6
 
 - **Fixed: Cars missing in the Kerosene menu.** Every car you put in the game now appears there by itself: Spawner, Vehicle Spawner, My Modkit Cars.

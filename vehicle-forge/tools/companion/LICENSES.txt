@@ -1,0 +1,139 @@
+The licences inside vise-forge.bundle. Vise Forge, VISE, Dear ImGui and Kerosene are all MIT.
+
+====================================================================================================
+LICENSE
+====================================================================================================
+
+MIT License
+
+Copyright (c) 2026 zexrox
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+====================================================================================================
+LICENSE.upstream
+====================================================================================================
+
+MIT License
+
+Copyright (c) 2026 letilav0
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+====================================================================================================
+LICENSE.imgui.txt
+====================================================================================================
+
+The MIT License (MIT)
+
+Copyright (c) 2014-2024 Omar Cornut
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+====================================================================================================
+LICENSE.kerosene
+====================================================================================================
+
+MIT License
+
+Copyright (c) 2026 ACDevkit and the Kerosene contributors (https://github.com/ACDevkit/Kerosene, https://kerosene.gg)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+====================================================================================================
+THIRD_PARTY_NOTICES.md
+====================================================================================================
+
+# Third-party review
+
+Preserve the [upstream MIT notice](LICENSE.upstream) and the [telemetry example license](examples/cpp-telemetry-hud/LICENSE). Original additions use [MIT](LICENSE). Native map inputs remain external pending upstream data-rights review. Verify the origin and licenses of each optional SDK, runtime dependency and generated binding before redistribution.
+
+The default menu build uses Dear ImGui 1.91.6 under its [MIT license](LICENSE.imgui.txt). CMake verifies the archive SHA-256 before compiling. Preserve this license with linked binaries. Optional Luau is disabled in this build.
+
+## Catalog and native mapping sources
+
+The headers plugins/vise-menu/src/ped_catalog_data.hpp and
+plugins/vise-menu/src/wardrobe_catalog_data.hpp identify ACDevkit/Kerosene as
+their upstream source. Preserve the [Kerosene MIT notice](LICENSE.kerosene).
+That notice covers the applicable upstream contribution. See the upstream
+third-party credits for data maintained under separate terms.
+
+The generator comment in sdk/include/vise_natives.hpp credits
+[ragetools/vi-natives](https://rage.tools/#/gta6/natives) and reditec
+(SparkIV / OpenRage). Vise Forge does not have the exact licensed input
+snapshot for that generated table. The same attribution appears in the upstream profile at
+profiles/natives.1.0.2.1.json. The Vise Forge release branch uses the verified
+files only as external local inputs. This is a scope decision for the release
+branch. The recorded attribution establishes a third-party source. The review
+found no specific license conflict or takedown for these files. GitHub's fork
+feature for public upstream content is covered by its
+[Terms of Service, section D.5](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#5-license-grant-to-other-users).
+That grant concerns use within GitHub. Separate redistribution of the mappings
+or binaries needs its own rights basis. Build-specific observations and native
+inspection code have separate provenance from the imported names.
+
+The explosion-tag and small object compatibility headers are kept under the VISE upstream MIT notice. They describe numeric enum and engine-interface observations along with VISE lookup code. The externally supplied ped catalog used by the object helper keeps its separate Kerosene attribution. The broader vehicle and landmark catalogs remain local build inputs alongside the generated native mapping, ped and wardrobe headers.

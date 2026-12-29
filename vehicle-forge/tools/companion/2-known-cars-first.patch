@@ -1,0 +1,299 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Astra XO Modkit <modkit@localhost>
+Date: Thu, 24 Dec 2026 12:00:00 +0000
+Subject: [PATCH] Look at known add-ons first when searching for lamps
+
+Finding add-ons among all vehicles costs up to one range query per model, and
+one query can take a tenth of a millisecond in the running title. Every sweep
+now looks at the add-ons seen before and at one eighth of the pool for new
+ones. Ten sweeps a second, because a sweep no longer takes 55 ms itself.
+Every check of vehicle, model, owner and lamps is repeated each time.
+
+diff --git a/plugins/vise-menu/src/corona_scan.hpp b/plugins/vise-menu/src/corona_scan.hpp
+index 98d6123479e0dd8450a1e543e353bff487c9b1a3..4d80cee0f0fb4099de130e4b7ea20b4533e0a1e5 100644
+--- a/plugins/vise-menu/src/corona_scan.hpp
++++ b/plugins/vise-menu/src/corona_scan.hpp
+@@ -53,33 +53,34 @@ public:
+ 
+ // Pool layouts and slot snapshot are checked by the script tick adapter.
+ // Only the session's verified, non-stock model hashes may reach this point.
++// The answer is true while one of those vehicles is in the slot, whether or not
++// its lamps are ready yet.
+ template <class Pool, class Read, class Write>
+-void suppress(std::span<const uint64_t> models, const Pool& vehicles, const Pool& lights,
+-              std::span<const uint32_t> slots, uintptr_t indices, uintptr_t owners,
+-              uintptr_t owner_vtable, Read& read, Write write) noexcept {
+-    if (models.empty() || slots.size() != vehicles.capacity) return;
+-    for (size_t i = 0; i < slots.size(); ++i) {
+-        if ((slots[i] & vehicles.mask) != vehicles.mask) continue;
++bool suppress_slot(size_t i, std::span<const uint64_t> models, const Pool& vehicles, const Pool& lights,
++                   std::span<const uint32_t> slots, uintptr_t indices, uintptr_t owners,
++                   uintptr_t owner_vtable, Read& read, Write& write) noexcept {
++    {
++        if ((slots[i] & vehicles.mask) != vehicles.mask) return false;
+         const uintptr_t entity = vehicles.storage + i * vehicles.stride;
+         uintptr_t model{};
+         uint64_t hash{};
+         uint32_t ecs{};
+         if (!read(entity + 0x20, model) || !model ||
+             !read(model + 0x60, hash) ||
+-            std::find(models.begin(), models.end(), hash) == models.end() ||
+-            !read(entity + 0x9c, ecs) || (ecs & 0x3e0000) != 0x40000 ||
+-            (ecs & vehicles.mask) != i) continue;
++            std::find(models.begin(), models.end(), hash) == models.end()) return false;
++        if (!read(entity + 0x9c, ecs) || (ecs & 0x3e0000) != 0x40000 ||
++            (ecs & vehicles.mask) != i) return true;
+ 
+         const auto index = indices + 2 * (index_width * i + 0x1c);
+         uint16_t slot{};
+-        if (!read(index, slot) || slot == 0xffff) continue;
++        if (!read(index, slot) || slot == 0xffff) return true;
+         const auto owner = owners + slot * owner_stride;
+         uintptr_t vt{}, tagged{}, list{};
+         uint32_t count{}, cap{};
+         if (!read(owner, vt) || vt != owner_vtable ||
+             !read(owner + 8, tagged) || (tagged & ~uintptr_t(15)) != entity ||
+             !read(owner + 0x78, cap) || !read(owner + 0x7c, count) ||
+-            count > cap || cap > 256 || !read(owner + 0x80, list) || !list) continue;
++            count > cap || cap > 256 || !read(owner + 0x80, list) || !list) return true;
+ 
+         for (uint32_t k = 0; k < count; ++k) {
+             uintptr_t light{}, current{};
+@@ -115,6 +116,53 @@ void suppress(std::span<const uint64_t> models, const Pool& vehicles, const Pool
+             write(light + 0xa8, 0.f);
+         }
+     }
++    return true;
++}
++
++template <class Pool, class Read, class Write>
++void suppress(std::span<const uint64_t> models, const Pool& vehicles, const Pool& lights,
++              std::span<const uint32_t> slots, uintptr_t indices, uintptr_t owners,
++              uintptr_t owner_vtable, Read& read, Write write) noexcept {
++    if (models.empty() || slots.size() != vehicles.capacity) return;
++    for (size_t i = 0; i < slots.size(); ++i)
++        suppress_slot(i, models, vehicles, lights, slots, indices, owners, owner_vtable, read, write);
++}
++
++// Where add-ons were seen, and where the search through the pool goes on.
++// Slot numbers only. Every sweep checks vehicle, model, owner and lamps again.
++struct Tour {
++    static constexpr size_t limit = 64;
++    std::array<uint32_t, limit> cars{};
++    size_t count{};
++    size_t next{};
++};
++
++// Finding add-ons among all vehicles costs up to one range query per model, and
++// one query can take a tenth of a millisecond in the running title. So look at
++// the known add-ons on every sweep, and at one part of the pool for new ones.
++template <class Pool, class Read, class Write>
++void tour(Tour& seen, size_t parts, std::span<const uint64_t> models, const Pool& vehicles,
++          const Pool& lights, std::span<const uint32_t> slots, uintptr_t indices, uintptr_t owners,
++          uintptr_t owner_vtable, Read& read, Write write) noexcept {
++    const size_t size = slots.size();
++    if (models.empty() || !size || !parts || size != vehicles.capacity) return;
++    const auto look = [&](size_t i) {
++        return suppress_slot(i, models, vehicles, lights, slots, indices, owners, owner_vtable, read, write);
++    };
++    size_t kept{};
++    for (size_t k = 0; k < seen.count; ++k) {
++        const auto i = seen.cars[k];
++        if (i < size && look(i)) seen.cars[kept++] = i;
++    }
++    seen.count = kept;
++    if (seen.next >= size) seen.next = 0;
++    for (size_t left = (size + parts - 1) / parts; left != 0; --left) {
++        const auto i = seen.next;
++        seen.next = i + 1 == size ? 0 : i + 1;
++        const auto end = seen.cars.begin() + static_cast<std::ptrdiff_t>(seen.count);
++        if (std::find(seen.cars.begin(), end, i) != end) continue;
++        if (look(i) && seen.count < Tour::limit) seen.cars[seen.count++] = static_cast<uint32_t>(i);
++    }
+ }
+ 
+ } // namespace vise_menu::scarlett::corona
+diff --git a/plugins/vise-menu/src/scarlett_runtime.cpp b/plugins/vise-menu/src/scarlett_runtime.cpp
+index ef4e08e47f8c733ce27af69111fa449cf061ade3..92cbdf1837726706cc7a190da0c70b6035ae7599 100644
+--- a/plugins/vise-menu/src/scarlett_runtime.cpp
++++ b/plugins/vise-menu/src/scarlett_runtime.cpp
+@@ -1137,21 +1137,23 @@ void suppress_addon_coronas(const std::vector<uint64_t>& models) noexcept {
+     RawVehiclePool vehicles{}, lights{};
+     uintptr_t pool{}, indices{}, components{}, owners{}, stride{};
+     uint32_t width{};
++    corona::SweepReader<ReadableRegionCache, decltype(safe_read_bytes_cached)> read(safe_read_bytes_cached);
+     if (!base || !read_raw_vehicle_pool(base, vehicles) ||
+-        !safe_read(base + 0x9fd66a8, pool) || !safe_read(pool, lights) ||
++        !read(base + 0x9fd66a8, pool) || !read(pool, lights) ||
+         !lights.storage || !lights.slots || lights.stride != 0x130 ||
+         lights.mask != 0x1ffff || !lights.capacity || lights.capacity > lights.mask ||
+-        !safe_read(base + 0xabbdfe4, width) || width != corona::index_width ||
+-        !safe_read(base + 0xabbdff0, indices) || !indices ||
+-        !safe_read(base + 0xabbe000, components) || !components ||
+-        !safe_read(components + 0x1c0, owners) || !owners ||
+-        !safe_read(components + 0x1c8, stride) || stride != corona::owner_stride) return;
++        !read(base + 0xabbdfe4, width) || width != corona::index_width ||
++        !read(base + 0xabbdff0, indices) || !indices ||
++        !read(base + 0xabbe000, components) || !components ||
++        !read(components + 0x1c0, owners) || !owners ||
++        !read(components + 0x1c8, stride) || stride != corona::owner_stride) return;
+ 
+     std::array<uint32_t, 16384> slots;
+     if (!safe_read_bytes(vehicles.slots, slots.data(), vehicles.capacity * 4)) return;
+-    corona::SweepReader<ReadableRegionCache, decltype(safe_read_bytes_cached)> read(safe_read_bytes_cached);
+-    corona::suppress(models, vehicles, lights, {slots.data(), vehicles.capacity},
+-                     indices, owners, base + 0x6544bb0, read, safe_write<float>);
++    // The pool is searched once per eight sweeps. Known add-ons are looked at every time.
++    static corona::Tour seen;
++    corona::tour(seen, 8, models, vehicles, lights, {slots.data(), vehicles.capacity},
++                 indices, owners, base + 0x6544bb0, read, safe_write<float>);
+ }
+ 
+ uintptr_t game_image_base() noexcept {
+diff --git a/plugins/vise-menu/src/trainer.cpp b/plugins/vise-menu/src/trainer.cpp
+index 492e167d712b55a18c681552555f81bad5816460..305ce6b053deca758b8f2ffda9c3f778713dd239 100644
+--- a/plugins/vise-menu/src/trainer.cpp
++++ b/plugins/vise-menu/src/trainer.cpp
+@@ -1205,16 +1205,19 @@ void Trainer::on_script_tick(double dt_seconds) {
+                       static_cast<unsigned long long>(gbase),
+                       weathers.size());
+         log(VISE_LOG_INFO, buf);
++        // Astra XO Modkit looks for this line to tell a menu with the quick lamp sweep.
++        log(VISE_LOG_INFO, "[vise-menu] add-on lamps: known cars first");
+     }
+ 
+     advance_teleport(ped, dt);
+     advance_vehicle_spawn(ped, dt);
+-    // Several script contexts run per frame. Bound sweeps to the runner's
+-    // nominal 30 Hz and start the cooldown after completing the sweep.
++    // Several script contexts run per frame. Ten sweeps a second answer a lamp
++    // about as soon as the longer sweeps before did. Start the cooldown after
++    // completing the sweep.
+     static ULONGLONG next_corona_sweep = 0;
+     if (GetTickCount64() >= next_corona_sweep) {
+         scarlett::suppress_addon_coronas(corona_models());
+-        next_corona_sweep = GetTickCount64() + 32;
++        next_corona_sweep = GetTickCount64() + 100;
+     }
+     advance_weapon_acquire(ped, dt);
+     advance_object_spawn(ped, dt);
+diff --git a/plugins/vise-menu/tests/corona_scan_tests.cpp b/plugins/vise-menu/tests/corona_scan_tests.cpp
+index 961eef1cd75549e710babd34d7f7cef24d9a1cc1..a04bace8fa90aeb0487f267c52ed97c4a8b4ba0b 100644
+--- a/plugins/vise-menu/tests/corona_scan_tests.cpp
++++ b/plugins/vise-menu/tests/corona_scan_tests.cpp
+@@ -101,6 +101,15 @@ struct Fixture {
+         return true;
+     }
+ 
++    void step(corona::Tour& seen, size_t parts = 8, std::span<const uint64_t> models = {&addon, 1}) {
++        corona::SweepReader<Region, Fixture> read(*this);
++        corona::tour(seen, parts, models, vehicles, lights, slots, indices, owners, vtable, read,
++            [&](uintptr_t key, float size) {
++                writes.push_back(key);
++                put(key, size);
++            });
++    }
++
+     void run(std::span<const uint64_t> models = {&addon, 1}) {
+         corona::SweepReader<Region, Fixture> read(*this);
+         corona::suppress(models, vehicles, lights, slots, indices, owners, vtable, read,
+@@ -221,9 +230,99 @@ void test_guards() {
+     invalid.run();
+     check(invalid.writes.empty(), "wrong owner or malformed list bounds");
+ }
++
++size_t queries(Fixture& f) { return f.shared_queries + f.fragmented_queries; }
++
++void test_tour() {
++    // Every place in the pool is reached within eight sweeps, and later sweeps
++    // answer a lamp at once.
++    for (size_t place : {size_t{0}, size_t{47}, size_t{48}, size_t{200}, size_t{383}}) {
++        Fixture f;
++        f.install(place, 0, true, 3);
++        corona::Tour seen;
++        size_t sweeps{};
++        while (f.writes.empty() && sweeps < 8) f.step(seen), ++sweeps;
++        check(f.writes.size() == 3 && sweeps == place / 48 + 1, "an add-on is found in its part of the pool");
++        check(seen.count == 1 && seen.cars[0] == place, "its slot is remembered");
++        f.put(lamp(1) + 0xa8, 1.f);
++        f.step(seen);
++        check(f.writes.size() == 4 && f.writes.back() == lamp(1) + 0xa8, "a lamp that lights up again is answered in the next sweep");
++        for (int i = 0; i < 20; ++i) f.step(seen);
++        check(f.writes.size() == 4 && seen.count == 1, "nothing more is written, and no slot is remembered twice");
++    }
++
++    // The same result as one search through everything.
++    Fixture whole, parts;
++    for (auto* f : {&whole, &parts}) {
++        f->install(3, 0, true, 2);
++        f->install(90, 1, false, 5);
++        f->install(250, 2, true, 4);
++    }
++    whole.run();
++    corona::Tour seen;
++    for (int i = 0; i < 8; ++i) parts.step(seen);
++    std::sort(whole.writes.begin(), whole.writes.end());
++    std::sort(parts.writes.begin(), parts.writes.end());
++    check(whole.writes == parts.writes && whole.writes.size() == 6, "eight parts equal one whole search");
++
++    // A slot that gets another vehicle is forgotten, whatever was there before.
++    parts.put(entity(3) + 0x20, shared);
++    parts.put(lamp(0) + 0xa8, 1.f);
++    const auto before = parts.writes.size();
++    parts.step(seen);
++    check(seen.count == 1 && seen.cars[0] == 250 && parts.writes.size() == before, "a stock car in a known slot stays untouched");
++    parts.slots[250] = 0xe0012u;
++    parts.step(seen);
++    check(seen.count == 0, "an empty slot is forgotten");
++
++    // Lamps that are set up later than the car itself.
++    Fixture late;
++    late.install(10, 0, true);
++    late.put(index_of(10), uint16_t{0xffff});
++    corona::Tour waiting;
++    late.step(waiting);
++    check(waiting.count == 1 && late.writes.empty(), "a car without lamps is remembered");
++    late.put(index_of(10), uint16_t{0});
++    late.step(waiting);
++    check(late.writes == std::vector<uintptr_t>{lamp(0) + 0xa8}, "and answered as soon as it has them");
++
++    // More add-ons than places to remember: the search still reaches them.
++    Fixture many;
++    for (size_t i = 0; i < 100; ++i) many.put(entity(i) + 0x20, shared + 0x100);
++    many.install(99, 0, true);
++    corona::Tour full;
++    for (int i = 0; i < 8; ++i) many.step(full);
++    check(full.count == corona::Tour::limit && many.writes.size() == 1, "a full memory does not hide a car");
++    corona::Tour broken;
++    broken.cars[0] = 4000;
++    broken.count = 1;
++    broken.next = 9999;
++    many.step(broken);
++    check(broken.count <= corona::Tour::limit && broken.next == 48, "numbers outside the pool are dropped");
++    const auto copies = many.copies;
++    many.step(broken, 0);
++    many.step(broken, 8, {});
++    check(many.copies == copies, "no parts or no models means no reads");
++
++    // What it is for: 128 stock models on pages of their own, one add-on.
++    Fixture old, now;
++    for (auto* f : {&old, &now}) {
++        for (size_t i = 0; i < 380; ++i) {
++            f->put(fragmented + (i % 128) * 0x1000 + 0x60, stock);
++            f->put(entity(i) + 0x20, fragmented + (i % 128) * 0x1000);
++        }
++        f->install(383, 0, true, 10);
++    }
++    corona::Tour car;
++    for (int i = 0; i < 16; ++i) old.run(), now.step(car);
++    std::printf("range queries in 16 sweeps: whole pool %zu, in parts %zu\n", queries(old), queries(now));
++    check(old.writes.size() == 10 && now.writes.size() == 10, "both find the add-on");
++    check(queries(now) * 4 < queries(old), "parts need less than a quarter of the queries");
++}
+ } // namespace
+ 
+ int main() {
++    test_tour();
+     test_search();
+     test_cache();
+     test_guards();

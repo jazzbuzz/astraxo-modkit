@@ -1,0 +1,22 @@
+{
+  "source": "https://github.com/zexrox/vise-forge",
+  "revision": "67910bce3b398c4c36bfa54c441cc5b17ed8afe8",
+  "since": "500ac674a867fd165dd2ea319d04f6151297ed7e",
+  "commit": "90b5a2ed96cd6b8d0c0b7689536f18e01185afa3",
+  "marker": "add-on lamps: known cars first",
+  "slow": [
+    "67910bce3b398c4c36bfa54c441cc5b17ed8afe8",
+    "9ed5ebbf7fc7c30010d963bb3595ff3e6271c51e",
+    "d85cfef4c356dcf34eedca4371c24cb8afe9c619",
+    "17b0317b0773dc4d7f7441a5373230efa1c00701",
+    "667a07cb0494a7f51aab61ae812801ad4f5a7a3f",
+    "c4bd60fb9df8fd8baa1f41ea8bffc3fa748b5ab0",
+    "98f7a922ab687a3ce51c5c72cf6fadf69b1ec39e",
+    "c9fa7cbcdae40158aa56b40be93b4f148db3dd71",
+    "dbbf53c8b3d6d4dc855edeabf83fd55e609d24d9",
+    "ebea2f7c13667204d6d998a153a9270862051f4e",
+    "942c6350fcd7be2ed549b0fd2d535376a6d28e5b",
+    "69d862680d0e68a89c03d7d7a502b3c066b679bc",
+    "500ac674a867fd165dd2ea319d04f6151297ed7e"
+  ]
+}

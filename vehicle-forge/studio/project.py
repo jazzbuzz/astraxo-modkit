@@ -8,12 +8,12 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/p) for p in ("compiler","research",".")]
 from reference_data import environment
 from game_resources import has_index
-from vehicle_runtime.platform_support import local_app_data
+from vehicle_runtime.platform_support import engine_home, local_app_data
 import build_events
 from automotive import plan
 import vehicle_identity as identity
 from glb_geometry import read_geometry_source
-HOME=local_app_data()/"VehicleForge"
+HOME=engine_home()
 LOCAL=Path(tempfile.gettempdir())/"vehicle-forge-local"
 BUILDS=HOME/"Builds"
 LIB=HOME/"Installed"
@@ -75,7 +75,7 @@ def turn_vehicle(cfg):
             a,b,c = seat["position"]
             seats[{"left":"right","right":"left"}[side]] = dict(seat,position=[-a,b,-c])
         cfg["seat_preview"] = seats
-    for key in ("steering_target","steering_normal"):
+    for key in ("steering_target","steering_normal","feet"):
         if key in cfg:
             a,b,c=cfg[key]
             cfg[key]=[-a,b,-c]
@@ -256,7 +256,7 @@ def validate(p, *, source_only=False):
     if cfg.get("lighting"):
         from light_assignments import resolve
         resolve(doc,blob,cfg)
-    rows=plan(doc,cfg["material_overrides"])
+    rows=plan(doc,cfg["material_overrides"],cfg.get("material_finishes"))
     if not rows:raise ValueError("Assign materials to the source before building")
     nodes=[n.get("name") for n in doc["nodes"]]
     if set(cfg.get("wheels",{}))!={"lf","rf","lr","rr"} or not all(
@@ -434,14 +434,17 @@ def finish(p,raw,out):
     fit["native_labels"]=bool(p["manufacturer"].strip())
     if "modelYear" in p:
         fit["model_year"]=int(p["modelYear"] or -1)
-    if any(key in fit for key in ("seat_group_offsets","seat_group_yaws","steering_target","steering_rotation")):raise ValueError("Use source occupant anchors")
+    if any(key in fit for key in ("seat_group_offsets","seat_group_yaws","steering_target","steering_rotation","floor_offset")):raise ValueError("Use source occupant anchors")
     if p["config"].get("apply_seat_anchors"):
-        from seat_group import anchor_offsets, steering_position, steering_orientation
+        from seat_group import anchor_offsets, floor_offset, steering_position, steering_orientation
         from reference_data import reference as load_reference
         doc,blob=read_geometry_source(Path(p["source"]))
-        ref=load_reference(p["template"]+".zft")[1]
+        from running_gear import moved
+        ref=moved(load_reference(p["template"]+".zft")[1],p["config"])
         if p["config"].get("seat_preview"):
             fit["seat_group_offsets"]=anchor_offsets(doc,p["config"],ref)
+            floor=floor_offset(doc,p["config"],ref)             # Astra XO Modkit
+            if floor is not None:fit["floor_offset"]=floor
         steering=steering_position(doc,blob,p["config"],ref)
         if steering is not None:
             fit["steering_target"]=steering

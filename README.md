@@ -11,7 +11,7 @@
 [![Version](https://img.shields.io/github/v/release/jazzbuzz/astraxo-modkit?style=flat-square&label=version&color=FF7A3D&cacheSeconds=300)](https://github.com/jazzbuzz/astraxo-modkit/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/jazzbuzz/astraxo-modkit/total?style=flat-square&label=downloads&color=FFB547&cacheSeconds=300)](https://github.com/jazzbuzz/astraxo-modkit/releases)
 ![Platform](https://img.shields.io/badge/Windows-10%20%7C%2011-150D2C?style=flat-square)
-[![License](https://img.shields.io/badge/license-GPL--3.0-150D2C?style=flat-square)](#credits-and-license)
+[![License](https://img.shields.io/badge/license-free%20to%20use-150D2C?style=flat-square)](#credits-and-license)
 
 </div>
 
@@ -19,7 +19,7 @@
 
 **Astra XO Modkit is a free car studio for GTA VI on PC.** Choose a car or bring your own, change every detail on a live 3D model, and put it into your single-player game with one button. Paint, parts, wheels, lights, engine and sound all come along, and the car shines, dents and breaks like the game's own cars.
 
-<img src="pictures/numbers.webp" width="100%" alt="28 cars, 82 kits, 491 parts, 85 rims, 81 finishes, 468 stickers, 26 engines, 83 gadgets">
+<img src="pictures/numbers.webp" width="100%" alt="28 cars, 109 kits, 555 parts, 308 rims, 83 finishes, 641 stickers, 26 engines, 83 gadgets">
 
 <p align="center">
 <a href="#what-you-can-build">What you can build</a> &nbsp;·&nbsp;
@@ -33,19 +33,19 @@
 
 ### Cars and paint
 
-Start with one of 28 showroom cars, or import your own: GLB, FBX, OBJ, Blender files and GTA V car mods. Choose from 81 finishes, from gloss and candy to chrome, carbon and rust, 106 wraps and camouflages, and 468 stickers.
+Start with one of 28 showroom cars, or import your own: GLB, FBX, OBJ, Blender files and GTA V car mods. Choose from 83 finishes, from gloss and candy to chrome, carbon and rust, 229 wraps and camouflages, and 641 stickers.
 
 <img src="pictures/cars.webp" width="100%" alt="Five supercars in a row, in the game">
 
 ### Kits and body parts
 
-One click puts a complete kit on the car. 491 single parts follow the shape of your car: bumpers, arches, skirts, wings, hoods, roof racks, light bars and off-road gear.
+One click puts a complete kit on the car. 555 single parts follow the shape of your car: bumpers, arches, skirts, wings, hoods, roof racks, light bars and off-road gear.
 
 <img src="pictures/kits.webp" width="100%" alt="Four kits in the game">
 
 ### Wheels and stance
 
-85 rims and 17 kinds of tires, or draw your own rim. Set the wheel size, the ride height, the nose and the lean, and the game drives it the way you set it.
+308 rims and 18 kinds of tires, or draw your own rim. Set the wheel size, the ride height, the nose and the lean, and the game drives it the way you set it.
 
 <img src="pictures/stance.webp" width="100%" alt="A low car and a high car">
 
@@ -222,7 +222,7 @@ Delete the folder `%LOCALAPPDATA%\AstraXOModkit` and the shortcuts on the deskto
 
 Made by **JazzBuzz**, the maker of the [Astra XO save editor](https://github.com/jazzbuzz/astraxo-gta6-save-editor). Built on [Vehicle Forge](https://github.com/zexrox/vehicle-forge) by zexrox, © 2026.
 
-Astra XO Modkit is free software under the [GNU GPL, version 3](LICENSE), and its source is included in the download. Changes to Vehicle Forge are listed in [UPSTREAM.md](UPSTREAM.md). Everybody whose work is in here is named in [CREDITS.md](CREDITS.md), and every license in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Versions 0.9.0 to 0.95.1 had [their own terms](LICENSE-ASTRA-XO.txt), with the source in [vehicle-forge](vehicle-forge).
+Astra XO Modkit is free to use and closed source, all rights reserved, see [LICENSE-ASTRA-XO.txt](LICENSE-ASTRA-XO.txt). Vehicle Forge runs inside it as a program of its own and stays free software under the [GNU GPL, version 3](vehicle-forge/LICENSE). Its whole source is in the folder [vehicle-forge](vehicle-forge) and in the download, our changes to it are listed in [UPSTREAM.md](vehicle-forge/UPSTREAM.md). Versions 0.96.0 to 0.99.6 of the Modkit stay under the GPL. Everybody whose work is in here is named in [CREDITS.md](CREDITS.md), and every license in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 24 of the 28 showroom cars are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), the other four are made by JazzBuzz, all rights reserved. **Cars in the pictures,** changed with the Modkit: [Kiri ’86](https://sketchfab.com/3d-models/kiri-86-low-poly-model-5c17c582ef9549798f694b660feea42a), [American Muscle ’71](https://sketchfab.com/3d-models/american-muscle-71-low-poly-model-955edc733c6d44fabc0ad7c246a15896), [Hot Rod ’33](https://sketchfab.com/3d-models/33-hot-rod-low-poly-model-c880d700b7ec445ea9718e1b73f97e3e) and [Light Pickup ’93](https://sketchfab.com/3d-models/generic-90s-light-pickup-low-poly-model-6c48c94be8974dc7a5932f697c0ba68f) by [Daniel Zhabotinsky](https://sketchfab.com/DanielZhabotinsky), [Grand Tourer ’17](https://sketchfab.com/3d-models/2017-aston-martin-db11-52l-twin-turbo-v12-936854ba7dde46f09a47d355d433808c) by [Hari Prasath R](https://sketchfab.com/Haris3D), [Fastback ’67](https://sketchfab.com/3d-models/67-mustang-high-poly-4223fcc87baa4ac58be2910a5367d7d0) by [Nick Broad](https://sketchfab.com/nickbroad), [Sixteen ’10](https://sketchfab.com/3d-models/bugatti-veyron-164-super-sport-lowpoly-0ee4c65face949efa4500deb17c79150) by [andikapratamaw](https://sketchfab.com/andikapratamaw), [Wind ’99](https://sketchfab.com/3d-models/pagani-zonda-c12-de954b33bc8e4552903f98941ae41be2) by [jpo1703](https://sketchfab.com/jpo1703), [Big Box ’03](https://sketchfab.com/3d-models/hummer-h2-5cd3ea8eb94c4f5597cc086b2df40e58) by [Peter_D](https://sketchfab.com/better_peter) and [Rally Evo ’93](https://sketchfab.com/3d-models/free-lancia-delta-hf-integrale-evo-2-85614131e0dc4613a948472aaa935fc7) by [TARANTULA](https://sketchfab.com/begemot.988888), and three imported cars: [Italia Spider ’11](https://sketchfab.com/vicent091036) by [vicent091036](https://sketchfab.com/vicent091036), [Eight ’09](https://sketchfab.com/3d-models/audi-r8-3d-model-d999506c52cf4313aad5220f4af2da6c) by [IPfuentes](https://sketchfab.com/IPfuentes) and [GT ’17](https://sketchfab.com/3d-models/mercedes-benz-amg-gt-r-2017-2c21b97ff3dc4fc3b1ef9e4bb0164318) by [SimonStrikesBack](https://sketchfab.com/SimonStrikesBack), all under CC BY 4.0, and the Dune King V8 and the Sand Hauler Shas by JazzBuzz.
 

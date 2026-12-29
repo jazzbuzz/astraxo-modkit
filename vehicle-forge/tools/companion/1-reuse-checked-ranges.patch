@@ -1,0 +1,477 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: T3ddyGrahams <121756701+T3ddyGrahams@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 13:31:44 -0500
+Subject: [PATCH] Reuse checked ranges during add-on light scans and recheck
+ owners before writes
+
+Keep failed reads out of the cache and reserve a bounded overflow for later reads. Exercise zero, one and two add-ons, stock vehicles, stale owners and cache pressure with synthetic fixtures.
+
+Refs #15
+
+diff --git a/plugins/vise-menu/CMakeLists.txt b/plugins/vise-menu/CMakeLists.txt
+index fb54133a81b4051eb7b41a675187735eef9e5a6c..3017854f009ab3cac7b5dd2e1cbe44dd79f51f74 100644
+--- a/plugins/vise-menu/CMakeLists.txt
++++ b/plugins/vise-menu/CMakeLists.txt
+@@ -1,4 +1,14 @@
+ if(VISE_BUILD_HOSTS OR BUILD_TESTING)
++    add_executable(vise_menu_corona_tests tests/corona_scan_tests.cpp)
++    target_include_directories(vise_menu_corona_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
++    target_compile_features(vise_menu_corona_tests PRIVATE cxx_std_20)
++    if(MSVC)
++        target_compile_options(vise_menu_corona_tests PRIVATE /W4 /permissive- /utf-8)
++    else()
++        target_compile_options(vise_menu_corona_tests PRIVATE -Wall -Wextra -Wpedantic)
++    endif()
++    add_test(NAME vise.offline.menu_corona_scan COMMAND vise_menu_corona_tests)
++
+     add_executable(vise_menu_portable_tests
+         tests/portable_logic_tests.cpp
+     )
+diff --git a/plugins/vise-menu/src/corona_scan.hpp b/plugins/vise-menu/src/corona_scan.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..98d6123479e0dd8450a1e543e353bff487c9b1a3
+--- /dev/null
++++ b/plugins/vise-menu/src/corona_scan.hpp
+@@ -0,0 +1,120 @@
++#pragma once
++
++#include <algorithm>
++#include <array>
++#include <cmath>
++#include <cstddef>
++#include <cstdint>
++#include <span>
++
++namespace vise_menu::scarlett::corona {
++
++inline constexpr uint32_t index_width = 51;
++inline constexpr uintptr_t owner_stride = 0xf0;
++
++// Cache range checks for this sweep only. Every copy, including a hit, still
++// uses the guarded reader. Never retain model values or entity pointers.
++template <class Region, class Copy>
++class SweepReader {
++    Copy& copy_;
++    // Preserve the first 64 ranges even if a larger working set cycles.
++    // Eight rotating entries serve later model, owner and light reads.
++    static constexpr size_t primary = 64;
++    std::array<Region, primary + 8> regions_{};
++    size_t used_{};
++    size_t next_ = primary;
++
++public:
++    explicit SweepReader(Copy& copy) noexcept : copy_(copy) {}
++
++    template <class T>
++    bool operator()(uintptr_t address, T& value) noexcept {
++        for (size_t i = 0; i < used_; ++i) {
++            auto& range = regions_[i];
++            if (address < range.base || address >= range.end) continue;
++            if (copy_(address, &value, sizeof(value), range)) return true;
++            // Reclaim the slot so the next attempt checks the range again.
++            range = regions_[--used_];
++            return false;
++        }
++
++        // A failed fill must neither consume a slot nor evict a valid range.
++        Region candidate{};
++        if (!copy_(address, &value, sizeof(value), candidate)) return false;
++        if (used_ < regions_.size()) {
++            regions_[used_++] = candidate;
++        } else {
++            regions_[next_] = candidate;
++            if (++next_ == regions_.size()) next_ = primary;
++        }
++        return true;
++    }
++};
++
++// Pool layouts and slot snapshot are checked by the script tick adapter.
++// Only the session's verified, non-stock model hashes may reach this point.
++template <class Pool, class Read, class Write>
++void suppress(std::span<const uint64_t> models, const Pool& vehicles, const Pool& lights,
++              std::span<const uint32_t> slots, uintptr_t indices, uintptr_t owners,
++              uintptr_t owner_vtable, Read& read, Write write) noexcept {
++    if (models.empty() || slots.size() != vehicles.capacity) return;
++    for (size_t i = 0; i < slots.size(); ++i) {
++        if ((slots[i] & vehicles.mask) != vehicles.mask) continue;
++        const uintptr_t entity = vehicles.storage + i * vehicles.stride;
++        uintptr_t model{};
++        uint64_t hash{};
++        uint32_t ecs{};
++        if (!read(entity + 0x20, model) || !model ||
++            !read(model + 0x60, hash) ||
++            std::find(models.begin(), models.end(), hash) == models.end() ||
++            !read(entity + 0x9c, ecs) || (ecs & 0x3e0000) != 0x40000 ||
++            (ecs & vehicles.mask) != i) continue;
++
++        const auto index = indices + 2 * (index_width * i + 0x1c);
++        uint16_t slot{};
++        if (!read(index, slot) || slot == 0xffff) continue;
++        const auto owner = owners + slot * owner_stride;
++        uintptr_t vt{}, tagged{}, list{};
++        uint32_t count{}, cap{};
++        if (!read(owner, vt) || vt != owner_vtable ||
++            !read(owner + 8, tagged) || (tagged & ~uintptr_t(15)) != entity ||
++            !read(owner + 0x78, cap) || !read(owner + 0x7c, count) ||
++            count > cap || cap > 256 || !read(owner + 0x80, list) || !list) continue;
++
++        for (uint32_t k = 0; k < count; ++k) {
++            uintptr_t light{}, current{};
++            if (!read(list + k * 8, light) || light < lights.storage) continue;
++            const auto delta = light - lights.storage;
++            const auto j = delta / lights.stride;
++            uint32_t state{}, key{}, check{};
++            float size{};
++            if (delta % lights.stride || j >= lights.capacity ||
++                !read(lights.slots + j * 4, state) || (state & lights.mask) != lights.mask ||
++                !read(light + 0xa0, key) || ((key >> 22) & 7) > 1 ||
++                !read(light + 0xa8, size) || !(size > 0.f) || !std::isfinite(size)) continue;
++
++            // A recycled vehicle or detached component can still have a
++            // readable list. Recheck identities before changing the sprite.
++            uint16_t active_slot{};
++            uint64_t active_hash{};
++            float active_size{};
++            if (!read(entity + 0x20, current) || current != model ||
++                !read(model + 0x60, active_hash) || active_hash != hash ||
++                !read(entity + 0x9c, check) || check != ecs ||
++                !read(index, active_slot) || active_slot != slot ||
++                !read(owner, current) || current != vt ||
++                !read(owner + 8, current) || current != tagged ||
++                !read(owner + 0x78, check) || check != cap ||
++                !read(owner + 0x7c, check) || check != count ||
++                !read(owner + 0x80, current) || current != list ||
++                !read(list + k * 8, current) || current != light ||
++                !read(light + 0xa0, check) || check != key ||
++                !read(light + 0xa8, active_size) || active_size != size ||
++                !read(vehicles.slots + i * 4, check) || check != slots[i] ||
++                !read(lights.slots + j * 4, check) || check != state) continue;
++            write(light + 0xa8, 0.f);
++        }
++    }
++}
++
++} // namespace vise_menu::scarlett::corona
+diff --git a/plugins/vise-menu/src/scarlett_runtime.cpp b/plugins/vise-menu/src/scarlett_runtime.cpp
+index b972fc7996e56970a4a3048f2ccf4b23f8072f6f..ef4e08e47f8c733ce27af69111fa449cf061ade3 100644
+--- a/plugins/vise-menu/src/scarlett_runtime.cpp
++++ b/plugins/vise-menu/src/scarlett_runtime.cpp
+@@ -4,6 +4,7 @@
+ #include "ped_catalog_data.hpp"
+ #include "wardrobe_catalog_data.hpp"
+ #include "wardrobe_logic.hpp"
++#include "corona_scan.hpp"
+ 
+ #ifndef WIN32_LEAN_AND_MEAN
+ #define WIN32_LEAN_AND_MEAN
+@@ -1140,65 +1141,17 @@ void suppress_addon_coronas(const std::vector<uint64_t>& models) noexcept {
+         !safe_read(base + 0x9fd66a8, pool) || !safe_read(pool, lights) ||
+         !lights.storage || !lights.slots || lights.stride != 0x130 ||
+         lights.mask != 0x1ffff || !lights.capacity || lights.capacity > lights.mask ||
+-        !safe_read(base + 0xabbdfe4, width) || width != 51 ||
++        !safe_read(base + 0xabbdfe4, width) || width != corona::index_width ||
+         !safe_read(base + 0xabbdff0, indices) || !indices ||
+         !safe_read(base + 0xabbe000, components) || !components ||
+         !safe_read(components + 0x1c0, owners) || !owners ||
+-        !safe_read(components + 0x1c8, stride) || stride != 0xf0) return;
++        !safe_read(components + 0x1c8, stride) || stride != corona::owner_stride) return;
+ 
+     std::array<uint32_t, 16384> slots;
+     if (!safe_read_bytes(vehicles.slots, slots.data(), vehicles.capacity * 4)) return;
+-    // A script tick can run many times in one frame. Reuse checked ranges
+-    // within this sweep only. The SEH guard still covers each individual read.
+-    std::array<ReadableRegionCache, 64> regions{};
+-    size_t ranges = 0;
+-    auto read = [&](uintptr_t address, auto& value) {
+-        for (size_t r = 0; r < ranges; ++r) {
+-            auto& range = regions[r];
+-            if (address >= range.base && address < range.end)
+-                return safe_read_bytes_cached(address, &value, sizeof(value), range);
+-        }
+-        if (ranges == regions.size()) return safe_read(address, value);
+-        return safe_read_bytes_cached(address, &value, sizeof(value), regions[ranges++]);
+-    };
+-    for (size_t i = 0; i < vehicles.capacity; ++i) {
+-        if ((slots[i] & vehicles.mask) != vehicles.mask) continue;
+-        const uintptr_t entity = vehicles.storage + i * vehicles.stride;
+-        uintptr_t model{};
+-        uint64_t hash{};
+-        uint32_t ecs{};
+-        if (!read(entity + 0x20, model) ||
+-            !read(model + 0x60, hash) ||
+-            std::find(models.begin(), models.end(), hash) == models.end() ||
+-            !read(entity + 0x9c, ecs) || (ecs & 0x3e0000) != 0x40000 ||
+-            (ecs & vehicles.mask) != i) continue;
+-        uint16_t slot{};
+-        if (!read(indices + 2 * (width * i + 0x1c), slot) || slot == 0xffff) continue;
+-        const auto owner = owners + slot * stride;
+-        uintptr_t vt{}, tagged{}, list{};
+-        uint32_t count{}, cap{};
+-        if (!read(owner, vt) || vt != base + 0x6544bb0 ||
+-            !read(owner + 8, tagged) || (tagged & ~uintptr_t(15)) != entity ||
+-            !read(owner + 0x78, cap) || !read(owner + 0x7c, count) ||
+-            count > cap || cap > 256 || !read(owner + 0x80, list) || !list) continue;
+-        for (uint32_t k = 0; k < count; ++k) {
+-            uintptr_t light{}, current{};
+-            if (!read(list + k * 8, light) || light < lights.storage) continue;
+-            const auto delta = light - lights.storage;
+-            const auto j = delta / lights.stride;
+-            uint32_t state{}, key{}, check{};
+-            float size{};
+-            if (delta % lights.stride || j >= lights.capacity ||
+-                !read(lights.slots + j * 4, state) || (state & lights.mask) != lights.mask ||
+-                !read(light + 0xa0, key) || ((key >> 22) & 7) > 1 ||
+-                !read(light + 0xa8, size) || !(size > 0.f) ||
+-                !read(entity + 0x9c, check) || check != ecs ||
+-                !read(owner + 0x80, current) || current != list ||
+-                !read(list + k * 8, current) || current != light ||
+-                !read(lights.slots + j * 4, check) || check != state) continue;
+-            safe_write(light + 0xa8, 0.f);
+-        }
+-    }
++    corona::SweepReader<ReadableRegionCache, decltype(safe_read_bytes_cached)> read(safe_read_bytes_cached);
++    corona::suppress(models, vehicles, lights, {slots.data(), vehicles.capacity},
++                     indices, owners, base + 0x6544bb0, read, safe_write<float>);
+ }
+ 
+ uintptr_t game_image_base() noexcept {
+diff --git a/plugins/vise-menu/tests/corona_scan_tests.cpp b/plugins/vise-menu/tests/corona_scan_tests.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..961eef1cd75549e710babd34d7f7cef24d9a1cc1
+--- /dev/null
++++ b/plugins/vise-menu/tests/corona_scan_tests.cpp
+@@ -0,0 +1,233 @@
++#include "corona_scan.hpp"
++
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <limits>
++#include <vector>
++
++namespace {
++namespace corona = vise_menu::scarlett::corona;
++
++int failures{};
++void check(bool ok, const char* name) {
++    if (!ok) {
++        std::fprintf(stderr, "FAIL: %s\n", name);
++        ++failures;
++    }
++}
++
++struct Region { uintptr_t base{}, end{}; };
++struct Pool {
++    uintptr_t storage, slots;
++    uint32_t stride, capacity, mask = 0x1ffff;
++};
++
++constexpr Pool vehicles{0x10000, 0x28000, 0x100, 384};
++constexpr Pool lights{0x42000, 0x48000, 0x130, 64};
++constexpr uintptr_t indices = 0x30000, owners = 0x40000, lists = 0x41000;
++constexpr uintptr_t shared = 0x50000, fragmented = 0x60000, vtable = 0x7890;
++constexpr uint32_t occupied = 0xdffff;
++constexpr uint64_t stock = 11, addon = 12;
++constexpr uintptr_t entity(size_t i) { return vehicles.storage + i * 0x100; }
++constexpr uintptr_t index_of(size_t i) { return indices + 2 * (51 * i + 0x1c); }
++constexpr uintptr_t lamp(size_t i) { return lights.storage + i * 0x130; }
++
++// All keys are offsets into synthetic bytes. Independent model pages let us
++// force more than 64 ranges before the sweep reaches the shared stock models.
++struct Fixture {
++    std::vector<unsigned char> bytes = std::vector<unsigned char>(0xe0000);
++    std::array<uint32_t, vehicles.capacity> slots{};
++    std::vector<uintptr_t> writes;
++    size_t shared_queries{}, fragmented_queries{}, copies{};
++    uintptr_t fail_copy{}, change_on_size{}, late_change{};
++    unsigned key_reads{};
++
++    template <class T>
++    void put(uintptr_t key, T value) { std::memcpy(bytes.data() + key, &value, sizeof(value)); }
++
++    Fixture() {
++        slots.fill(occupied);
++        put(shared + 0x60, stock);
++        put(shared + 0x160, addon);
++        for (size_t i = 0; i < slots.size(); ++i) {
++            put(vehicles.slots + i * 4, occupied);
++            put(entity(i) + 0x20, shared);
++            put(entity(i) + 0x9c, 0x40000u | static_cast<uint32_t>(i));
++            put(index_of(i), uint16_t{0xffff});
++        }
++    }
++
++    void install(size_t vehicle, uint16_t component, bool is_addon, uint32_t count = 1) {
++        put(entity(vehicle) + 0x20, shared + (is_addon ? 0x100 : 0));
++        put(index_of(vehicle), component);
++        const auto owner = owners + component * 0xf0;
++        const auto list = lists + component * 0x100;
++        put(owner, vtable);
++        put(owner + 8, entity(vehicle) | 3);
++        put(owner + 0x78, count);
++        put(owner + 0x7c, count);
++        put(owner + 0x80, list);
++        for (size_t k = 0; k < count; ++k) {
++            const auto j = component * 16 + k;
++            put(list + 8 * k, lamp(j));
++            put(lights.slots + j * 4, occupied);
++            put(lamp(j) + 0xa0, static_cast<uint32_t>(k % 2) << 22);
++            put(lamp(j) + 0xa8, 1.f);
++        }
++    }
++
++    bool operator()(uintptr_t key, void* dst, size_t len, Region& range) {
++        ++copies;
++        if (key < vehicles.storage || key >= bytes.size() || len > bytes.size() - key) return false;
++        if (key < range.base || key + len > range.end) {
++            const auto start = key & ~uintptr_t{0xfff};
++            if (start == shared) ++shared_queries;
++            if (start >= fragmented) ++fragmented_queries;
++            range = key < vehicles.slots ? Region{vehicles.storage, vehicles.slots}
++                                         : Region{start, start + 0x1000};
++        }
++        if (key + len > range.end || key == fail_copy) {
++            range = {};
++            return false;
++        }
++        std::memcpy(dst, bytes.data() + key, len);
++        if (change_on_size && key == lamp(0) + 0xa8) {
++            bytes[change_on_size] ^= 2;
++            change_on_size = 0;
++        }
++        if (late_change && key == lamp(0) + 0xa0 && ++key_reads == 2)
++            bytes[late_change] ^= 2;
++        return true;
++    }
++
++    void run(std::span<const uint64_t> models = {&addon, 1}) {
++        corona::SweepReader<Region, Fixture> read(*this);
++        corona::suppress(models, vehicles, lights, slots, indices, owners, vtable, read,
++            [&](uintptr_t key, float size) {
++                writes.push_back(key);
++                put(key, size);
++            });
++    }
++};
++
++void test_search() {
++    for (unsigned n = 0; n <= 2; ++n) {
++        Fixture f;
++        f.install(380, 0, false, 10);
++        for (unsigned i = 1; i <= n; ++i) f.install(380 + i, static_cast<uint16_t>(i), true, 10);
++        f.run({});
++        check(!f.copies, "no verified models means no reads");
++        f.run();
++        std::vector<uintptr_t> expected;
++        for (unsigned i = 1; i <= n; ++i)
++            for (unsigned k = 0; k < 10; ++k) expected.push_back(lamp(16 * i + k) + 0xa8);
++        check(f.writes == expected, "only matching add-ons, including multiple instances of one model");
++        f.run();
++        check(f.writes == expected, "no repeated writes to zero-sized sprites");
++        check(f.shared_queries == 2, "range validity does not persist across sweeps");
++    }
++}
++
++void test_cache() {
++    for (bool distinct : {false, true}) {
++        Fixture f;
++        for (size_t i = 0; i < 128; ++i) {
++            const auto model = fragmented + i * 0x1000;
++            f.put(model + 0x60, stock);
++            f.put(entity(i) + 0x20, distinct ? model : uintptr_t{0xe0000});
++        }
++        f.install(383, 0, true);
++        f.run();
++        check(f.writes == std::vector<uintptr_t>{lamp(0) + 0xa8}, "match after cache pressure");
++        check(f.shared_queries == 1, distinct ? "reuse after saturation" : "failed fills cost no capacity");
++    }
++
++    // An LRU over the entire cache would miss every access on this trace.
++    // The original cache retained 63 model ranges plus the vehicle storage.
++    Fixture cycle;
++    for (size_t i = 0; i < 380; ++i) {
++        const auto model = fragmented + (i % 80) * 0x1000;
++        cycle.put(model + 0x60, stock);
++        cycle.put(entity(i) + 0x20, model);
++    }
++    cycle.run();
++    check(cycle.fragmented_queries <= 63 + 4 * 17 && cycle.shared_queries == 1,
++          "cycling models retain the original hot ranges and reuse later reads");
++
++    Fixture f;
++    corona::SweepReader<Region, Fixture> read(f);
++    uint64_t value{};
++    f.fail_copy = shared + 0x160;
++    for (int i = 0; i < 64; ++i) {
++        check(read(shared + 0x60, value) && value == stock, "successful retry");
++        check(!read(f.fail_copy, value), "cached copy still guarded");
++    }
++    check(f.shared_queries == 64, "copy faults evict stale ranges");
++    f.fail_copy = 0;
++    check(read(shared + 0x160, value) && value == addon && read(shared + 0x60, value) &&
++          f.shared_queries == 65, "repeated hit faults cannot exhaust the cache");
++    check(!read(shared + 0xfff, value), "partial range coverage is insufficient");
++    for (int i = 0; i < 64; ++i) check(!read(f.bytes.size(), value), "reject unreadable model");
++    for (int pass = 0; pass < 2; ++pass)
++        for (size_t i = 0; i < 64; ++i)
++            check(read(fragmented + i * 0x1000, value), "read distinct models after failures");
++    check(f.fragmented_queries == 64, "failed misses and hits leave all 64 primary slots reusable");
++}
++
++void test_guards() {
++    Fixture f;
++    f.install(0, 0, true, 9);
++    f.put(lamp(1) + 0xa0, 2u << 22);
++    f.put(lamp(2) + 0xa0, 7u << 22);
++    f.put(lamp(3) + 0xa8, -1.f);
++    f.put(lights.slots + 4 * 4, 0xe0012u);
++    f.put(lists + 5 * 8, lamp(5) + 1);
++    f.put(lists + 6 * 8, lamp(lights.capacity));
++    f.put(lists + 7 * 8, lights.storage - 1);
++    f.fail_copy = lamp(8) + 0xa0;
++    f.run();
++    check(f.writes == std::vector<uintptr_t>{lamp(0) + 0xa8}, "skip ineligible or invalid lights");
++
++    for (const auto key : {vehicles.slots + 2, entity(0) + 0x20, shared + 0x160, entity(0) + 0x9c,
++                           index_of(0), owners, owners + 8, owners + 0x78, owners + 0x7c,
++                           owners + 0x80, lists, lamp(0) + 0xa0, lights.slots + 2}) {
++        Fixture race;
++        race.install(0, 0, true);
++        race.change_on_size = key;
++        race.run();
++        check(race.writes.empty(), "identity changed during light traversal");
++    }
++
++    for (const auto key : {vehicles.slots + 2, lamp(0) + 0xa8}) {
++        Fixture race;
++        race.install(0, 0, true);
++        race.late_change = key;
++        race.run();
++        check(race.key_reads == 2 && race.writes.empty(), "vehicle or size changed during final checks");
++    }
++    Fixture malformed;
++    malformed.install(0, 0, true);
++    malformed.put(lamp(0) + 0xa8, std::numeric_limits<float>::infinity());
++    malformed.run();
++    check(malformed.writes.empty(), "reject non-finite sprite sizes");
++
++    Fixture invalid;
++    for (uint16_t i = 0; i < 4; ++i) invalid.install(i, i, true);
++    invalid.put(owners, uintptr_t{0});
++    invalid.put(owners + 0xf0 + 8, entity(0));
++    invalid.put(owners + 2 * 0xf0 + 0x78, 257u);
++    invalid.put(owners + 3 * 0xf0 + 0x7c, 2u);
++    invalid.run();
++    check(invalid.writes.empty(), "wrong owner or malformed list bounds");
++}
++} // namespace
++
++int main() {
++    test_search();
++    test_cache();
++    test_guards();
++    if (failures) return EXIT_FAILURE;
++    std::puts("vise_menu_corona_tests PASS");
++    return EXIT_SUCCESS;
++}

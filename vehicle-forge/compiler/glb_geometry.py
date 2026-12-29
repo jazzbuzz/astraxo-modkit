@@ -319,7 +319,8 @@ def compile_geometry(source, destination, *, rigid_skeleton=False):
         (stage/"geometry.json").write_text(json.dumps(result,indent=2),encoding="utf-8")
         (stage/"scene.json").write_text(json.dumps({key:doc[key] for key in
             ("asset","scene","scenes","nodes","materials","extensionsUsed") if key in doc},indent=2),encoding="utf-8")
-        stage.rename(destination)
+        from patience import patient                    # Astra XO Modkit: a virus scanner may still look into it
+        patient(stage.rename, destination)
     return result
 
 

@@ -162,8 +162,14 @@ def section_owners(sections, count):
     return owners
 
 
-def alignment(role, pivot, boxes):
-    """Static check in fitted vehicle axes. X points right and Y points forward."""
+def folds(way):
+    """The axis of a trunk lid that does not lift, from [axis, angle] of running_gear.swing: 0 for a tailgate that folds down, 2 for a rear door on hinges at its side. None for all others."""
+    return None if way is None or (way[0] == 0 and way[1] < 0) else int(way[0])
+
+
+def alignment(role, pivot, boxes, axis=None):
+    """Static check in fitted vehicle axes. X points right and Y points forward.
+    axis (Astra XO Modkit): a tailgate that folds down (0) or swings to its side (2) has its hinge at its lower or its outer edge, not at its front."""
     lo = tuple(map(min, zip(*(box[0] for box in boxes))))
     hi = tuple(map(max, zip(*(box[1] for box in boxes))))
     if not all(map(math.isfinite, (*lo, *hi, *pivot))) or hi[1] <= lo[1]:
@@ -171,6 +177,12 @@ def alignment(role, pivot, boxes):
     x = (lo[0]+hi[0])/2
     if (role == "door_left" and x >= 0) or (role == "door_right" and x <= 0):
         raise ValueError(f"{role} is on the wrong side of the vehicle")
+    if role == "trunk" and axis is not None:
+        gap = min(math.dist(pivot, [min(max(p, a), b) for p, a, b in zip(pivot, low, high)]) for low, high in boxes)
+        offset = abs(pivot[2]-lo[2]) if axis == 0 else min(abs(pivot[0]-lo[0]), abs(pivot[0]-hi[0]))
+        if gap > .3 or offset > .3:
+            raise ValueError(f"{role} hinge misses the expected end of the panel (bounds gap {gap:.4f}, edge offset {offset:.4f}). Check the assignment and fit.")
+        return gap, offset
     # Doors and trunk hinge at the front. The hood hinges at the rear.
     edge, free = (lo[1], hi[1]) if role == "hood" else (hi[1], lo[1])
     offset = abs(edge-pivot[1])

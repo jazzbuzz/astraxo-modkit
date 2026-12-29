@@ -5,7 +5,8 @@ import json
 import os
 import tempfile
 from pathlib import Path
-from vehicle_runtime.platform_support import local_app_data
+from vehicle_runtime.filesystem import leads_away
+from vehicle_runtime.platform_support import engine_home
 
 BUILD = "1.0.2.1"
 FIELDS = ("directory", "title", "catalog", "changeset", "vise")
@@ -13,7 +14,7 @@ LABELS = ("Original game files", "Title executable", "Component catalog", "Start
 
 
 def home():
-    return local_app_data() / "VehicleForge"
+    return engine_home()
 
 
 def read(base=None):
@@ -40,7 +41,8 @@ def read(base=None):
 
 def check_output(directory):
     for p in (directory, *directory.parents):
-        if p.is_symlink() or p.is_junction() or (p/".git").exists():
+        # A person who keeps the settings of their PC in Git has it in the folder of the user, far above ours (Astra XO Modkit).
+        if os.path.lexists(p) and leads_away(p) or (p/".git").exists() and not home().is_relative_to(p):
             raise ValueError("Reference data must be outside Git and linked directories.")
 
 
@@ -106,6 +108,41 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def whole(title):
+    return all(title.with_name(name).is_file() for name in ("levels.rpf","packs.rpf","data.rpf"))
+
+
+def title_files(root):
+    """The program of the game in this folder. Otherwise above it, when somebody chose a folder inside the game, or below it, links included. Our own views of the game don't
+    count, and a program of another name only when it has the right size: reading every program of a drive took minutes. The program alone, without the big files beside it,
+    ends no search: the owner has one in his downloads, right above the real folder (Astra XO Modkit)."""
+    from vehicle_runtime.game_environment import own_view
+    from vehicle_runtime.game_files import SIZE,TITLE as NAME
+    ours=lambda folder: any(own_view(p) for p in (folder,*folder.parents))
+    for folder in (root,*list(root.parents)[:4]):
+        if (folder/NAME).is_file() and not ours(folder) and whole(folder/NAME):
+            return [folder/NAME]
+    managed,seen,paths=workspace_paths.root(home()),{root},[]
+    for folder,dirs,files in root.walk(follow_symlinks=True):
+        for name in list(dirs):
+            place=folder/name
+            try:
+                away=place.resolve(strict=True) if leads_away(place) else None
+            except OSError:
+                away=root
+            if place==managed or own_view(place) or away and (away in seen or root.is_relative_to(away)):
+                dirs.remove(name)
+            elif away:
+                seen.add(away)
+        for name in files:
+            try:
+                if name.casefold()==NAME or name.casefold().endswith(".exe") and (folder/name).stat().st_size==SIZE:
+                    paths.append(folder/name)
+            except OSError:
+                continue
+    return paths
+
+
 def detect_title(directory, *, require_complete=False):
     """Locate a compatible title before expensive dependency or resource preparation."""
     from vehicle_runtime.compatibility import TITLE
@@ -113,18 +150,11 @@ def detect_title(directory, *, require_complete=False):
     root=Path(directory).resolve(strict=True)
     if not root.is_dir():
         raise ValueError("Select the directory containing the original game files.")
-    managed=workspace_paths.root(home())
-    direct=root/"game_scarlett_master.exe"
-    if direct.is_file() and not direct.is_symlink() and digest(direct)==TITLE:
-        paths=[direct]
-    else:
-        paths=[]
-        for folder,dirs,files in root.walk():
-            dirs[:]=[n for n in dirs if folder/n!=managed and not (folder/n).is_symlink() and not (folder/n).is_junction()]
-            for name in files:
-                path=folder/name
-                if path.suffix.casefold()==".exe" and path.is_file() and not path.is_symlink() and digest(path)==TITLE:
-                    paths.append(path)
+    paths=[path for path in title_files(root) if digest(path)==TITLE]
+    if len(paths)>1:
+        # The same game twice is no choice to make, and neither is a copy that lacks its big files (Astra XO Modkit).
+        paths=[path for i,path in enumerate(paths) if not any(path.samefile(other) for other in paths[:i])]
+        paths=[path for path in paths if whole(path)] or paths
     if len(paths)!=1:
         if paths:
             raise ValueError("Several compatible game executables were found. Select the folder containing one original game installation.")
@@ -152,9 +182,11 @@ def discover(directory, *, authorized_provider_port=None, authorized_protected_r
     managed=workspace_paths.root(home())
     matches = {k: [] for k in FIELDS[1:]}
     if title_hint is not None:
-        candidate=Path(title_hint).resolve(strict=True)
-        if not candidate.is_relative_to(root) or digest(candidate)!=TITLE:
+        from local_game_resources import in_its_folder
+        candidate=in_its_folder(title_hint)
+        if digest(candidate)!=TITLE:
             raise ValueError("The selected game executable changed during preparation.")
+        root=candidate.parent               # the folder of the game itself, whatever was chosen above or inside it (Astra XO Modkit)
         matches["title"].append(candidate)
     warnings = []
     bundles = []

@@ -1,0 +1,49 @@
+# Developer review 0.1.0-dev.1
+
+| Runner | Historical private gameplay | Developer Preview status | Current source build evidence |
+| --- | --- | --- | --- |
+| LARP City | PASS | Experimental | Current pairing not tested in gameplay |
+| Vodka 0.7.2 | PASS | Validated reference | The integrated SixNG reader prepared the original startup XML from local GameData. Forge Kestrel compiled, installed and registered. The maintainer confirmed successful spawning and driving. All 327 stock models were valid alongside Kestrel. |
+| Vodka 0.7.7 development | Not tested | Experimental | Patch applicability checked on commit `6a4f304` |
+
+The historical console reference profile identifies LARP City. Existing profile keys and user labels stay valid. A family name alone does not grant startup capabilities. Check the exact host fingerprint, adapter ABI 1, title build 1.0.2.1 and component fingerprints. The recognized stock Vodka executable lacks synchronous notification. Its adapter-enabled variant is part of the same family.
+
+## Kiri ’86 reference vehicle
+
+The new bundled example was imported through Studio, compiled and installed on the isolated VODKA 0.8.1 ABI-1 setup using authorized title 1.0.2.1 resources. Both the original import and configured project compiled successfully. The native startup mounted the five example resources and a separate handling catalog entry. All 331 model hashes (327 stock and four add-ons) were valid before and after the controlled follow-up drive. Spawn, entry, driving, stationary exit, re-entry and environmental headlight projection were observed. One earlier mixed-vehicle session ended with an access violation at `0x2215c35` after driving and an exit input. The controlled follow-up did not reproduce it; its cause is unconfirmed and may be runner-related. Collision stability, wheel animation, multiple concurrent instances, complete native light states and LOD transitions remain unverified. See [the example evaluation](../examples/kiri86/README.md).
+
+## Local preparation
+
+Select an authorized local title build 1.0.2.1 with matching `common.rpf`, `levels.rpf` and `packs.rpf`. Independent handling also requires the matching `data.rpf`. Build the local helper and confirm authorized processing in **Scan and prepare**. The integrated SixNG code reads and verifies the startup XML directly. The compiler prepares the verified component catalog prefix. Existing authorized XML and indexed exports remain supported. Prepare the external VISE headers and profiles for the native build and use an isolated runner setup. See [resource preparation](RESOURCES.md).
+
+## Contributor checks
+
+Use a fresh checkout and an empty local configuration. Record the commit, tool versions, passed and skipped tests and the exact offline or native scope. Test missing inputs and an incompatible executable before reporting startup support. Keep generated caches, full logs with local paths, private packages and game inputs out of contributions.
+
+This Developer Preview is source only. The initial reference target is Vodka 0.7.2 with startup ABI 1 on title build 1.0.2.1. Vodka 0.7.7 and LARP City remain experimental and are outside the initial gameplay acceptance scope.
+
+The integrated reader acceptance used Vehicle Forge `f9f1fdb`. It reproduced the original 1,590-byte XML from the protected stock archive with an empty resource cache and without a separate SixNG installation or manual XML export. The native registry accepted all 328 identities. The maintainer confirmed that Kestrel spawned and was fully drivable in this setup. The earlier fresh-pair test verified restart persistence and Kestrel's private handling key `285556f0`, including a serialized engine-inertia value of 0.30 alongside Phoenix's unchanged 0.165. Live numeric handling readback and comparative driving measurements were outside the final acceptance.
+
+## Independent public-source acceptance
+
+On 17 December 2026, fresh clones of the public default branches were used to build Vehicle Forge (`c0bd59c8320c6d9bf5e4a1e9ffb8a2f7782c1317`), Vise Forge (`ea910d9f232b958f7583a5838d5f65d89fa5f384`) and Vodka 0.7.2 (upstream `eeb86aeed707beb080e1be68b2aec411ac8d9cbd` with the published ABI-1 patch). The fresh binaries used the documented local evaluation procedure and retained fingerprint checks.
+
+- **Resource preparation and installation.** Studio's **Scan and prepare** generated the component catalog input and verified the original 1,590-byte startup XML from authorized title build 1.0.2.1 GameData with an empty resource cache. **Compile and install** built the public Kestrel example and installed it in the new runner profile. No prior Forge binaries, resource exports, caches, runner installation or add-on packages were reused.
+- **Native registration and entry.** All **328** unique model hashes passed both native model-validity and vehicle-type queries. This included all **327** stock vehicles and Forge Kestrel (`0xb9b296cd940e3afe`). Vise Forge logged `Spawned & entered Forge Kestrel`, and the maintainer confirmed driving it.
+- **Independent handling.** The generated startup catalog contained a separate Kestrel handling record (`0x285556f0`) with `fEngineInertia = 0.30`. The Phoenix record retained `0.165`. This was a serialized catalog check. Live numeric handling readback and comparative driving measurements were outside this test.
+
+The test used a separate game copy and fresh local settings under the existing Windows account. It did not use an OS-isolated account. The maintainer supplied a local save to reach the playable world and performed the driving test manually. Restart persistence after gameplay, other runner versions and other add-on models were outside this run.
+
+### Earlier Studio 27 validation
+
+Studio 27 used the same five compiler mappings and bounds. Private Vodka comparisons measured changes to mass, brake force, steering lock, suspension raise and engine inertia on independent profiles. Earlier private runner sessions also verified driving and re-entry. Those results are separate from the public Kestrel run above. The supported compiler still uses the Phoenix donor on build 1.0.2.1, and the menu can only confirm deletion when the tracked, unoccupied entity is owned by the active script and the native existence check clears.
+
+## Installation, verification and recovery
+
+Start with the [Windows build](BUILD.md) and [first steps](GETTING_STARTED.md). Keep a separate clean checkout and install directory for each candidate. There is no approved installer. Back up local projects, settings, package library and runner configuration separately before upgrading. Keep prior binaries and their manifests together. Never merge DLL directories across versions.
+
+The offline path covers synthetic fixtures. The existing private reference covers five individual adjustments on Vodka 0.7.2 only, namely mass, braking force, steering lock, engine inertia and suspension raise. No public comparative measurements are certified. Other handling fields, dynamic unloading, complete entity deletion and rendering parity across arbitrary imports remain outside verified coverage.
+
+If a profile is unavailable, compare exact build and component fingerprints and prepare the local profiles again. If the installed list is stale, stop the host and rebuild the session before retrying. Do not copy game inputs out of another developer's cache. To roll back, stop the session and restore the whole prior matched set using the runner backup. Retain user data unless deliberately retiring it.
+
+Contributors can start with an offline test, a keyboard accessibility check or a reproducible synthetic compatibility case. Use [the contribution guide](../CONTRIBUTING.md) and specify whether the result was an offline check or gameplay.

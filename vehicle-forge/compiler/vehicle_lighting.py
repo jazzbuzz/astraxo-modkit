@@ -367,7 +367,16 @@ def partition(indices, mapping, default):
 
 
 def is_lamp_joint(name):
-    return bool(re.fullmatch(r"(?:(?:headlight(?:_hi)?|taillight|brakelight|reversinglight)_[lr]|indicator_[lr][fr])(?:_glass)?",name))
+    return bool(re.fullmatch(r"(?:(?:headlight(?:_hi)?|taillight|brakelight|reversinglight)_[lr]|indicator_[lr](?:[fr]|m1?))(?:_glass)?",name))
+
+
+def is_lamp_glass(v, group, material):
+    """The glass the game itself lights by the joint it hangs on (Astra XO Modkit)."""
+    import struct
+    table, count = struct.unpack_from("<QH", v, group+16)
+    if not 0 <= material < count:
+        raise ValueError("Invalid lamp glass material index")
+    return struct.unpack_from("<I", v, struct.unpack_from("<Q", v, table-0x50000000+8*material)[0]-0x50000000)[0] == 0x389206d1
 
 
 def check_lamp_sections(v, group, materials, joints, layout):
@@ -381,8 +390,8 @@ def check_lamp_sections(v, group, materials, joints, layout):
         cover = name.endswith("_glass")
         if cover and (parent >= len(layout) or layout[parent][0] != name[:-6]):
             raise ValueError(f"Invalid lamp cover parent for {name}")
-        material, = struct.unpack_from("<H",v,materials+2*slot)
-        if cover != is_glass(v,group,material):
+        material = struct.unpack_from("<H",v,materials+2*slot)[0] if isinstance(materials,int) else materials[slot]
+        if cover != (is_glass(v,group,material) or is_lamp_glass(v,group,material)):
             raise ValueError(f"Incorrect lamp cover shader for {name}")
         active.add(name)
     return active

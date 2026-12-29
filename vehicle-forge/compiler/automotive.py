@@ -3,7 +3,11 @@ import math
 import re
 
 ROLES = {"glass", "light", "accent", "rubber", "carbon", "interior", "metal",
-         "paint", "clearcoat", "metallic_paint", "gloss", "matte", "chrome"}
+         "paint", "clearcoat", "metallic_paint", "gloss", "matte", "chrome",
+         "film",          # a picture on a window. The game's glass takes no picture, so it is a cut-out sticker (standard_vehicle)
+         "lamp",          # the glass of a lamp the game itself switches: brake, turn, reverse (Astra XO Modkit)
+         "bulb",          # the milky bulb inside such a lamp (Astra XO Modkit)
+         "bowl"}          # what lies behind that glass and shines with the lamp (Astra XO Modkit)
 
 
 def unit(x):
@@ -75,11 +79,12 @@ def classify(m, meshes=(), override=None):
             notes.append(key+" has no exact native scalar mapping")
     return dict(name=names[0], meshes=list(meshes), role=role, linear=rgb, metallic=metallic,
                 roughness=rough, specular=spec, coat=coat, emission=emission, textures=textures,
-                shader={"glass":"fa9cc069","light":"5a693bbe"}.get(role,"412da645"), notes=notes)
+                shader={"glass":"fa9cc069","light":"5a693bbe","lamp":"389206d1","bulb":"389206d1","bowl":"03b27476"}.get(role,"412da645"), notes=notes)
 
 
-def plan(doc, overrides=None):
-    overrides = overrides or {}
+def plan(doc, overrides=None, finishes=None):
+    """finishes: {name of a material: a finish of the game, or finish/surface}. Such a material is drawn with the game's own paint, see finishes.py (Astra XO Modkit)."""
+    overrides, finishes = overrides or {}, finishes or {}
     materials = doc.get("materials", [])
     used = [[] for _ in materials]
     for i, mesh in enumerate(doc.get("meshes", [])):
@@ -87,9 +92,14 @@ def plan(doc, overrides=None):
             if "material" in prim:
                 used[prim["material"]].append(str(i)+" "+mesh.get("name",""))
     names = [m.get("name","") for m in materials]
-    if any(not k or names.count(k)!=1 for k in overrides):
+    if any(not k or names.count(k)!=1 for k in {**overrides, **finishes}):
         raise ValueError("unresolved or ambiguous material override")
-    return [classify(m, used[i], overrides.get(names[i])) for i,m in enumerate(materials)]
+    rows = [classify(m, used[i], overrides.get(names[i])) for i,m in enumerate(materials)]
+    for name, row in zip(names, rows):
+        finish = finishes.get(name) or ("chrome/lamp" if row["role"] == "bowl" else None)
+        if finish and row["role"] not in ("glass", "light", "lamp", "bulb", "film"):
+            row.update(finish=finish, shader="03b27476" if row["role"] == "bowl" else "4aa38282")
+    return rows
 
 
 def graphite_profile(rows):

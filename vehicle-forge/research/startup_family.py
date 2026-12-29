@@ -46,8 +46,8 @@ def disable_native_plate(stock, definition):
 
 
 
-def native_plate_parts(stock, table):
-    """Resolve shared plate variants from the pinned native component groups."""
+def component_choices(stock, table):
+    """Collect all native alternatives, including groups unused by this donor."""
     groups = {}
     for tag, size, pointer in table:
         if tag != 0x3aace08d:
@@ -64,11 +64,63 @@ def native_plate_parts(stock, table):
                 raise ValueError("Invalid native component choices")
             keys = {u("I", stock, offset + i * 8) for i in range(count)}
             groups.setdefault(u("I", stock, row), set()).update(keys)
+    return groups
+
+
+def native_plate_parts(stock, table):
+    """Resolve shared plate variants from the pinned native component groups."""
+    groups = component_choices(stock, table)
     null = hash32("null")
     plates = groups.get(PLATE_GROUP, set()) - {null}
     if not plates or any(plates & keys for group, keys in groups.items() if group != PLATE_GROUP):
         raise ValueError("Missing or ambiguous native plate component choices")
     return plates
+
+
+# 1.0.2.1 has two sources of wheel selections. Weighted groups identify
+# their type. Fixed appearance arrays can also reference parts absent from
+# every group, so resolve the stock component families for those arrays too.
+WHEEL_GROUPS = {hash32(family + suffix):family for family in
+                ("rims","tyres","brakediscs","calipers") for suffix in ("","_rear","_front")}
+
+
+# Fixed rear caliper option in the 1.0.2.1 installed-choice vectors. It
+# occupies the rear slot in 918 presets but is absent from the weighted
+# calipers_rear group. Do not infer identity from array order at runtime.
+FIXED_REAR_CALIPER = 0x84D34F89
+
+
+def wheel_choices(groups):
+    families = {key:set() for key in WHEEL_GROUPS.values()}
+    for group, family in WHEEL_GROUPS.items():
+        families[family].update(groups.get(group, ()))
+    for family, patterns, limit in (
+        ("rims", ("uni_steel","uni_70_sports","uni_80_sports","uni_90_sports",
+                  "highend","street","lowrider","muscle","offroad","truck"),45),
+        ("tyres", ("car","muscle","drag","lowrider","offroad","race","truck"),2),
+        ("brakediscs", ("std","sport","drum","race"),3),
+        ("calipers", ("2pot","4pot","6pot"),3),
+    ):
+        families[family].update(hash32(f"{family[:-1]}_{pattern}_{i:03d}{suffix}")
+                                for pattern in patterns for i in range(1,limit+1)
+                                for suffix in ("","_rear","_front"))
+    families["calipers"].update((hash32("caliper_drum_rear"), FIXED_REAR_CALIPER))
+    for values in families.values():
+        values.discard(hash32("null"))
+    known = set().union(*families.values())
+    if any(known & values for group,values in groups.items() if group not in WHEEL_GROUPS):
+        raise ValueError("Ambiguous native wheel component choices")
+    return families
+
+
+def replaced_wheel_parts(installed, families, components):
+    """Only suppress components with complete geometry in the imported body."""
+    if not components:
+        return set()
+    selected = set(installed)
+    if any(not selected.intersection(families[key]) for key in ("rims","tyres")):
+        raise ValueError("Unrecognized native wheel selection. Choose Donor Wheels for this profile.")
+    return selected & set().union(*(families[key] for key in components))
 
 
 # Optional drawable references in the pinned profile's body assembly.
@@ -179,6 +231,12 @@ def validate_deviant_spawn(body,name):
             u("I",body,appearance+20)!=hash32(name)):
         raise ValueError("Wrong Deviant fallback appearance")
 
+# How people sit in a car: the layout of a stock car that sits like that, and its number (Astra XO Modkit). The one of the Phoenix leans far back in a low seat, and in the upright seat of a tall car
+# its driver sat inside the backrest, only his arms looked out. 20 SUVs, 18 pickups, 27 sedans and 26 sports cars of 1.0.2.1 share these.
+LAYOUTS = {"super_low": ("tempesta", 0x8b20ea40), "standard": ("asterope2", 0x5633cf1b), "suv": ("mesa", 0x2c5c9847), "pickup": ("rebel", 0xc660c4ad), "classic": ("emperor", 0x64c1a768),
+           "van": ("burrito", 0x8adf98d5), "truck": ("biff", 0x2f4793eb), "minivan": ("minivan", 0xc895793b), "ute": ("picador", 0xfae68c05), "compact": ("blista2", 0x93bf491d)}
+
+
 def linked_id(stock, name, key, ids, reserved):
     """Allocate a private link, keeping existing keys whenever possible."""
     if key in ids:
@@ -193,7 +251,7 @@ def linked_id(stock, name, key, ids, reserved):
     raise ValueError(f"{name}: no available link for donor record {key:08x}")
 
 
-def extend(stock, name, donor="phoenix", *, vehicle_info=None, own_body=False, early_info=None, paint_rgb=None, _packages=None, classes=None, filters=None, layouts=None, handling=None, years=None, localized=None, _legacy_handling=False, _legacy_plate=False, _legacy_plate_attachments=False):
+def extend(stock, name, donor="phoenix", *, vehicle_info=None, own_body=False, early_info=None, paint_rgb=None, imported_wheels=None, _packages=None, classes=None, filters=None, layouts=None, handling=None, years=None, localized=None, lamps=None, _legacy_handling=False, _legacy_plate=False, _legacy_plate_attachments=False):
     if hashlib.sha256(stock).hexdigest()!=BASE_SHA or not name.isidentifier() or not name.isascii() or name.lower()!=name:
         raise ValueError("unexpected control or model identifier")
     if own_body != (early_info is not None):
@@ -214,6 +272,8 @@ def extend(stock, name, donor="phoenix", *, vehicle_info=None, own_body=False, e
         if len(block)%stride: raise ValueError("invalid row size")
         return [bytearray(block[j:j+stride]) for j in range(0,len(block),stride)]
     plate_parts = native_plate_parts(stock, t) if own_body and not (_legacy_plate or _legacy_plate_attachments) else set()
+    imported_wheels = imported_wheels or {}
+    wheel_parts = wheel_choices(component_choices(stock, t)) if imported_wheels else {}
     additions={}
     refs=[]
     linked_keys=set()
@@ -296,6 +356,9 @@ def extend(stock, name, donor="phoenix", *, vehicle_info=None, own_body=False, e
             remove={u("I",r,8) for r in rows(44,48) if u("Q",r,32) in omitted_hashes}
             if len(remove)!=len(exclude):raise ValueError("Missing or repeated attachment")
             copy_array(part,40,key,ids[key],remove)
+            if (lamps or {}).get(name):                      # Astra XO Modkit: lamps of this car's own
+                from own_lamps import attach
+                attach(stock,t,part,lamps[name],model=name,add=add,addrow=addrow,taken=lambda key: key in linked_keys or key in ids.values())
             addrow(119,part)
             copy_array(group,48,parent_part,ids[parent_part])
             if (t[78][0],t[103][0])!=(0x6442e507,0x3aace08d):
@@ -343,8 +406,10 @@ def extend(stock, name, donor="phoenix", *, vehicle_info=None, own_body=False, e
                 return sum(counts.get(k,0) for k in keys if k!=parent_part),len(keys)
             if not candidates:raise ValueError("no compatible appearance profile")
             profile=min(candidates,key=score)
+            components = imported_wheels.get(name,())
+            replaced = replaced_wheel_parts(installed(profile),wheel_parts,components)
             keys=[ids[parent_part] if k==parent_part else k for k in installed(profile)
-                  if k not in roofs and k not in options and k not in plate_parts]
+                  if k not in roofs and k not in options and k not in plate_parts and k not in replaced]
             packed=struct.pack(f"<{len(keys)}I",*keys)
             struct.pack_into("<IIQ",profile,32,len(keys),len(keys),add(54,packed))
             if paint_rgb is not None:
@@ -379,7 +444,8 @@ def extend(stock, name, donor="phoenix", *, vehicle_info=None, own_body=False, e
                     plate_group = bool(plate_parts) and u("I",groups,j)==PLATE_GROUP
                     if plate_group and not visuals <= plate_parts:
                         raise ValueError("Unexpected native plate component choice")
-                    if front or plate_group or (visuals and (visuals<=roofs or (null in choices and visuals<=options))):
+                    wheel_group = WHEEL_GROUPS.get(u("I",groups,j)) in components
+                    if front or plate_group or wheel_group or (visuals and (visuals<=roofs or (null in choices and visuals<=options))):
                         struct.pack_into("<IIQ",groups,j+8,1,1,(null_offset<<20)|79)
                         changed=True
                         continue
@@ -449,11 +515,12 @@ def extend(stock, name, donor="phoenix", *, vehicle_info=None, own_body=False, e
             disable_native_plate(stock,definition)
         layout=(layouts or {}).get(name)
         if layout:
-            if layout!="super_low":raise ValueError("Unsupported occupant layout")
+            if layout not in LAYOUTS:raise ValueError("Unsupported occupant layout")
             # e59aa857.layout (hash 2f19c989, type 74), from the stock directory only.
-            src,_=model(stock,t,"tempesta")
-            if stock[src+568]!=7 or u("I",stock,src+256)!=0x8b20ea40:
-                raise ValueError("Incompatible supercar layout profile")
+            whose,number=LAYOUTS[layout]
+            src,_=model(stock,t,whose)
+            if u("I",stock,src+256)!=number or layout=="super_low" and stock[src+568]!=7:
+                raise ValueError("Incompatible occupant layout profile")
             definition[256:260]=stock[src+256:src+260]
         struct.pack_into("<Q",definition,8,add(10,name.encode()+b"\0"))
         # Keep both dependency lookup keys for the existing donor metadata.
@@ -484,7 +551,7 @@ def extend(stock, name, donor="phoenix", *, vehicle_info=None, own_body=False, e
         linked_keys.update(ids.values())
     add(6,struct.pack("<"+"Q"*len(refs),*refs))
     changes={}
-    if len(packages)>1:
+    if len(packages)>1 or lamps:                             # Astra XO Modkit: lamps need the room this makes
         from startup_weights import compact
         changes=compact(t,data,additions,extra)
     out=bytearray(stock)

@@ -52,14 +52,55 @@ def check_windows(v, group, windows, materials, joints, layout):
         slot=geometry_slot(record)
         check(slot<len(joints),
               f"Glass child {child} targets section {slot} of {len(joints)} sections (zero-based)")
-        material=struct.unpack_from("<H",v,materials+2*slot)[0]
+        material=struct.unpack_from("<H",v,materials+2*slot)[0] if isinstance(materials,int) else materials[slot]
         check(is_glass(v,group,material),f"Glass child {child} targets non-glass section {slot}")
         check(layout[joints[slot]][0]==WINDOW_BONES.get(child),
               f"Glass child {child} targets the wrong joint in section {slot}")
 
 
-def inspect_fragment(raw, *, panel_sections=None, donor="phoenix", retained_tier=None, lamp_levels=None):
-    from panels import JOINTS, alignment, mapping, read_groups, section_owners
+def check_wheel_owner(bone, width, fmt, values):
+    check(fmt == {1:62, 2:57}[width] and bone < 1 << (width*8),
+          f"Invalid rigid format for wheel joint {bone}")
+    check(np.all((values & 0xffff) == (0x8000 | bone)),
+          f"Wrong deformation binding for wheel joint {bone}")
+
+
+def check_wheels_there(found, rolling):
+    """All four wheels, in every tier. A caliper may be missing (Astra XO Modkit): drum brakes have none, and in the far tier
+    it can be smaller than what is left out there. The game's own cars have no piece for it in any tier."""
+    check(rolling <= found, "Missing imported wheel sections: "+", ".join(sorted(rolling-found)))
+
+
+def check_meshlet_joints(index_data, vertex_data, width, count, joint, noted=None):
+    """Replay the rigid mesh shader fetch from the two independent GPU buffers. noted: whether the record of the list says that it names its joints."""
+    check(len(index_data) >= 12 and len(vertex_data) >= 128, "Missing GPU geometry header")
+    header, faces, entries = struct.unpack_from("<3I", index_data)
+    groups = header & 0x1ffff
+    mode = (header >> 17) & 0xfff
+    check((header & 0x60000000) != 0x60000000 and mode in (0, 1)
+          and 1 << mode == width, "Meshlet joint stride disagrees with vertex declaration")
+    remap = 12 + groups*16 + faces*4
+    check(groups and faces and entries and remap+2*entries <= len(index_data),
+          "Invalid meshlet remap extent")
+    # Use the actual indexed vertices and the shader's aligned slot offset.
+    refs = np.frombuffer(index_data, "<u2", entries, remap)
+    slot = struct.unpack_from("<I", vertex_data, 8*4)[0]
+    start = (slot >> 7) & 0x1fffffc
+    check(int(refs.max()) < count and 128 <= start <= len(vertex_data)-(count << mode),
+          "Meshlet references an invalid vertex or joint stream")
+    joints = np.frombuffer(vertex_data, "<u2" if mode else "u1", count, start)
+    check((joints[refs] == joint).all(), f"Mesh shader reads a different joint than {joint}")
+    named = bool(header & 0x40000000)   # Astra XO Modkit: the joint of every group, see encode_meshlets. Cars built before 0.99.7 have none
+    check(noted is None or noted == named, "The record and its list disagree about the joints of the groups")
+    if named:
+        table = remap + 2*entries
+        check(table + 2*groups <= len(index_data), "Cut off joints of the groups")
+        check((np.frombuffer(index_data, "<u2", groups, table) == joint).all(), f"The groups follow a different joint than {joint}")
+
+
+def inspect_fragment(raw, *, panel_sections=None, donor="phoenix", retained_tier=None, lamp_levels=None, meshlet_revision=None, render_joints=None, components=None):
+    from panels import JOINTS, alignment, folds, mapping, read_groups, section_owners
+    from running_gear import opens          # Astra XO Modkit: tailgates that fold down or swing to the side
     from position_buffer import position_bounds
     from reference_fragment import FragmentView
     check(raw[:8]==b"RSC8\x62\x1f\0\0","Unsupported fragment header")
@@ -117,25 +158,30 @@ def inspect_fragment(raw, *, panel_sections=None, donor="phoenix", retained_tier
         if not word(field,"Q"):continue
         levels+=1
         level=ptr(field,16)
-        check(word(level+8)==word(level+10)==1,"Unexpected drawable model count")
-        m=ptr(ptr(level,8),64)
-        n=word(m+16)
-        check(n and n==word(m+18)==word(m+54),"Inconsistent geometry and material slot counts")
-        table=ptr(m+8,n*8)
-        materials=ptr(m+32,2*n)
+        many=word(level+8)
+        check(many==word(level+10) and (many==1 or 1<many<=64 and not retained),"Unexpected drawable model count")
         from native_palette import MASK_STRIDE, validate_section_masks
-        mask=ptr(m+40,MASK_STRIDE*n)
-        check(mask+n*MASK_STRIDE<=table,"Section masks overlap the geometry table. Recompile this legacy package")
+        rows=[]                 # Astra XO Modkit: (geometry, material, mask, bounds) of every part, through all groups of the version. The game's own cars have three, see foremost.py
+        for k in range(many):
+            m=ptr(ptr(level,8*many)+8*k,64)
+            n=word(m+16)
+            check(n and n==word(m+18)==word(m+54),"Inconsistent geometry and material slot counts")
+            table,materials,mask,bounds=ptr(m+8,n*8),ptr(m+32,2*n),ptr(m+40,MASK_STRIDE*n),ptr(m+24,32*(n+1))
+            check(mask+n*MASK_STRIDE<=table,"Section masks overlap the geometry table. Recompile this legacy package")
+            rows+=[(table+8*j,word(materials+2*j),mask+j*MASK_STRIDE,bounds+32*(j+1)) for j in range(n)]
+        n=len(rows)
         expected=section_owners(panel_sections,n) if panel_sections is not None else {}
         boxes={}
-        if expected:
-            bounds=ptr(m+24,32*(n+1))
         if retained:
             check(first+len(retained[lod])==n and not any(j>=first for j in expected),"Unexpected retained section range")
             samples=bindings(stock,lod,donor,stock_bones)
         joints=[]
+        # Rolling and still joints of an imported wheel, by name.
+        rolling=set((render_joints or {}).values())
+        still={"caliper_"+corner for corner in render_joints or ()} if "calipers" in (components or ()) else set()
+        wheel_roots=set()
         for j in range(n):
-            g=ptr(table+8*j,80)
+            g=ptr(rows[j][0],80)
             check(word(g+44)==count,"Geometry palette does not match the primary skeleton")
             if retained:
                 vb,decl=claim_buffers(owners,lod,j,g,ptr)
@@ -154,9 +200,9 @@ def inspect_fragment(raw, *, panel_sections=None, donor="phoenix", retained_tier
             ids=np.frombuffer(p,"<u"+str(width),vertices,offset+start)
             if retained and j>=first:
                 address,material,box,expected_mask=retained[lod][j-first]
-                check(g+0x50000000==address and word(materials+2*j)==material,
+                check(g+0x50000000==address and rows[j][1]==material,
                       "Wrong retained geometry or material")
-                actual=bytes(v[mask+j*MASK_STRIDE:mask+(j+1)*MASK_STRIDE])
+                actual=bytes(v[rows[j][2]:rows[j][2]+MASK_STRIDE])
                 check(actual==expected_mask,"Retained mask changed")
                 check_mask(ids,actual,count)
                 if j==first:
@@ -168,29 +214,47 @@ def inspect_fragment(raw, *, panel_sections=None, donor="phoenix", retained_tier
             joints.append(bone)
             role=expected.get(j)
             name=layout[bone][0]
+            if meshlet_revision == 1:
+                holder=ptr(g+64,16)
+                ib=ptr(holder,64)
+                index_start=word(ib+24,"Q")-0x60000000
+                index_length=4*word(ib+8,"I")
+                check(0<=index_start<=gpu-index_length,"Invalid meshlet index allocation")
+                check_meshlet_joints(p[index_start:index_start+index_length],p[offset:offset+length],
+                                      width,vertices,bone,noted=bool(word(holder+12,"I")>>31))
+            if name in rolling or name in still:
+                from donor_deformation import records as owners_of
+                wheel_roots.add(bone)
+                check_wheel_owner(bone,width,v[decl+280],owners_of(v,p,decl,offset,length,vertices))
+            elif render_joints:
+                check(name not in {"wheel_"+corner for corner in render_joints},
+                      f"Wheel geometry on {name}, which turns the wrong way")
             if role:
                 check(name==JOINTS[role],f"LOD {lod} section {j} for {role} uses {name}, expected {JOINTS[role]}")
                 check(v[decl+228]==width and word(decl+80,"I")==start,
                       f"Invalid {role} joint stream in section {j}")
                 box=position_bounds(p,offset,length,vertices)
-                stored=np.frombuffer(v,"<f4",8,bounds+32*(j+1)).reshape(2,4)[:,:3]
+                stored=np.frombuffer(v,"<f4",8,rows[j][3]).reshape(2,4)[:,:3]
                 check(np.allclose(stored,box,rtol=0,atol=1e-5),f"Inconsistent bounds for {role} section {j}")
                 boxes.setdefault(role,[]).append(box)
             else:
                 check(name not in visual,f"Undeclared panel joint {name} in section {j}")
-            if retained:
+            if retained and bone not in wheel_roots:
                 values=records(v,p,decl,offset,length,vertices)
                 check(bone in samples and np.isin(values,samples[bone][1]).all(),
                       f"Wrong deformation binding for {name} in section {j} at LOD {lod}")
         if lamp_levels is not None:
             from vehicle_lighting import check_lamp_sections
-            lamp_levels.append(check_lamp_sections(v,ptr(draw+16,26),materials,joints,layout))
-        validate_section_masks(v[mask:mask+len(joints)*MASK_STRIDE],joints,count,v[m+49],
-                               include_root=retained is not None)
+            lamp_levels.append(check_lamp_sections(v,ptr(draw+16,26),[row[1] for row in rows],joints,layout))
+        if render_joints:
+            found={layout[bone][0] for bone in wheel_roots}
+            check_wheels_there(found,rolling)
+        validate_section_masks(b"".join(bytes(v[row[2]:row[2]+MASK_STRIDE]) for row in rows[:len(joints)]),joints,count,v[m+49],
+                               include_root=retained is not None,root_joints=wheel_roots)
         for role,parts in boxes.items():
-            alignment(role,links[JOINTS[role]]["pivot"],parts)
+            alignment(role,links[JOINTS[role]]["pivot"],parts,folds(opens(FragmentView(v,p),role)) if role=="trunk" else None)
         if windows and not retained:
-            check_windows(v,ptr(draw+16,26),windows,materials,joints,layout)
+            check_windows(v,ptr(draw+16,26),windows,[row[1] for row in rows],joints,layout)
     check(levels,"No active drawable LOD")
     return layout,pose
 
@@ -221,6 +285,15 @@ def check_handling(path,model):
     return manifest
 
 
+def torn(raw,layout):
+    """{joint: metres} that jump away at the first dent of a finished car, see anchors.check (Astra XO Modkit). The driver of a tall car fell under its floor that way."""
+    from anchors import check as pulled
+    from reference_fragment import FragmentView
+    size=struct.unpack_from("<I",raw,8)[0]&~15
+    bones=[dict(index=i,name=name,parent=parent if i else None) for i,(name,parent,_) in enumerate(layout)]
+    return pulled(FragmentView(bytearray(raw[16:16+size]),b""),bones)
+
+
 def check_package(path,model):
     manifest=check_handling(path,model) if (path/"package.json").is_file() else {}
     names=[model+suffix+".zft" for suffix in ("","_mid","_hi")]
@@ -231,12 +304,19 @@ def check_package(path,model):
               "Expected panel assignments for all three tiers")
         check(all(row.keys()==panels[names[0]].keys() for row in panels.values()),
               "Inconsistent panel roles across tiers")
+    revision=manifest.get("meshletJointRevision")
+    check(revision in (None,1),"Unsupported meshlet joint encoding")
+    components,render_joints=manifest.get("importedWheelAssembly"),manifest.get("wheelRenderJoints")
+    if components is not None:
+        from wheel_assembly import CORNERS, validate_components
+        validate_components(components)
+        check(isinstance(render_joints,dict) and render_joints.keys()==CORNERS,"Imported wheels need their four rendering joints")
     reference=None
     lamp_levels=[]
     for name in names:
         try:
             layout,pose=inspect_fragment((path/name).read_bytes(),panel_sections=panels.get(name),lamp_levels=lamp_levels,
-                donor=manifest.get("donor","phoenix"),
+                donor=manifest.get("donor","phoenix"),meshlet_revision=revision,render_joints=render_joints,components=components,
                 retained_tier=name[len(model):-4] if manifest.get("retainDonorWindows") else None)
             check(all(level==lamp_levels[0] for level in lamp_levels),
                   "Inconsistent lamp joints across native LODs")
@@ -247,3 +327,7 @@ def check_package(path,model):
                       "Inconsistent skeleton or bind transforms across LODs")
         except (ValueError,struct.error,IndexError) as exc:
             raise ValueError(f"{name} — {exc}. Rebuild all three LODs from the same native profile.") from exc
+    if manifest.get("donor")=="phoenix":            # Astra XO Modkit: only the first file has the physics
+        far=torn((path/names[0]).read_bytes(),reference[0])
+        if far:
+            print("Warning: a hard crash can pull away",", ".join(f"{joint} by {100*off:.0f} cm" for joint,off in sorted(far.items(),key=lambda row:-row[1])[:6]),flush=True)

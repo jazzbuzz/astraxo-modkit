@@ -28,6 +28,13 @@ def local_app_data():
     return Path.home() / ".local" / "share"
 
 
+def engine_home():
+    """The engine's own folder. Somebody may have moved it, or all of AppData, to another drive and left a link: then it is the place behind that link,
+    because the engine refuses links in its own folders (Astra XO Modkit)."""
+    from .filesystem import real_place
+    return real_place(local_app_data() / "VehicleForge")
+
+
 def roaming_app_data():
     """Per-user configuration root (APPDATA on Windows, XDG config on Linux)."""
     if IS_WINDOWS:

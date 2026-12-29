@@ -35,11 +35,23 @@ def position_bounds(data, offset, length, count):
 
 def encode_positions(vertices):
     """Return the 32-byte quantisation record and the packed vertex positions."""
-    points = [tuple(map(float32, p)) for p in vertices]
-    if not points or any(len(p) != 3 or not all(map(math.isfinite, p)) for p in points):
+    import numpy as np
+    # all corners at once (Astra XO Modkit): the same float32 rounding, the same sums and the same floor as one at a time
+    try:
+        source = np.asarray(vertices, float)
+    except ValueError:
+        raise ValueError("positions must be finite triples") from None
+    if not len(source) or source.ndim != 2 or source.shape[1] != 3:
         raise ValueError("positions must be finite triples")
-    origin = tuple(map(min, zip(*points)))
-    extent = [float32(m - o) for m, o in zip(map(max, zip(*points)), origin)]
+    with np.errstate(over="ignore", invalid="ignore"):
+        points = source.astype("<f4").astype(float)
+    if not np.isfinite(points).all():
+        if (np.isfinite(source) & ~np.isfinite(points)).any():
+            raise OverflowError("float too large to pack with f format")
+        raise ValueError("positions must be finite triples")
+    from surface_frame import extremes
+    origin, top = extremes(points)
+    extent = [float32(m - o) for m, o in zip(top, origin)]
     axis = min(range(3), key=extent.__getitem__)
     order = AXES[axis]
     lower = [origin[i] for i in order]
@@ -47,9 +59,6 @@ def encode_positions(vertices):
     if not all(map(math.isfinite, steps)):
         raise ValueError("position extent exceeds format")
     record = struct.pack("<3fI4f", *lower, axis, *steps, 4)
-    elements = bytearray()
-    for point in points:
-        a, b, c = [min(limit, max(0, math.floor((point[i] - o) / scale + 0.5)))
-                   for i, o, scale, limit in zip(order, lower, steps, MAXIMUM)]
-        elements.extend(struct.pack("<II", (a << 8) | (b & 255), (c << 16) | (b >> 8)))
-    return record, bytes(elements)
+    a, b, c = [np.clip(np.floor((points[:, i] - o) / scale + 0.5), 0, limit).astype(np.int64)
+               for i, o, scale, limit in zip(order, lower, steps, MAXIMUM)]
+    return record, np.stack([(a << 8) | (b & 255), (c << 16) | (b >> 8)], 1).astype("<u4").tobytes()

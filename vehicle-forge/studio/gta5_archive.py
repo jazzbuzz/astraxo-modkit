@@ -9,7 +9,7 @@ import zlib
 
 LIMIT = 512 << 20
 FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-KINDS = {".rpf", ".yft", ".ytd", ".meta", ".rar", ".zip"}
+KINDS = {".rpf", ".yft", ".ytd", ".meta", ".rar", ".zip", ".lua", ".gxt2"}      # .lua, .gxt2: mods name their liveries and tuning parts there (Astra XO Modkit)
 
 
 def safe(name):

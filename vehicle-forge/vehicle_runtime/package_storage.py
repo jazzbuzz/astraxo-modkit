@@ -54,6 +54,16 @@ def location(home):
     return Path(data["directory"]) if data else home/"Builds"
 
 
+def require_space(path, required, operation):
+    """Check the actual destination volume, including any staged output."""
+    free = shutil.disk_usage(path).free
+    if free < required:
+        mib = 1024**2
+        raise ValueError(f"Insufficient free space for {operation} in {path}. "
+                         f"Need at least {(required + mib - 1) // mib:,} MiB, "
+                         f"available {free // mib:,} MiB. Free space or change the workspace.")
+
+
 def check_folder(path, *, write=False, required=1):
     from .library import ordinary_path
     if not path.is_absolute() or str(path).startswith("\\\\") or ".." in path.parts:

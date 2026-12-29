@@ -1,0 +1,148 @@
+"""Who is who among the launchers, and where each keeps its saves and settings (Astra XO Modkit).
+
+Nearly every launcher that plays GTA VI on the PC comes from the same program, LARP. They start the game with the same words,
+`NAME.exe run GAME --execute`, and take their folders from variables with a word of their own in front: LARP_DATA_DIR for
+Vodka, JAXE_DATA_DIR for Jaxe. That word stands in the program itself, so one nobody has heard of works, too.
+
+The names of the programs and the folders many of them use were collected by VISE (letilav0, MIT) and by gta6-save-to-anything
+(Noamb15, MIT). Saves are only looked for here, never opened.
+"""
+import json
+import os
+from pathlib import Path
+import re
+import struct
+
+NAMES = {"vodka": "Vodka", "pascalvodka": "PascalVODKA", "tequila": "Tequila", "jaxe": "Jaxe", "larp": "LARP", "larpcity": "LarpCity", "larp-city": "LarpCity", "larp-amd": "LARP AMD",
+         "larp-dilih": "DILIH", "dilih": "DILIH", "minixs": "MiniXS", "gimzzy": "GIMZZY", "gimmzy": "GIMZZY", "revictory": "ReVIctory", "victory": "VIctory", "justcity": "JustCity",
+         "darlinglucia": "DarlingLucia", "oceandrive": "OceanDrive", "kittygasm": "KittyGasm", "xmem": "xmem", "revive-runtime": "Project ReVIve"}
+STEMS = (*NAMES, "sousa", "darner", "kestrel-next", "clancy", "palmline", "yotikz", "leonida", "leila", "bandaid", "foxhound", "vesper", "thanos", "aura", "ditto", "everclear", "larpslop",
+         "anachronic", "kelvaroq-engine", "coroq")
+SURE = re.compile(r"(?:pascal)?vodka[\w .+-]*\.exe", re.I)            # these are launchers for certain, the other names could be anything
+# vodka-continued.exe, jaxe-rx6000.exe, tequila2.exe: a known name, alone or with something behind it
+PROGRAM = re.compile(r"(?:%s)(?:(?:[-_ .+]|\d)[\w .+-]*)?\.exe|%s" % ("|".join(sorted(map(re.escape, STEMS), key=len, reverse=True)), SURE.pattern), re.I)
+WINDOWS = re.compile(r"launcher|setup|install|update|crash|convert|baker|unins", re.I)     # their windows and tools
+VODKA_LIKE = {"tequila": "app.tequila.launcher"}        # launchers with a window like Vodka's keep its settings below %APPDATA% under a name like this
+VODKA = "app.skuza.vodka"
+_WORD = re.compile(rb"([A-Z][A-Z0-9]{1,18})_(DATA|CACHE|GAME)_DIR")
+_PLAIN = re.compile(r"[A-Za-z0-9_.,:+-]{1,64}")
+
+
+_windows = {}
+
+
+def is_window(exe):
+    """Is this only the window of a launcher? The owner had renamed vodka-continued-launcher.exe to Vodka.exe, and it was taken for a launcher of its own.
+    The program that runs the game writes into a console. Its window does not, and shows a page like a browser."""
+    exe = Path(exe)
+    try:
+        s = exe.stat()
+        key = (str(exe), s.st_size, s.st_mtime_ns)
+        if key not in _windows:
+            with exe.open("rb") as f:
+                head = f.read(4096)
+            at = struct.unpack_from("<I", head, 60)[0]
+            _windows[key] = head[at:at + 4] == b"PE\0\0" and struct.unpack_from("<H", head, at + 92)[0] == 2 and b"webview2" in exe.read_bytes().lower()
+        return _windows[key]
+    except (OSError, struct.error):
+        return False
+
+
+def title(path):
+    """What people call this program: "Vodka Continued" for vodka-continued.exe."""
+    stem = Path(path).stem
+    return NAMES.get(stem.lower()) or (" ".join(NAMES.get(w.lower(), w.capitalize()) for w in re.split(r"[-_ ]+", stem) if w) if PROGRAM.fullmatch(Path(path).name) else stem)
+
+
+def word(data, stem=""):
+    """The word in front of its folders, "LARP" for most of them, or "" when it has none."""
+    found = {"DATA": set(), "CACHE": set(), "GAME": set()}
+    for name, what in _WORD.findall(data):
+        name = name.decode()
+        # Texts lie in the program without a gap: LARP_CACHE_DIRLARP_DATA_DIR
+        found[what.decode()].add(name[3:] if name.startswith("DIR") and len(name) > 5 else name)
+    both = found["DATA"] & (found["CACHE"] | found["GAME"])
+    short = re.sub("[^A-Z0-9]", "", stem.upper())
+    return min(both, key=lambda w: (not short.startswith(w), w != "LARP", len(w), w), default="")
+
+
+# ------------------------------------------------------------------ settings and saves
+
+def _read(path):
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig")) if path.stat().st_size <= 1 << 22 else {}
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def beside(stock):
+    """A portable Vodka keeps everything in its own folder."""
+    return (stock.parent / "launcher-config.json").is_file() or (stock.parent / "vodka-portable.txt").is_file()
+
+
+def window_settings(stock):
+    """The settings file of a launcher with a window like Vodka's, there or not, or None for the other launchers. The one that names this program counts, whoever made it."""
+    if beside(stock):
+        return stock.parent / "launcher-config.json"
+    roaming = Path(os.environ["APPDATA"])
+    for path in sorted(roaming.glob("app.*/launcher-config.json")):
+        try:
+            if path.parent.name != VODKA and Path(_read(path)["paths"]["larpExe"]) == stock:
+                return path
+        except (KeyError, TypeError):
+            continue
+    stem = stock.stem.lower()
+    if SURE.fullmatch(stock.name):
+        return roaming / VODKA / "launcher-config.json"
+    return next((roaming / folder / "launcher-config.json" for name, folder in VODKA_LIKE.items() if stem.startswith(name)), None)
+
+
+def _played(folder):
+    """When somebody saved the game in this folder last, or 0."""
+    best = 0
+    try:
+        for title_ in folder.iterdir():
+            if re.fullmatch("[0-9A-Fa-f]{8}", title_.name) and (title_ / "saves").is_dir():
+                best = max(best, 1, *(p.stat().st_mtime for p in (title_ / "saves").glob("*/*")))
+    except OSError:
+        pass
+    return best
+
+
+def saves_of(stock, prefix):
+    """The folder where a launcher without such a window keeps its saves: what Windows was told, or the place where somebody played last, or the one it takes by itself."""
+    if told := os.environ.get(prefix + "_DATA_DIR"):
+        return Path(told)
+    local, stem = Path(os.environ["LOCALAPPDATA"]), stock.stem.lower()
+    names = dict.fromkeys((prefix.lower(), stem, re.split("[-_ ]", stem)[0]))
+    places = [*(local / name / "data" for name in names), stock.parent / "data", stock.parent.parent / "data"]
+    best = max(places, key=_played)
+    return best if _played(best) else places[0]
+
+
+def last_start(stock, prefix):
+    """(switches, words of the command line) of the last normal start, from the note Jaxe writes for each one: logs\\settings-*.txt. Only plain values, no paths."""
+    notes = [p for folder in (stock.parent.parent, stock.parent) for p in (folder / "logs").glob("settings-*.txt")] if (stock.parent.parent / "logs").is_dir() or (stock.parent / "logs").is_dir() else []
+    switches, words = {}, []
+    for note in sorted(notes, key=lambda p: p.name)[-1:]:
+        try:
+            lines = note.read_text(encoding="utf-8-sig", errors="replace").splitlines() if note.stat().st_size <= 1 << 20 else []
+        except OSError:
+            return {}, []
+        for line in lines:
+            name, sign, value = line.partition("=")
+            if sign and re.fullmatch(re.escape(prefix) + "_[A-Z0-9_]+", name) and _PLAIN.fullmatch(value) and not re.search(r"_(?:DIR|PATH|DLL|FILE|HOST|SCRIPT|SESSION|PROFILE|NO_MODS|IDENTITIES)$", name):
+                switches[name] = value
+            if line.startswith("command: "):
+                parts = line[9:].split()
+                words = [w for pair in zip(parts[::2], parts[1::2]) for w in pair if checked(*pair)]
+    return switches, words
+
+
+CONSOLE = re.compile(r"(?:series|ps5)[a-z0-9-]{0,12}")
+
+
+def checked(flag, value):
+    """The few words a launcher's window puts behind --execute."""
+    return bool(flag == "--console" and CONSOLE.fullmatch(value) or flag in ("--stream-budget", "--card-budget") and re.fullmatch(r"\d{1,6}", value))
