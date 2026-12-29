@@ -1,9 +1,14 @@
 {
-  "version": "0.99.6",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.6/Astra-XO-Modkit.zip",
-  "size": 182190927,
-  "sha256": "c8a6dbf3987eba824d7217f8c4bb25da766e55dc7cf9eb7dcfb55cbc222f3b9c",
+  "version": "0.99.7",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.7/Astra-XO-Modkit.zip",
+  "size": 226276957,
+  "sha256": "89ccc8937b5b89fda5cfe1910eda338522f66fa01a06fba002024c2e4f4c683b",
   "news": [
-    "Fixed: Cars missing in the Kerosene menu. Every car you put in the game now appears there by itself: Spawner, Vehicle Spawner, My Modkit Cars."
+    "New: One Customization Studio. Paint, body, wheels, lights, gadgets, engine and setup in one screen. Everything you changed is in one list, with a switch for each.",
+    "New: The car is the menu. Point at any place of the car and it glows. Click it, and the camera goes there. Flip through all bumpers, hoods, wings or wheels with two arrows, live on the car.",
+    "New: A completely new body kit. Bumpers, hoods, wings, skirts, arches, exhausts and mirrors are built from the lines of your car, also of imported ones. Every part shows you where it goes.",
+    "New: Ten tuning houses with complete sets, each with its own style: Karbolt, Novarex, Stravo, Velocix, Quarzo, Torquell, Gripmor, Pistonia, Dunevark and Lumoretti.",
+    "New: 14 hero cars, complete looks with one click: the night car with its jet, the web car, the green giant, the iron armour, the old cartoon car and more. All drawn by us.",
+    "New: Number plates of the world. 158 designs from 98 countries, from Dubai and Saudi Arabia to Germany and the USA. Write your own number on it. The plate takes the place of the old one."
   ]
 }
