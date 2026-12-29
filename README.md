@@ -91,35 +91,17 @@ Curves are smooth, and the clear coat reflects the street and the sky.
 
 <img src="pictures/ba-paint.webp" width="100%" alt="The same car before, with flat and blocky light, and now, with smooth, reflecting paint">
 
-### Parts that belong to the car
-
-Wide arches, bumpers and wings get the same paint, finish and light as the body.
-
-<img src="pictures/ba-parts.webp" width="100%" alt="A body kit before and now">
-
 ### Lights that work
 
 Headlights, taillights, brake lights and turn signals are real lamps with ribbed glass and a reflector, and they light up the road.
 
 <img src="pictures/ba-lights.webp" width="100%" alt="The same car at night before and now">
 
-### Damage like the game's own cars
-
-Metal bends smoothly instead of breaking in steps, lamp glass shatters, paint scratches down to the primer, bumpers come loose, and a hood that is hit hard flies open on its own hinge.
-
-<img src="pictures/ba-damage.webp" width="100%" alt="The same crash into the same wall before and now">
-
 ### Glass that breaks
 
 The windshield cracks where it is hit, and the rear window bursts.
 
 <img src="pictures/ba-glass.webp" width="100%" alt="The same four shots at the same windshield before and now">
-
-### A driver in the driver's seat
-
-Upright, with feet on the floor and both hands on the wheel, in a sports car and in an off-roader alike.
-
-<img src="pictures/ba-driver.webp" width="100%" alt="The driver before and now">
 
 ## Inside the studio
 
