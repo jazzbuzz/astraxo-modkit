@@ -41,7 +41,7 @@ the ones below. They were changed from 24 to 27 December 2026 for Astra XO Modki
 | `vehicle_runtime/launcher_link.py` | The helper behind the launcher's Play button remembers where it was made. It is made again when that place or the helper itself is gone |
 | `vehicle_runtime/runners.py` | A damaged note about the chosen launcher, or a launcher that was removed, no longer blocks choosing another one |
 | `vehicle_runtime/runner_storage.py` | “Start the game” works with a LARP More Better that was used before. It stopped with an error, because that launcher keeps its settings in a file of its own |
-| `vehicle_runtime/reference_host.py` | Before the game starts, `modkit/ingame.py` may put the gadgets' plugin and their list into the prepared launcher. When that fails, the game starts without them |
+| `vehicle_runtime/reference_host.py` | Before the game starts, `modkit/ingame.py` may put the gadgets' plugin and their list into the prepared launcher, and the cars into the list of another menu. When that fails, the game starts without them |
 | `studio/launcher_play.py` | Its message window uses the plain words of `modkit/words.py` |
 | `.gitignore` | Lets Git keep the picture encoder, the only `.exe` that comes along |
 

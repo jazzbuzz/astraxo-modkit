@@ -1,5 +1,9 @@
 # Changes
 
+## 0.99.6
+
+- **Fixed: Cars missing in the Kerosene menu.** Every car you put in the game now appears there by itself: Spawner, Vehicle Spawner, My Modkit Cars.
+
 ## 0.99.5
 
 - **New: Real lamps.** Headlights, high beams, taillights, brakes, reversing lights and turn signals work like those of the game's own cars. The Brightness slider counts in the game.
