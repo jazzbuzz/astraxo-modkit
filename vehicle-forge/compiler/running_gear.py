@@ -94,7 +94,8 @@ class Gear:
         struct.pack_into("<3f", v, self.children + 80 * child + 32, across * weight, round_ * weight, across * weight)
 
     def shift(self, moved):
-        """Move joints, each by its own way: {name of the joint: (x, y, z)}. Nothing hangs along by itself, so name all of them."""
+        """Move joints, each by its own way: {name of the joint: (x, y, z)}. Nothing hangs along by itself, so name all of them.
+        What a joint hangs on is read out of the file: the glass of a door may hang on the door itself by now (joint_pose.tie), and no longer on the joint that rolls it down."""
         moved = {self.index[name]: np.asarray(way, "f8") for name, way in moved.items() if np.abs(way).max() > 1e-7}
         if not moved:
             return
@@ -102,16 +103,16 @@ class Gear:
         sk = f.ptr(f.draw + 24)
         descriptors, inverse, local = (f.ptr(sk + field) for field in (40, 48, 56))
         world = f.ptr(f.ptr(160) + 32) if struct.unpack_from("<Q", v, 160)[0] else None
-        zero = np.zeros(3)
+        zero, parents = np.zeros(3), struct.unpack_from(f"<{len(self.bones)}H", v, f.ptr(sk + 64))
 
         def add(at, way):
             struct.pack_into("<3f", v, at, *(self._three(at) + way))
         for b in self.bones:
-            i, way, above = b["index"], moved.get(b["index"], zero), moved.get(b["parent"], zero)
+            i, way, above = b["index"], moved.get(b["index"], zero), moved.get(parents[b["index"]], zero)
             if b["parent"] is None and way.any():
                 raise ValueError("The chassis itself can't move")
             if (way != above).any():
-                turn = np.asarray(self.bones[b["parent"]]["bind_matrix"]).reshape(4, 4)[:3, :3]
+                turn = np.asarray(self.bones[parents[i]]["bind_matrix"]).reshape(4, 4)[:3, :3]
                 step = (way - above) @ np.linalg.inv(turn)
                 add(descriptors + 80 * i + 16, step)
                 add(local + 64 * i + 48, step)

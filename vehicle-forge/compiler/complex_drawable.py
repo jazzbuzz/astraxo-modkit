@@ -261,7 +261,7 @@ def parts(doc,data,config,reference,grid,lamps=None,led_slots=None,*,panel_secti
             raise ValueError(f"{role} primitive {index} disappeared at LOD grid {grid}")
 
 
-LOOK=3      # goes up when cars have to be built again to look right in the game. It is written into every package, and the modkit offers it for older ones. 2 and 3: bullet holes and paint stay on a car
+LOOK=4      # goes up when cars have to be built again to look right in the game. It is written into every package, and the modkit offers it for older ones. 2 and 3: bullet holes and paint stay on a car. 4: the high beam has a lamp of its own, beams at night, rims of GTA 5 cars are no rubber
 
 # Every corner carries two times four bytes beside its place and direction, slots 1 and 12. They mean something else for each kind of material. Until
 # 28 December 2026 every corner of a car had the ones of the donor's first corner, 7f00003c and cf80fea0, and the second makes the game light every triangle

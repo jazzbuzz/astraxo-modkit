@@ -1,5 +1,24 @@
 # Changes
 
+## 0.99.8
+
+- **New: One click changes only that one thing.** Click the hood and you change the hood: its color, another hood, move it or take it off. Nothing else on the car changes.
+- **New: Real panels on every car.** A car that came as one big piece now has a hood, a roof, doors, fenders and bumpers. Each one takes its own color, with clean edges.
+- **New: A much simpler menu.** Every page has a few rows with plain names. Click a row to open it. Drop-downs show you each color and finish.
+- **New: High beam with the T key** (Trial). Tap T for high beam, hold it to flash. Choose its color and strength. At night you see the beams in front of the car.
+- **Fixed: Black patches and black roofs on GTA 5 cars.** Open the car once here and it repairs itself. Then put it in the game again.
+- **Fixed: The plate behind the seats of a convertible is gone.** The panel there follows the shape of your car now, and you can switch it off.
+- **Improved: The list stays where it is.** Try one part after the other, the page no longer jumps.
+- **Improved: The car's paint on new parts.** A new hood, wing or bumper takes the color of the panel it lies on, and its stripes and wraps too.
+- **Improved: Two lamps in every headlight.** Low beam and high beam light up a lamp of their own, on every car.
+- **Improved: Drivers of older cars sit right.** The head no longer goes through the roof and the back rests on the seat.
+- **Improved: Import never waits.** Drop a car on the window at any time, also while the game runs. The helper for GTA 5 cars stays after an update.
+- **Fixed: Rims of GTA 5 cars shine** and take a color of their own. Before, the program took them for rubber.
+- **Fixed: Dark windows leave the lamps clear.** "All windows" no longer darkens headlights and tail lights.
+- **Fixed: Parts on the roof wait while the roof is open.** Before, they hung in the air over the seats. They come back when you close it.
+- **Fixed: Added parts left out.** Some cars with side windows that stay closed went into the game without their added parts. They have all of them now.
+- **Fixed: Undo, switches and old buttons.** We pressed 2,700 buttons and repaired every one that did nothing or did two things.
+
 ## 0.99.7
 
 - **New: One Customization Studio.** Paint, body, wheels, lights, gadgets, engine and setup in one screen. Everything you changed is in one list, with a switch for each.

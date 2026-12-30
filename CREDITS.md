@@ -26,11 +26,11 @@ This file is written by `tools/release.py` from `modkit/brand.py` and `showroom/
 | [CodeWalker](https://github.com/dexyfex/CodeWalker) | dexyfex | Reads GTA 5 cars. Not part of the modkit: it is fetched from its own page the first time you bring in such a car. | Its own terms |
 | [Qt for Python](https://pypi.org/project/PySide6-Essentials/) | The Qt Company | The launcher setup window. Not part of the modkit: it is fetched from the Python package index the first time you open that window. | LGPL-3.0 |
 | [Draco and DracoPy](https://github.com/seung-lab/DracoPy) | Google and Seung Lab | Opens compressed GLB files. | Apache-2.0 |
-| [53 Rust packages](https://crates.io/) | Their authors | Read, resize and compress the pictures of your car. Every one is named in the file with their licences. | MIT, Apache-2.0 and others |
+| [53 Rust packages](https://crates.io/) | Their authors | Read, resize and compress the pictures of your car. Every one is named in the file with their licenses. | MIT, Apache-2.0 and others |
 | [mingw-w64 and GCC](https://www.mingw-w64.org/) | Their contributors | The code that starts the modkit's small helper programs. | ZPL-2.1 and GPL-3.0-or-later with the runtime exception |
 | [Zig and musl](https://ziglang.org/) | The Zig contributors, Rich Felker and others | Zig compiled two of them, and small parts of Zig and musl are inside. | MIT |
 | [Blender](https://www.blender.org/) | The Blender Foundation and its contributors | All gadgets were modelled with it. Not part of the modkit. | GPL-3.0-or-later |
-| [three.js](https://github.com/mrdoob/three.js) | three.js authors | The 3D view. Its tone curve, Khronos PBR Neutral, keeps every paint the colour you picked, and the gadgets in the game use it, too. | MIT |
+| [three.js](https://github.com/mrdoob/three.js) | three.js authors | The 3D view. Its tone curve, Khronos PBR Neutral, keeps every paint the color you picked, and the gadgets in the game use it, too. | MIT |
 | [Preact, Signals and htm](https://github.com/preactjs/preact) | Preact contributors and Jason Miller | The interface. | MIT and Apache-2.0 |
 | [flag-icons](https://github.com/lipis/flag-icons) | Panayiotis Lipiridis | The flags of all countries, for flags and stickers. | MIT |
 | [Archivo and Onest](https://fonts.google.com/specimen/Archivo) | Omnibus-Type and the Onest authors | The typefaces. | OFL-1.1 |

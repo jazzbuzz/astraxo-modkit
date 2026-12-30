@@ -146,7 +146,7 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `compiler/automotive.py` | changed | 2026-12-29 |  |
 | `compiler/build_events.py` | changed | 2026-12-29 |  |
 | `compiler/collision.py` | new | 2026-12-29 | The invisible shape of a car |
-| `compiler/complex_drawable.py` | changed | 2026-12-29 |  |
+| `compiler/complex_drawable.py` | changed | 2026-12-30 |  |
 | `compiler/dents.py` | new | 2026-12-29 | Where every corner of a car lies in the cage the game bends when it hits something (Astra XO Modkit, GPL-3.0-only). |
 | `compiler/detail.py` | changed | 2026-12-29 |  |
 | `compiler/donor_deformation.py` | changed | 2026-12-29 |  |
@@ -168,7 +168,7 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `compiler/patience.py` | new | 2026-12-29 | A virus scanner looks into every new file for a moment, and as long as it does Windows lets nobody move the folder (Astra XO Modkit, GPL-3.0-only). |
 | `compiler/position_buffer.py` | changed | 2026-12-29 |  |
 | `compiler/reference_data.py` | changed | 2026-12-28 |  |
-| `compiler/running_gear.py` | new | 2026-12-29 | The wheels a car really rolls on, and the joints it really turns (Astra XO Modkit). |
+| `compiler/running_gear.py` | new | 2026-12-30 | The wheels a car really rolls on, and the joints it really turns (Astra XO Modkit). |
 | `compiler/seat_group.py` | changed | 2026-12-29 |  |
 | `compiler/snug.py` | new | 2026-12-29 | The invisible shapes of a car lie on what one sees of it (Astra XO Modkit, GPL-3.0-only). |
 | `compiler/surface_frame.py` | changed | 2026-12-29 |  |
@@ -211,7 +211,7 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `tests/test_panels.py` | changed | 2026-12-29 |  |
 | `tests/test_patience.py` | new | 2026-12-29 | A finished car is moved to its place although a virus scanner still looks into it |
 | `tests/test_runner_storage.py` | changed | 2026-12-28 |  |
-| `tests/test_running_gear.py` | new | 2026-12-29 | The wheels a car rolls on and the joints it turns |
+| `tests/test_running_gear.py` | new | 2026-12-30 | The wheels a car rolls on and the joints it turns |
 | `tests/test_smooth_light.py` | new | 2026-12-28 | The light on a car is smooth, its glass has its colour and its lamps their power (Astra XO Modkit). |
 | `tests/test_snug.py` | new | 2026-12-29 | The invisible shapes of a car lie on what one sees of it (snug.py) |
 | `tests/test_texture_jobs.py` | new | 2026-12-29 | The picture converters run side by side (build_events.start_tool). |
