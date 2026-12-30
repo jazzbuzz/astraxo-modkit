@@ -1,12 +1,14 @@
 {
-  "version": "0.99.10",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.10/Astra-XO-Modkit.zip",
-  "size": 232341878,
-  "sha256": "fda6d3ab0baec975fe4991bf09f951b95c3a3b960272ef85f8f05ec8a1a96953",
+  "version": "0.99.11",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.11/Astra-XO-Modkit.zip",
+  "size": 232510152,
+  "sha256": "9c01f6b9723d0d4004f542628953b32ed44c1ea3c5ad290124a835ac8ed67b6f",
   "news": [
-    "Fixed: Neon, lights and flames stay on the car. At speed they ran ahead of it, and behind it in reverse. Now they sit exactly in place at any speed. Finished cars need no new build.",
-    "Fixed: Every row of the list takes you there. Click a row on the left and the camera goes to that part, from wherever you look. A part that is hidden shines through for a moment.",
-    "Fixed: The arrows change only the part you picked. With two parts of a kind on the car they could change the other one.",
-    "Improved: Drawing your own lights. A line lets go when it is finished. A right click throws away the line in your hand, finished lines stay. \"Go on from the end\" continues the last one."
+    "New: Your wheels on every car of the game (Trial). From tiny to giant, 12 ready looks: low, off-road, rock crawler, monster truck. They stand on the road, turn, steer and brake.",
+    "New: Suspension you can see (Trial). Axle, coil springs, shocks, arms and brakes join wheels and body and move while you drive, on your own cars too, in your colors.",
+    "New: Full control. Tire, rim, width, height, camber, wheelbase and springs, front and back alone. The body stands above the wheels or low between them.",
+    "New: Try it live (Trial). Move a slider in the Modkit and see it on the car in the running game at once.",
+    "Improved: The Modkit is much faster. A car you had open before is back in about a second, and the first page comes at once.",
+    "Fixed: Cars that stand very high can be built now. A tuned car of the game keeps its own springs."
   ]
 }
