@@ -1,14 +1,14 @@
 {
-  "version": "0.99.8",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.8/Astra-XO-Modkit.zip",
-  "size": 226440602,
-  "sha256": "99b8c6174fa8876952ed40d0a8498bc86d99cfdc5136cd127481dd7cb0dbbbe1",
+  "version": "0.99.9",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.9/Astra-XO-Modkit.zip",
+  "size": 232336111,
+  "sha256": "a446a3d74e4a7ddfa5d04719b24e511f11de4b06b2aa7b7bc6c411457a41025a",
   "news": [
-    "New: One click changes only that one thing. Click the hood and you change the hood: its color, another hood, move it or take it off. Nothing else on the car changes.",
-    "New: Real panels on every car. A car that came as one big piece now has a hood, a roof, doors, fenders and bumpers. Each one takes its own color, with clean edges.",
-    "New: A much simpler menu. Every page has a few rows with plain names. Click a row to open it. Drop-downs show you each color and finish.",
-    "New: High beam with the T key (Trial). Tap T for high beam, hold it to flash. Choose its color and strength. At night you see the beams in front of the car.",
-    "Fixed: Black patches and black roofs on GTA 5 cars. Open the car once here and it repairs itself. Then put it in the game again.",
-    "Fixed: The plate behind the seats of a convertible is gone. The panel there follows the shape of your car now, and you can switch it off."
+    "New: The setup runs by itself. You say yes once, the Modkit does the rest, and your car goes into the game by itself. No extra download any more: everything is inside.",
+    "Fixed: Every click opens the right thing. Click any piece of the car, or any row of the list on the left, and exactly that one opens on the right, ready to change.",
+    "Fixed: The right side can't get stuck any more. One click on an open roof could freeze it. Now every part of the screen looks after itself.",
+    "New: Every color shows its piece. Parts, gadgets, roofs and rims have a small picture for each color, so you see what you change before you press it.",
+    "New: Drawing your own lights is easy (Trial). Pick a light and a color, then draw by hand, as a straight line or dot by dot. It shines at once. Press \"Try it\", and change it any time.",
+    "New: Underglow lifts the car. The car goes up like in a garage, and you draw its lights from below."
   ]
 }
