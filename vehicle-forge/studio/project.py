@@ -1,6 +1,6 @@
 """Studio project, source-only exchange and local compiler orchestration."""
 import math
-import hashlib, json, os, re, sys, tempfile, zipfile, shutil
+import hashlib, json, os, re, struct, sys, tempfile, zipfile, shutil
 from pathlib import Path
 import mmh3
 
@@ -403,12 +403,104 @@ def compile_project(p):
     build_events.stage("Native Compatibility Preflight")
     from native_preflight import check_package
     check_package(tmp/"native",model)
+    if p.get("wheelSet"):wheels_by_themselves(p,tmp,paths)          # Astra XO Modkit
+    if p.get("under"):own_suspension(p,tmp,paths)
     from occupant_pose import record_build
     record_build(p,tmp)
     print("Structural checks passed — primary skeleton, bind transforms, rigid geometry and three LODs.")
     print("Runtime status — Experimental. Gameplay and assembled components require a separate native test.")
     if not build_events.on_stage: print("100  "+str(tmp/"native"),flush=True)
     return tmp/"native"
+
+AXLE="astra_axle"
+
+def axles(want,tmp,paths):
+    """Astra XO Modkit: the front and the rear axle of our own suspension, built once and kept: they are the same for every car as long as their shapes, their colours, the program and
+    the game's own files are. Returns their two folders."""
+    import hashlib,shutil
+    import import_reference_vehicle
+    from reference_data import reference
+    sign=hashlib.sha256(json.dumps([want["config"],want.get("stamp"),AXLE],sort_keys=True).encode())
+    for f in (*want["sources"],*(reference("phoenix"+s+".zft")[0] for s in ("","_hi","_mid"))):sign.update(hashlib.sha256(Path(f).read_bytes()).digest())
+    keep=Path(want["keep"]) if want.get("keep") else None
+    names=[AXLE+s+".zft" for s in ("","_hi","_mid")]
+    kept=keep/sign.hexdigest()[:32] if keep else None
+    folders=[kept/"front",kept/"rear"] if kept else []
+    if folders and all((f/n).is_file() for f in folders for n in names):
+        os.utime(kept)
+        return folders
+    build_events.stage("Axles, springs and brakes for them")
+    save(tmp/"under.json",want["config"])
+    made=[tmp/"axles"/"front",tmp/"axles"/"rear"]
+    (tmp/"axles").mkdir(exist_ok=True)
+    saved=sys.argv
+    try:
+        for folder,source in zip(made,want["sources"]):
+            sys.argv=["import",str(Path(source).resolve()),str(folder),"--config",str(tmp/"under.json"),"--model-id",AXLE,"--base-color-tools",paths["tools"]]
+            import_reference_vehicle.main()
+    finally:sys.argv=saved
+    if keep:
+        try:                                            # a full disk or a second build at the same time is no reason to stop: then they are built again the next time
+            new=Path(tempfile.mkdtemp(prefix="new-",dir=ensure_folder(keep)))
+            for a,b in zip(made,("front","rear")):
+                (new/b).mkdir()
+                for n in names:shutil.copyfile(a/n,new/b/n)
+            os.replace(new,kept)
+            for old in sorted((f for f in keep.iterdir() if f.is_dir()),key=lambda f:f.stat().st_mtime)[:-4]:shutil.rmtree(old,ignore_errors=True)
+        except OSError as exc:print("The axles are not kept:",exc,flush=True)
+    return made
+
+
+def ensure_folder(path):
+    path.mkdir(parents=True,exist_ok=True)
+    return path
+
+
+def own_suspension(p,tmp,paths):
+    """Astra XO Modkit: the suspension one can see under this car itself, standing as it does while the car stands. The car is finished then, so no trouble here is a reason to refuse it."""
+    import wheel_part
+    want,native=p["under"],tmp/"native"
+    manifest=load(native/"package.json")
+    made=manifest.get("wheelParts") or {"version":wheel_part.VERSION}
+    saved=sys.argv
+    try:
+        files=wheel_part.suspension(axles(want,tmp,paths),AXLE,p["model"],native,want["joints"],made,want["poses"])
+    except (OSError,ValueError,KeyError,IndexError,TypeError,struct.error) as exc:
+        print("Warning: the suspension of this car could not be made:",exc,flush=True)
+        import traceback
+        traceback.print_exc(file=sys.stdout)            # for the log: where it went wrong
+        for left in (*native.glob(p["model"]+"_u02*.zft"),*native.glob(p["model"]+"_u03*.zft")):left.unlink()
+        return
+    finally:sys.argv=saved
+    manifest["files"].update(files)
+    manifest["wheelParts"]=made
+    save(native/"package.json",manifest)
+
+
+def wheels_by_themselves(p,tmp,paths):
+    """Astra XO Modkit: the wheel of this car once more, as parts in all sizes for the cars of the game. The car itself is finished then, so no trouble here is a reason to refuse it."""
+    import import_reference_vehicle, wheel_part
+    want,name,native=p["wheelSet"],p["model"]+"_w",tmp/"native"
+    build_events.stage("Wheels for the game's own cars")
+    save(tmp/"wheel.json",want["config"])
+    saved=sys.argv
+    try:
+        sys.argv=["import",str(Path(want["source"]).resolve()),str(tmp/"wheel"),"--config",str(tmp/"wheel.json"),"--model-id",name,"--base-color-tools",paths["tools"]]
+        import_reference_vehicle.main()
+        files,made=wheel_part.make(tmp/"wheel",name,p["model"],native,want.get("rim"),want.get("disc") or 0)
+        if want.get("under"):                           # the suspension that belongs to them
+            files.update(wheel_part.suspension(axles(want["under"],tmp,paths),AXLE,p["model"],native,want["under"]["joints"],made))
+    except (OSError,ValueError,KeyError,IndexError,TypeError) as exc:
+        print("Warning: the wheels for the game's own cars could not be made:",exc,flush=True)
+        import traceback
+        traceback.print_exc(file=sys.stdout)            # for the log: where it went wrong
+        for left in native.glob(p["model"]+"_[wu][0-9][0-9]*.zft"):left.unlink()
+        return
+    finally:sys.argv=saved
+    manifest=load(native/"package.json")
+    manifest["files"].update(files)
+    manifest["wheelParts"]={**made,"name":str(want.get("name") or p["name"])[:40]}
+    save(native/"package.json",manifest)
 
 NATIVE_BRAKE_SCALE = 0.4
 

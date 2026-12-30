@@ -142,13 +142,13 @@ Counted from the day the engine came into this project (25 December 2026). What 
 
 | File | | Last change | What it does |
 | --- | --- | --- | --- |
-| `compiler/anchors.py` | new | 2026-12-29 | The model of a car that bends in a crash |
+| `compiler/anchors.py` | new | 2026-12-30 | The model of a car that bends in a crash |
 | `compiler/astra_reduce.py` | new | 2026-12-29 | reduce_part(): indices of a simplified part. |
 | `compiler/automotive.py` | changed | 2026-12-29 |  |
 | `compiler/build_events.py` | changed | 2026-12-29 |  |
 | `compiler/collision.py` | new | 2026-12-29 | The invisible shape of a car |
 | `compiler/complex_drawable.py` | changed | 2026-12-30 |  |
-| `compiler/dents.py` | new | 2026-12-29 | Where every corner of a car lies in the cage the game bends when it hits something (Astra XO Modkit, GPL-3.0-only). |
+| `compiler/dents.py` | new | 2026-12-30 | Where every corner of a car lies in the cage the game bends when it hits something (Astra XO Modkit, GPL-3.0-only). |
 | `compiler/detail.py` | changed | 2026-12-29 |  |
 | `compiler/donor_deformation.py` | changed | 2026-12-29 |  |
 | `compiler/emitter_layout.py` | changed | 2026-12-29 |  |
@@ -173,26 +173,28 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `compiler/seat_group.py` | changed | 2026-12-29 |  |
 | `compiler/snug.py` | new | 2026-12-29 | The invisible shapes of a car lie on what one sees of it (Astra XO Modkit, GPL-3.0-only). |
 | `compiler/surface_frame.py` | changed | 2026-12-29 |  |
+| `compiler/under_joints.py` | new | 2026-12-30 | The joints of the suspension of the game's cars |
 | `compiler/vehicle_glass.py` | changed | 2026-12-29 |  |
 | `compiler/vehicle_lighting.py` | changed | 2026-12-29 |  |
 | `compiler/vehicle_paint.py` | changed | 2026-12-29 |  |
 | `compiler/vertex_attributes.py` | changed | 2026-12-29 |  |
 | `compiler/wear.py` | new | 2026-12-29 | Where every spot of a car lies on its map for dirt, water and damage (Astra XO Modkit, GPL-3.0-only). |
 | `compiler/wheel_assembly.py` | new | 2026-12-27 | Which joint carries an imported wheel, and which of the donor's own wheel parts it replaces. |
+| `compiler/wheel_part.py` | new | 2026-12-30 | A wheel by itself, for the cars of the game (Astra XO Modkit, GPL-3.0-only). |
 | `docs/MICROSOFT-RUNTIME.txt` | new | 2026-12-27 |  |
 | `research/component_catalog.py` | changed | 2026-12-29 |  |
 | `research/import_reference_vehicle.py` | changed | 2026-12-29 |  |
-| `research/startup_family.py` | changed | 2026-12-29 |  |
+| `research/startup_family.py` | changed | 2026-12-30 |  |
 | `research/startup_package.py` | changed | 2026-12-29 |  |
 | `studio/build_worker.py` | changed | 2026-12-27 |  |
 | `studio/gta5_archive.py` | changed | 2026-12-29 |  |
 | `studio/gta5_convert.py` | changed | 2026-12-29 |  |
 | `studio/launcher_play.py` | changed | 2026-12-29 |  |
-| `studio/project.py` | changed | 2026-12-29 |  |
+| `studio/project.py` | changed | 2026-12-30 |  |
 | `studio/runner_setup.py` | changed | 2026-12-30 |  |
-| `tests/test_anchors.py` | new | 2026-12-29 | Everything that hangs in the damage cage of a finished car is where the cage says, like in the Phoenix |
+| `tests/test_anchors.py` | new | 2026-12-30 | Everything that hangs in the damage cage of a finished car is where the cage says, like in the Phoenix |
 | `tests/test_collision.py` | new | 2026-12-29 | Walls, bullets and people hit the shape of the car that is drawn, not the Phoenix's (Astra XO Modkit). |
-| `tests/test_dents.py` | new | 2026-12-28 | Every vertex of a car has a place of its own in the cage the game bends in a crash (Astra XO Modkit). |
+| `tests/test_dents.py` | new | 2026-12-30 | Every vertex of a car has a place of its own in the cage the game bends in a crash (Astra XO Modkit). |
 | `tests/test_donor_deformation.py` | changed | 2026-12-29 |  |
 | `tests/test_exhaust_pose.py` | new | 2026-12-28 | Smoke, flames and nitrous out of the car's own pipes |
 | `tests/test_fast_geometry.py` | new | 2026-12-29 | The geometry of a car is made for whole arrays at once since 29 December 2026 (Astra XO Modkit). |
@@ -232,9 +234,9 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `vehicle_runtime/forge_package.py` | new | 2026-12-30 | What brings cars into the game |
 | `vehicle_runtime/game_environment.py` | changed | 2026-12-30 |  |
 | `vehicle_runtime/game_files.py` | new | 2026-12-28 | Which files are GTA VI, and where they really lie (Astra XO Modkit). |
-| `vehicle_runtime/launcher_link.py` | changed | 2026-12-27 |  |
-| `vehicle_runtime/layered_startup.py` | new | 2026-12-27 | Additive XML instructions for the official VISE VFS patch engine. |
-| `vehicle_runtime/library.py` | changed | 2026-12-28 |  |
+| `vehicle_runtime/launcher_link.py` | changed | 2026-12-30 |  |
+| `vehicle_runtime/layered_startup.py` | new | 2026-12-30 | Additive XML instructions for the official VISE VFS patch engine. |
+| `vehicle_runtime/library.py` | changed | 2026-12-30 |  |
 | `vehicle_runtime/local_pairing.py` | changed | 2026-12-28 |  |
 | `vehicle_runtime/package_storage.py` | changed | 2026-12-27 |  |
 | `vehicle_runtime/platform_support.py` | changed | 2026-12-28 |  |
@@ -243,6 +245,6 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `vehicle_runtime/runner_storage.py` | changed | 2026-12-28 |  |
 | `vehicle_runtime/runners.py` | changed | 2026-12-28 |  |
 | `vehicle_runtime/shared_game.py` | changed | 2026-12-27 |  |
-| `vehicle_runtime/startup.py` | changed | 2026-12-29 |  |
-| `vehicle_runtime/stock_vfs.py` | new | 2026-12-27 | Experimental transport for an already verified Vehicle Forge startup snapshot. |
+| `vehicle_runtime/startup.py` | changed | 2026-12-30 |  |
+| `vehicle_runtime/stock_vfs.py` | new | 2026-12-30 | Experimental transport for an already verified Vehicle Forge startup snapshot. |
 | `vehicle_runtime/tight_pack.py` | new | 2026-12-27 | Packs the game's list of all vehicles into the room it has, within seconds (Astra XO Modkit). |

@@ -277,6 +277,9 @@ def settle(fragment, bones, wrap):
     """Joints that belong to the cage go to their places in it. bones: the skeleton of the donor as it was. wrap: the cage around this car, see donor_deformation.wrapped().
     Every one of the three files goes through here, a joint has to be at the same place in all of them, and before collision.fit(), the shapes lie on the joints. Gives back the Tie for write()."""
     from running_gear import Gear
+    # Under a high body the cage is pulled around the axles (_turning), and it would be pulled a little further with every file: then a joint came out at another place in each. So all three begin with the same cage.
+    untouched = vars(wrap).setdefault("untouched", (wrap.nodes.copy(), None if wrap.corners is None else wrap.corners.copy()))
+    wrap.nodes, wrap.corners = (None if part is None else part.copy() for part in untouched)
     tie = Tie(wrap, bones, places(fragment, len(bones)))
     Gear(fragment, bones).shift(tie.ways())
     return tie

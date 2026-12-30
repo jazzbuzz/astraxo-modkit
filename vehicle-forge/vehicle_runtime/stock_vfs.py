@@ -26,15 +26,17 @@ _MAX_PATH_BYTES = 250  # VISE stream_index, vfs_index and xml_patch_store (UTF-8
 _TYPES = {".zft": 3, ".zmt": 11}
 
 
-def stream_keys(models, handling):
-    """Match the compiler's complete base, high, mid, info and optional handling set."""
+def stream_keys(models, handling, parts=()):
+    """Match the compiler's complete base, high, mid, info and optional handling set. parts: wheels by themselves and their suspension (Astra XO Modkit), three files each and nothing else."""
     keys = {}
     seen = set()
-    for model in models:
-        if not re.fullmatch(r"[a-z][a-z0-9_]{1,47}", model):
+    for model in (*models, *sorted(parts)):
+        part = model in parts
+        if not re.fullmatch(r"[a-z][a-z0-9_]{1,47}" + (r"_[wu]\d\d" if part else ""), model):
             raise ValueError("Invalid vehicle identifier")
         files = [model + suffix + ".zft" for suffix in ("", "_hi", "_mid")]
-        files.append(model + "_vehicleinfostr.zmt")
+        if not part:
+            files.append(model + "_vehicleinfostr.zmt")
         if model in handling:
             files.append(model + "_handlinginfo.zmt")
         for filename in files:
@@ -74,9 +76,9 @@ def _mounts(keys, private, layered):
     return plan
 
 
-def _check_patch(path, models, handling, fingerprint):
+def _check_patch(path, models, handling, fingerprint, parts=()):
     ordinary_path(path)
-    expected = layered_startup.instructions(models, handling)
+    expected = layered_startup.instructions(models, handling, parts)
     if (not path.is_file() or path.stat().st_nlink != 1 or path.stat().st_size != len(expected)
             or hashlib.sha256(expected).hexdigest() != fingerprint or path.read_bytes() != expected):
         raise ValueError("Unexpected VISE startup instructions")
@@ -84,7 +86,8 @@ def _check_patch(path, models, handling, fingerprint):
 
 
 def _plan(provider, index):
-    keys = stream_keys(index["models"], index["handling"])
+    parts = index.get("parts", ())
+    keys = stream_keys(index["models"], index["handling"], parts)
     lines = (provider / "resources.tsv").read_text(encoding="ascii").splitlines()
     if sorted(lines) != sorted(name + "\t" + key for name, key in keys.items()):
         raise ValueError("Startup resource index differs from installed models")
@@ -95,7 +98,7 @@ def _plan(provider, index):
     if expected != set(index["stagedFiles"]):
         raise ValueError("Unexpected startup resource set")
     if layered:
-        _check_patch(provider / declaration, index["models"], index["handling"], index["stagedFiles"][declaration])
+        _check_patch(provider / declaration, index["models"], index["handling"], index["stagedFiles"][declaration], parts)
     else:
         items = ET.parse(provider / CHANGESET).findall("./fileList/Item")
         streams = [x.findtext("filename") for x in items if x.findtext("fileType") == "STREAMING_FILE"]
@@ -219,13 +222,14 @@ def _inventory(layer, *, layered=False):
                           if name.startswith("stream/addon/") and name.endswith(suffix))
 
         models, handling = owners("_vehicleinfostr.zmt"), owners("_handlinginfo.zmt")
-        plan = _mounts(stream_keys(models, handling), handling, True)
+        parts = [name for name in owners(".zft") if name not in models and re.search(r"_[wu]\d\d$", name)]
+        plan = _mounts(stream_keys(models, handling, parts), handling, True)
         if set(files) != set(plan):
             raise ValueError("Unexpected files in the private VFS layer")
         allowed = {"."} | {parent.as_posix() for name in plan for parent in Path(name).parents}
         if models:
             patch = layered_startup.PATCH
-            raw = _check_patch(layer / patch, models, handling, files[patch])
+            raw = _check_patch(layer / patch, models, handling, files[patch], parts)
             allowed.add(".vise_cache")
             leaf = _cache_leaf(raw)
             if cache - {leaf, leaf + ".tmp"}:
@@ -248,7 +252,7 @@ def _discard_cache(layer, index):
     # after the inventory check. VISE creates its own directory on first use.
     from contextlib import ExitStack
     cache = layer / ".vise_cache"
-    raw = layered_startup.instructions(index["models"], index["handling"])
+    raw = layered_startup.instructions(index["models"], index["handling"], index.get("parts", ()))
     leaf = _cache_leaf(raw)
     with tempfile.TemporaryDirectory(dir=layer.parent, prefix=".exchange-") as tmp, ExitStack() as transaction:
         old = Path(tmp) / "old-cache"

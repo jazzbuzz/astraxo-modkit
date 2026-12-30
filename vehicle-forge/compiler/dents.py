@@ -73,11 +73,28 @@ def _across(side):
 def start(corners):
     """What inside() needs of a box before the first guess: its middle and how its edges turn. The same for every call, so a cage keeps it."""
     edges = np.stack([(corners * (SIDES[:, d] * 2 - 1)[:, None]).sum(0) / 4 for d in range(3)], 1)
-    return corners.mean(0), np.linalg.inv(edges).T
+    try:
+        return corners.mean(0), np.linalg.inv(edges).T
+    except np.linalg.LinAlgError:                       # a box as flat as paper
+        return corners.mean(0), np.linalg.pinv(edges).T
 
 
 SIGN, TINY = (SIDES * 2 - 1)[:, [0, 1, 2]].T[:, None, :], 1e-12 * np.eye(3)        # SIGN[d]: +1 for the corners on the far side in direction d
 FAR_SIDE, NEXT, AFTER = SIDES[None].astype(bool), np.array([1, 2, 0]), np.array([2, 0, 1])
+
+
+def solved(step, off):
+    """The next step of the search for each point. Far outside a box folds over, and there is no such step: that point takes the smallest one that comes closest, all others go on as always."""
+    try:
+        return np.linalg.solve(step, off)
+    except np.linalg.LinAlgError:
+        out = np.empty(off.shape)
+        for k in range(len(off)):
+            try:
+                out[k] = np.linalg.solve(step[k], off[k])
+            except np.linalg.LinAlgError:
+                out[k] = np.linalg.pinv(step[k]) @ off[k]
+        return out
 
 
 def inside(corners, points, rounds=8, ready=None):
@@ -93,7 +110,7 @@ def inside(corners, points, rounds=8, ready=None):
             break
         w = w.transpose(2, 0, 1)                            # (3, n, 8): w[d] is what each corner takes in direction d
         step = ((w[NEXT] * w[AFTER] * SIGN) @ corners).transpose(1, 2, 0)          # the three products of before, one matmul of the same shapes each
-        t = t + np.linalg.solve(step + TINY, off[..., None])[..., 0]
+        t = t + solved(step + TINY, off[..., None])[..., 0]
         np.maximum(t, -4, out=t)                            # np.clip, without its wrapper
         np.minimum(t, 5, out=t)
     return t
@@ -120,7 +137,7 @@ def inside_each(corners, points, rounds=8, ready=None):
             break
         w = w.transpose(0, 2, 1)                                    # (m, 3, 8)
         step = (np.ascontiguousarray(w[:, NEXT] * w[:, AFTER] * SIGN[:, 0])[:, :, None] @ corners)[:, :, 0].transpose(0, 2, 1)
-        t = t + np.linalg.solve(step + TINY, off.transpose(0, 2, 1))[..., 0]
+        t = t + solved(step + TINY, off.transpose(0, 2, 1))[..., 0]
         np.maximum(t, -4, out=t)
         np.minimum(t, 5, out=t)
     out[live] = t

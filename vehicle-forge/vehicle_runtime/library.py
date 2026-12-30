@@ -75,6 +75,9 @@ def check_build(path):
     if item.get("handlingOverrides") and item.get("handlingRevision")!=2:
         raise ValueError("Recompile to apply private handling overrides")
     if item.get("privateHandlingInfo"):expected.add(model+"_handlinginfo.zmt")
+    if item.get("wheelParts"):              # Astra XO Modkit: its wheels by themselves, for the cars of the game
+        from wheel_part import stems,known
+        expected|={stem+s+".zft" for stem in stems(item["wheelParts"],model) for s in ("","_hi","_mid")} if known(item["wheelParts"]) else {n for n in item["files"] if re.fullmatch(re.escape(model)+"_[wu][0-9]{2}(_hi|_mid)?[.]zft",n)}
     if set(item["files"])!=expected:raise ValueError("Missing or unexpected native resources")
     for name,value in {**item["files"],"startup.body":item["startupBody"]}.items():
         resource = path/name

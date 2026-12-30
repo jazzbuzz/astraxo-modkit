@@ -25,9 +25,9 @@ def verify_source(title):
         raise ValueError("This game version requires a matching original startup export.")
 
 
-def instructions(models, handling):
+def instructions(models, handling, parts=()):
     from .stock_vfs import stream_keys
-    files = stream_keys(models, handling)
+    files = stream_keys(models, handling, parts)
     edits = []
     if handling:
         # Target the handling declaration by type, independent of its position.

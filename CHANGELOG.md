@@ -1,5 +1,14 @@
 # Changes
 
+## 0.99.11
+
+- **New: Your wheels on every car of the game** (Trial). From tiny to giant, 12 ready looks: low, off-road, rock crawler, monster truck. They stand on the road, turn, steer and brake.
+- **New: Suspension you can see** (Trial). Axle, coil springs, shocks, arms and brakes join wheels and body and move while you drive, on your own cars too, in your colors.
+- **New: Full control.** Tire, rim, width, height, camber, wheelbase and springs, front and back alone. The body stands above the wheels or low between them.
+- **New: Try it live** (Trial). Move a slider in the Modkit and see it on the car in the running game at once.
+- **Improved: The Modkit is much faster.** A car you had open before is back in about a second, and the first page comes at once.
+- **Fixed:** Cars that stand very high can be built now. A tuned car of the game keeps its own springs.
+
 ## 0.99.10
 
 - **Fixed: Neon, lights and flames stay on the car.** At speed they ran ahead of it, and behind it in reverse. Now they sit exactly in place at any speed. Finished cars need no new build.

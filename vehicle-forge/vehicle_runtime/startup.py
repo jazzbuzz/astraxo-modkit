@@ -59,6 +59,7 @@ def compile_set(out,profile=None,*,layered=False):
     for donor in {r["donor"] for r in entries if r.get("retainDonorWindows")}:
         check_inputs(donor,env["archive"])
     staged={}
+    parts=[]
     catalog_data=None
     for row in entries:
         name=row["modelId"]
@@ -98,6 +99,23 @@ def compile_set(out,profile=None,*,layered=False):
             staged[filename]=(source/filename,row["files"][filename])
             if hashlib.sha256(data).hexdigest()!=row["files"][filename]:raise ValueError("Changed package during staging")
             resources.append((filename,hashval))
+        if row.get("wheelParts"):                           # Astra XO Modkit: wheels for the cars of the game come along with this one
+            from wheel_part import stems, check, known
+            if not known(row["wheelParts"]):print("Warning: the wheels of "+name+" for the game's own cars were built by another version. Build this car once more to get them.",flush=True)
+            for stem in stems(row["wheelParts"],name) if known(row["wheelParts"]) else ():
+                for suffix in ("","_hi","_mid"):
+                    filename=stem+suffix+".zft"
+                    hashval=model_hash(stem+suffix)
+                    if hashval in identities or not int(hashval,16) or stem+suffix in keys:
+                        raise ValueError("Duplicate or reserved resource: "+stem+suffix)
+                    identities.add(hashval)
+                    keys.add(stem+suffix)
+                    data_=(source/filename).read_bytes()
+                    if hashlib.sha256(data_).hexdigest()!=row["files"][filename]:raise ValueError("Changed package during staging")
+                    check(data_,stem+suffix)
+                    staged[filename]=(source/filename,row["files"][filename])
+                    resources.append((filename,hashval))
+                parts.append(stem)
         if row.get("retainDonorWindows"):
             from startup_package import info_resource
             from donor_profiles import info_path
@@ -127,7 +145,7 @@ def compile_set(out,profile=None,*,layered=False):
                     if hashlib.sha256(old).hexdigest()!=row["startupBody"]:
                         raise ValueError("Unknown legacy handling metadata: "+name)
         packages.append((name,info,linked,rgb))
-    body=stock if not packages else extend(stock,packages[0][0],lamps={m["modelId"]:m["ownLamps"] for m in entries if m.get("ownLamps")},donor=donors,imported_wheels=imported_wheels,localized=localized,years=years,handling=handling,layouts=layouts,filters=filters,own_body=True,early_info=packages[0][2],_packages=packages,classes=classes)
+    body=stock if not packages else extend(stock,packages[0][0],lamps={m["modelId"]:m["ownLamps"] for m in entries if m.get("ownLamps")},donor=donors,imported_wheels=imported_wheels,localized=localized,years=years,handling=handling,layouts=layouts,filters=filters,own_body=True,early_info=packages[0][2],_packages=packages,classes=classes,game_wheels=sorted(parts))
     from handling_info import validate_binding,validate_presets
     for name,*_ in packages:
         validate_binding(body,name,name in handling)
@@ -177,10 +195,10 @@ def compile_set(out,profile=None,*,layered=False):
             declarations.append(f"<Item><filename>common:/sdk_addons/{n}</filename><fileType>STREAMING_FILE</fileType></Item>".encode())
     if layered:
         from .layered_startup import PATCH,instructions
-        startup_file,xml=out/PATCH,instructions([m["modelId"] for m in entries],handling)
+        startup_file,xml=out/PATCH,instructions([m["modelId"] for m in entries],handling,parts)
     else:
         startup_file,xml=out/"changesets/ccs_core_vehicle_nonrpf.meta",base.replace(b"</fileList>",b"\n".join(declarations)+b"</fileList>")
-        if len(ET.fromstring(xml).find("fileList"))!=7+3*len(packages):raise ValueError("Wrong declaration count")
+        if len(ET.fromstring(xml).find("fileList"))!=7+3*len(packages)+3*len(parts):raise ValueError("Wrong declaration count")
     # No package or startup output until the whole mixed set validates.
     target.mkdir(parents=True)
     for filename,(src,digest_expected) in staged.items():
@@ -197,5 +215,5 @@ def compile_set(out,profile=None,*,layered=False):
     from .package_status import revision
     staged_files={p.relative_to(out).as_posix():digest(p) for p in out.rglob("*") if p.is_file()}
     from startup_family import PLATE_POLICY
-    save(out/"index.json",dict(**({"layeredVfs":True} if layered else {}),platePolicy=PLATE_POLICY,donors=donors,packageStore=storage_id(profile),stagedFiles=staged_files,body=checksum,revisions={r["modelId"]:revision(r) for r in entries},models=[r["modelId"] for r in entries],handlingRevision=2 if handling else None,handling=overrides,handlingDigest=hashlib.sha256(catalog_data).hexdigest() if handling else None))
+    save(out/"index.json",dict(**({"layeredVfs":True} if layered else {}),**({"parts":sorted(parts)} if parts else {}),platePolicy=PLATE_POLICY,donors=donors,packageStore=storage_id(profile),stagedFiles=staged_files,body=checksum,revisions={r["modelId"]:revision(r) for r in entries},models=[r["modelId"] for r in entries],handlingRevision=2 if handling else None,handling=overrides,handlingDigest=hashlib.sha256(catalog_data).hexdigest() if handling else None))
     return checksum
