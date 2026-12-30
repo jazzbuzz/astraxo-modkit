@@ -59,7 +59,7 @@ class Manifest:
         if self.adapter != abi or abi not in (0,1):
             raise ValueError("Unsupported startup adapter version")
         if self.runtime != COMPONENTS["plugins/vehicle_runtime.asi"] or self.vise != COMPONENTS["vise_core.dll"]:
-            raise ValueError("Runtime or Vise Forge fingerprint mismatch")
+            raise ValueError("Runtime or in-game part fingerprint mismatch")
 
     @property
     def capabilities(self):

@@ -27,7 +27,8 @@ the ones below. They were changed for Astra XO Modkit from 24 December 2026 on. 
 | `tests/test_donor_deformation.py`, `tests/test_emitter_layout.py` | Tests for the changes above |
 | `vehicle_runtime/library.py` | A car can be taken out of the game although another installed one is damaged or outdated. Before, one bad car blocked every way out |
 | `vehicle_runtime/direct.py`, `families.py`, `core.py`, `processes.py`, `tight_pack.py` | Ours. The original launcher in a private copy with cars, who is who among the launchers, a small helper for it, the question what runs right now without `tasklist.exe`, and the start file packed on all cores |
-| `vehicle_runtime/forge_package.py`, `stock_vfs.py`, `layered_startup.py` | From Vehicle Forge `b1e9ac99`: the package of Vise Forge (shortened from `player.py`) with the newer core and menu of VISE 1.2.0 over it, the cars as loose files, and what is added to the game's list. The last two are unchanged |
+| `vehicle_runtime/forge_package.py`, `stock_vfs.py`, `layered_startup.py` | From Vehicle Forge `b1e9ac99`: the package of Vise Forge (shortened from `player.py`) with the newer core and menu of VISE 1.2.0 over it, the cars as loose files, and what is added to the game's list. The last two are unchanged. Since 30 December 2026 both packages come along in `tools/ingame/ingame-parts.zip` and nothing is fetched, and `download` has a second way through Windows |
+| `studio/runner_setup.py`, `vehicle_runtime/compatibility.py`, `game_environment.py` | Say “in-game part” where a person reads it |
 | `vehicle_runtime/startup.py`, `runners.py`, `reference_host.py`, `runner_storage.py`, `game_environment.py`, `tools/build_runner.py` | Know the private copies, and ask `processes.py` what runs |
 | `vehicle_runtime/runner_storage.py` | Hands over everything the launcher's own window does, by the rules in the source of Vodka 0.9: settings, budgets, frame generation by the graphics card. “Auto” means the same as there. The keys come from the file the launcher uses |
 | `vehicle_runtime/game_environment.py`, `shared_game.py` | What a launcher writes beside the game, `bindings.ini` with the keys for example, is not a change of the game. The view gets a copy of the newest one before every start |
@@ -188,7 +189,7 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `studio/gta5_convert.py` | changed | 2026-12-29 |  |
 | `studio/launcher_play.py` | changed | 2026-12-29 |  |
 | `studio/project.py` | changed | 2026-12-29 |  |
-| `studio/runner_setup.py` | changed | 2026-12-28 |  |
+| `studio/runner_setup.py` | changed | 2026-12-30 |  |
 | `tests/test_anchors.py` | new | 2026-12-29 | Everything that hangs in the damage cage of a finished car is where the cage says, like in the Phoenix |
 | `tests/test_collision.py` | new | 2026-12-29 | Walls, bullets and people hit the shape of the car that is drawn, not the Phoenix's (Astra XO Modkit). |
 | `tests/test_dents.py` | new | 2026-12-28 | Every vertex of a car has a place of its own in the cage the game bends in a crash (Astra XO Modkit). |
@@ -219,14 +220,17 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `tests/test_wear.py` | new | 2026-12-29 | The map for dirt, water and damage |
 | `tests/test_wheel_orientation.py` | changed | 2026-12-27 |  |
 | `tools/build_runner.py` | changed | 2026-12-27 |  |
+| `tools/ingame/LICENSES.txt` | new | 2026-12-30 |  |
+| `tools/ingame/ingame-parts.zip` | new | 2026-12-30 |  |
 | `tools/runner_dependencies.py` | changed | 2026-12-27 |  |
 | `tools/setup_sources.py` | changed | 2026-12-27 |  |
+| `vehicle_runtime/compatibility.py` | changed | 2026-12-30 |  |
 | `vehicle_runtime/core.py` | new | 2026-12-27 | The few helpers that the files taken over from Vehicle Forge's newer runtime ask for (Astra XO Modkit). |
 | `vehicle_runtime/direct.py` | new | 2026-12-28 | The original launcher, exactly as it is, with cars (Astra XO Modkit). |
 | `vehicle_runtime/families.py` | new | 2026-12-27 | Who is who among the launchers, and where each keeps its saves and settings (Astra XO Modkit). |
 | `vehicle_runtime/filesystem.py` | changed | 2026-12-28 |  |
-| `vehicle_runtime/forge_package.py` | new | 2026-12-28 | Fetch and check what brings cars into the game |
-| `vehicle_runtime/game_environment.py` | changed | 2026-12-28 |  |
+| `vehicle_runtime/forge_package.py` | new | 2026-12-30 | What brings cars into the game |
+| `vehicle_runtime/game_environment.py` | changed | 2026-12-30 |  |
 | `vehicle_runtime/game_files.py` | new | 2026-12-28 | Which files are GTA VI, and where they really lie (Astra XO Modkit). |
 | `vehicle_runtime/launcher_link.py` | changed | 2026-12-27 |  |
 | `vehicle_runtime/layered_startup.py` | new | 2026-12-27 | Additive XML instructions for the official VISE VFS patch engine. |

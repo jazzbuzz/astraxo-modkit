@@ -80,7 +80,7 @@ def plan(home,key,*,replace=False):
     overlay=info.get("startup_archive_overlay",False)
     destination=destination_for(home,key,title.parent,overlay=overlay)
     if key==runners.REFERENCE or info["abi"]!=1 or info["pairing_status"]!="verified":
-        raise ValueError("Prepare a verified ABI-1 runner and Vise Forge components first.")
+        raise ValueError("Prepare a verified ABI-1 runner and the in-game parts first.")
     if info["dependency_status"] not in ("available","no-profile"):
         raise ValueError("Restore the runner runtime dependencies first.")
     if (runners.directory(key)/"multi-host.json").exists() and not replace:

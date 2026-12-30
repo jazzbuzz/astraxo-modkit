@@ -29,7 +29,7 @@ TITLES = ("Select runner", "Original game files", "Prepare runner", "Ready")
 PREPARATION_TASKS = {
     "sources": "Source files and Rust inputs",
     "tools": "Development tool validation",
-    "components": "Vise Forge components",
+    "components": "In-game parts",
     "host": "Runner startup support",
     "pair": "Integration and runtime verification",
     "environment": "Private game environment",
@@ -244,7 +244,7 @@ class RunnerSetup(QDialog):
                 ("folder","Add executable…"),("open","Open directory"),
                 ("edit","Edit profile"),("remove","Remove profile"),
                 ("update","Update host…"),("check","Diagnostics"),
-                ("repair","Install / repair Vise Forge"),("restore","Restore backup"))):
+                ("repair","Install / repair the in-game part"),("restore","Restore backup"))):
             control = QPushButton(title)
             control.clicked.connect(lambda _,a=action:self.manage(a))
             self.maintenance[action] = control
@@ -620,11 +620,11 @@ class RunnerSetup(QDialog):
         elif self.page==PREPARE:
             hint = "Only missing components need preparation."
             values = [("Runner",release),("Add-on support","Verified" if known else "Needs preparation"),
-                      ("Vise Forge","Verified pair" if row and row["pairing_status"]=="verified" else "Requires attention"),
+                      ("In-game part","Verified pair" if row and row["pairing_status"]=="verified" else "Requires attention"),
                       ("Runtime",row["dependency_status"].replace("-"," ").capitalize() if row else "Pending")]
             title = "Continue" if self.task=="ready" else "Prepare" if self.task!="check" else "Check again"
             warning = {"source":"Studio will prepare the selected runner for add-ons, using a compatible existing build when available.",
-                       "repair":"Studio will restore the matching Vise Forge components.",
+                       "repair":"Studio will restore the matching in-game parts.",
                        "runtime":"Studio will restore missing runner files.",
                        "bind":"Studio will prepare the modded game environment using your original game files.",
                        "check":(row["error"] or row["runtime_recovery"]) if row else ""}.get(self.task,"")
@@ -642,7 +642,7 @@ class RunnerSetup(QDialog):
                 warning = str(exc)
                 self.finish.setEnabled(False)
             values = [("Runner",release),("Executable",row["path"]),("Location",str(Path(row["path"]).parent)),
-                      ("Game build",row["game"]),("Integration","ABI 1  ·  Vise Forge verified"),
+                      ("Game build",row["game"]),("Integration","ABI 1  ·  verified"),
                       ("Vehicles",count)]
         self.hint.setText(hint)
         self.progress_panel.setVisible(self.page==PREPARE)
@@ -1005,7 +1005,7 @@ class RunnerSetup(QDialog):
     def choose_build_sources(self):
         runner=QFileDialog.getExistingDirectory(self,"Select runner source checkout")
         if runner:self.source_folder=Path(runner)
-        vise=QFileDialog.getExistingDirectory(self,"Select Vise Forge source checkout")
+        vise=QFileDialog.getExistingDirectory(self,"Select the source folder of the in-game part")
         if vise:self.vise_source=Path(vise)
         inputs=QFileDialog.getExistingDirectory(self,"Select authorized VISE source checkout")
         if inputs:self.native_inputs=Path(inputs)
@@ -1024,7 +1024,7 @@ class RunnerSetup(QDialog):
                     task=line.split()[-1]
                     if task in ("tools","components","host"):
                         self.complete(task)
-                        self.show_operation({"tools":"Preparing Vise Forge components…",
+                        self.show_operation({"tools":"Preparing the in-game parts…",
                             "components":"Building the runner. This can take a while…",
                             "host":"Verifying the runner and preparing runtime files…"}[task])
         except OSError:
@@ -1126,7 +1126,7 @@ class RunnerSetup(QDialog):
                 return
             if not (self.source_folder and self.vise_source and (self.native_inputs or not needs_inputs)):
                 if QMessageBox.question(self,"Prepare runner files",
-                    "Studio can download the supported public runner and Vise Forge source code. "
+                    "Studio can download the supported public runner and the source code of the in-game part. "
                     "A first build also needs the official VISE native inputs. Continue only if you are authorized "
                     "to use those local resources. Existing installations are retained.",
                     QMessageBox.Yes|QMessageBox.Cancel,QMessageBox.Cancel)!=QMessageBox.Yes:
@@ -1166,7 +1166,7 @@ class RunnerSetup(QDialog):
                 data=game_resources.read(self.home)
                 configured=data["profiles"].get(data["active"],{}).get("vise","")
                 profiles=str(self.prepared_profiles or configured) if self.prepared_profiles or (configured and Path(configured).is_dir()) else QFileDialog.getExistingDirectory(
-                    self,"Select the two authorized Vise Forge title profile files' folder")
+                    self,"Select the folder with the two authorized title profile files")
                 if not profiles:return
                 build_args=["--native-inputs",inputs,"--profiles",profiles]
             target = workspace_paths.root(self.home) / "RunnerBuilds"
@@ -1190,7 +1190,7 @@ class RunnerSetup(QDialog):
                                  stdin=subprocess.PIPE,stdout=stream,stderr=subprocess.STDOUT,
                                  text=True,encoding="utf-8",env=env)
             self.output = output
-            self.set_busy("Preparing the runner and Vise Forge. Studio will ask you to approve the finished build.")
+            self.set_busy("Preparing the runner and the in-game part. Studio will ask you to approve the finished build.")
             self.watch = QTimer(self)
             self.watch.timeout.connect(self.watch_build)
             self.watch.start(1200)
@@ -1244,9 +1244,9 @@ class RunnerSetup(QDialog):
                     component_source=QFileDialog.getExistingDirectory(self,"Select the verified component set")
                     if not component_source:
                         return
-                prompt="Restore the previous components" if action=="restore" else f"Install Vise Forge components from {component_source}"
+                prompt="Restore the previous components" if action=="restore" else f"Install the in-game parts from {component_source}"
                 if QMessageBox.question(self,"Confirm integration change",f"{prompt} in {folder}? Existing files will be backed up. This does not add a startup adapter to a stock runner.",QMessageBox.Yes|QMessageBox.No,QMessageBox.No)==QMessageBox.Yes:
-                    self.set_busy("Checking and preparing the Vise Forge components…")
+                    self.set_busy("Checking and preparing the in-game parts…")
                     self.worker=Work(self,lambda:change(key,restore=action=="restore",component_source=component_source))
                     self.worker.finished.connect(lambda:self.integration_finished(action))
                     self.worker.start()

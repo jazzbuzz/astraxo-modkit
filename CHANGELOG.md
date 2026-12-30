@@ -1,5 +1,21 @@
 # Changes
 
+## 0.99.9
+
+- **New: The setup runs by itself.** You say yes once, the Modkit does the rest, and your car goes into the game by itself. No extra download any more: everything is inside.
+- **Fixed: Every click opens the right thing.** Click any piece of the car, or any row of the list on the left, and exactly that one opens on the right, ready to change.
+- **Fixed: The right side can't get stuck any more.** One click on an open roof could freeze it. Now every part of the screen looks after itself.
+- **New: Every color shows its piece.** Parts, gadgets, roofs and rims have a small picture for each color, so you see what you change before you press it.
+- **New: Drawing your own lights is easy** (Trial). Pick a light and a color, then draw by hand, as a straight line or dot by dot. It shines at once. Press "Try it", and change it any time.
+- **New: Underglow lifts the car.** The car goes up like in a garage, and you draw its lights from below.
+- **Improved: Advanced really shows more.** Exact steps on every slider, fine-tuning of the paint, every lamp alone and all parts of the model.
+- **Fixed: Wheel arches go all the way round.** On some cars they stopped halfway. The hoop of a targa roof lies tight on the car and wears its design.
+- **Improved: The side of a car is one panel.** A click on it chose only a piece before. Vents, scoops and blades for the side are offered there, too.
+- **Improved: A short list with plain names.** Dark windows are one row, not eleven, and "Door pside f" is called "Right door". The history list is gone, the arrows for undo stay at the top.
+- **Improved: Cars with many parts open faster.**
+- **Improved: The setup window can't hide any more,** and the big button always says what to do next.
+- **Improved: Downloads have a second way.** When an update does not get through, the Modkit tries again through Windows itself.
+
 ## 0.99.8
 
 - **New: One click changes only that one thing.** Click the hood and you change the hood: its color, another hood, move it or take it off. Nothing else on the car changes.

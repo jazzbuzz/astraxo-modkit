@@ -246,6 +246,24 @@ STEPS = (STEP + "background:#FF7A5C;color:#1B0714", STEP + "background:#20344A;c
 
 READ = ("To add cars, the setup has to read a few protected files of your GTA VI: the list of its vehicles and their parts. It only reads them, and nothing leaves this PC.\n\n"
         "Choose Yes only if you have the right to do that with this copy of the game. With No the setup usually can't go on.")
+BY_ITSELF = "This runs by itself and closes when it is done. It asks you one question."
+WAITS = "Your turn: this step needs you. After it the setup runs on by itself."
+BY_HAND = "“Runner” means a launcher like Vodka, and “Studio” means this program. Your original game files stay as they are."
+GUIDE = """# How the setup works
+
+It runs by itself, once for this PC. It asks one question: may it read your game? Press Yes, and the rest goes on alone. Your own launcher, your saves and your game stay as they are.
+
+1. **Launcher.** It finds the program that starts your GTA VI with mods: Vodka, LARP More Better, Tequila, Jaxe or another one of that kind.
+2. **Game files.** It finds the folder with your GTA VI, version 1.0.2.1. It is only read.
+3. **Prepare.** It makes a private copy of your launcher that can load cars. That takes about half a minute and needs about 4.8 GB on the drive.
+4. **Ready.** The window closes, and Astra XO Modkit goes on.
+
+Only when it can't find your launcher or your game it waits for you: then choose the folder.
+
+In the game press **F4** and choose Vehicle Menu, Vehicle Spawner. Your car is on the list. Some setups use Insert instead of F4.
+
+If a step fails twice, press **Copy a report** and paste it in the Astra XO Discord.
+"""
 TITLES = {
     "Runner not found": "No launcher here",
     "Cannot scan runner folder": "This folder can't be used",
@@ -260,25 +278,52 @@ def closed_pages():
     return set(modkit.ask("closed_pages"))
 
 
+def terms(home):
+    """(Microsoft's terms, the note that says they were accepted, what stands in it)."""
+    import hashlib
+    text = (ENGINE / "docs/MICROSOFT-RUNTIME.txt").read_text(encoding="utf-8-sig").strip()
+    return text, home / "microsoft-runtime.json", {"sha256": hashlib.sha256(text.encode()).hexdigest(), "accepted": True}
+
+
+def may_read(parent, home):
+    """The only question of the whole setup. Two things that only a person can say yes to stand in it together: their game may be read, and Microsoft's terms count."""
+    from PySide6.QtWidgets import QMessageBox
+    text, note, accepted = terms(home)
+    known = read_json(note) == accepted
+    box = QMessageBox(parent)
+    box.setIcon(QMessageBox.Question)
+    box.setWindowTitle("One question, then it runs by itself")
+    box.setText(READ if known else READ + "\n\nWith Yes you also accept Microsoft's terms for the small pieces of its runtime in the in-game part. Read them under “Show Details”.")
+    if not known:
+        box.setDetailedText(text)
+    yes = box.addButton("Yes, go on" if known else "Yes, and I accept Microsoft's terms", QMessageBox.YesRole)
+    box.addButton("No", QMessageBox.NoRole)
+    box.setDefaultButton(yes)
+    box.exec()
+    if box.clickedButton() is not yes:
+        return False
+    if not known:
+        write_json(note, accepted)
+    return True
+
+
 def agreed(parent, home):
     """Vise Forge contains small parts of Microsoft's runtime. zexrox passes them on with Microsoft's terms, and so do we: once, and only a person can say yes."""
-    import hashlib
     from PySide6.QtWidgets import QMessageBox
-    text = (ENGINE / "docs/MICROSOFT-RUNTIME.txt").read_text(encoding="utf-8-sig").strip()
-    note, mark = home / "microsoft-runtime.json", hashlib.sha256(text.encode()).hexdigest()
-    if (read_json(note) or {}).get("sha256") == mark:
+    text, note, accepted = terms(home)
+    if (read_json(note) or {}).get("sha256") == accepted["sha256"]:
         return True
     box = QMessageBox(parent)
     box.setWindowTitle("Before the first time")
-    box.setText("What brings your cars into the game are Vise Forge by zexrox and VISE by letilav0 (both free, MIT). They get loaded from GitHub now, about 23 MB. "
-                "They contain small parts of Microsoft's runtime, and for those Microsoft's terms count. Read them under “Show Details”.")
+    box.setText("The part that brings your cars into the game contains small pieces of Microsoft's runtime, and for those Microsoft's terms count. "
+                "Read them under “Show Details”.")
     box.setDetailedText(text)
     yes = box.addButton("Accept and continue", QMessageBox.AcceptRole)
     box.addButton("Cancel", QMessageBox.RejectRole)
     box.exec()
     if box.clickedButton() is not yes:
         return False
-    write_json(note, {"sha256": mark, "accepted": True})
+    write_json(note, accepted)
     return True
 
 
@@ -301,8 +346,8 @@ def trouble(parent, title, text):
 
 def build(home):
     """The window class. Made inside a function because Qt may only be loaded in this process."""
-    from PySide6.QtCore import QSignalBlocker
-    from PySide6.QtWidgets import QFileDialog, QLabel, QMessageBox, QPushButton
+    from PySide6.QtCore import QEvent, QSignalBlocker, QTimer
+    from PySide6.QtWidgets import QApplication, QComboBox, QFileDialog, QLabel, QMessageBox, QPushButton
     import resource_dialog
     import runner_setup
     import workspace_paths
@@ -351,7 +396,7 @@ def build(home):
             if title == "Prepare modded game environment" and getattr(parent, "told", False):
                 return QMessageBox.Yes          # the page has said it all, and Prepare was the answer
             if title == "Authorize local game resource processing":         # a matter of rights, so only a person can answer it
-                title, text = "May the setup read your game?", READ
+                return QMessageBox.Yes if may_read(parent, home) else QMessageBox.No
             return QMessageBox.question(parent, TITLES.get(title, title), plain(text), *more)
 
     class Work(resource_dialog.Work):
@@ -426,15 +471,17 @@ def build(home):
         chosen = wrong = ""         # the folder somebody pointed at, and one that had no game in it
         found = told = False        # the folder of the game was found by itself. The page says what gets copied, so nobody is asked a second time
         asking = False              # somebody is choosing a folder right now
+        alone = None                # the clock that presses the buttons while the setup runs by itself
+        tried = False               # it began to prepare once. When that ends without success, a person has to look
 
         def __init__(self, host):
             super().__init__(host, home)
             self.setWindowTitle(facts()["NAME"] + ", game setup")
             self.setStyleSheet("")
-            maker = QLabel("Vehicle Forge by zexrox does this part. “Runner” is its word for a launcher like Vodka, “Studio” for this program. Your original game files stay as they are.")
-            maker.setWordWrap(True)
-            maker.setObjectName("maker")
-            self.layout().insertWidget(1, maker)
+            self.maker = QLabel(BY_HAND)
+            self.maker.setWordWrap(True)
+            self.maker.setObjectName("maker")
+            self.layout().insertWidget(1, self.maker)
             self.storage = QPushButton("Keep the big files on another drive…")
             self.storage.setObjectName("more")
             self.storage.setAutoDefault(False)
@@ -454,6 +501,60 @@ def build(home):
             self.pages.start()
             if self.data_error:
                 self.look_for_game()
+
+        # ---- by itself
+
+        def exec(self):
+            """The setup runs by itself. Where only a person can go on it says so and waits, and then it runs on. Who takes another way goes on by hand."""
+            if self.page != runner_setup.READY:         # somebody who opens a finished setup wants to look or to change something
+                self.maker.setText(BY_ITSELF)
+                self.alone = QTimer(self)
+                self.alone.setInterval(350)
+                self.alone.timeout.connect(self.go_on)
+                self.alone.start()
+                QApplication.instance().installEventFilter(self)
+            return super().exec()
+
+        def by_hand(self):
+            """From here on a person goes on."""
+            if self.alone:
+                self.alone.stop()
+                self.alone = None
+                self.maker.setText(BY_HAND)
+                QApplication.instance().removeEventFilter(self)
+
+        def eventFilter(self, thing, event):
+            if self.alone and event.type() in (QEvent.MouseButtonPress, QEvent.KeyPress) and isinstance(thing, (QPushButton, QComboBox)) and thing.window() is self:
+                if thing not in (self.next, self.finish, self.larp, self.browse, self.resource_choose) and (isinstance(thing, QComboBox) or thing.text() not in ("Quick Start Guide", "Rescan")):
+                    self.by_hand()
+            return False
+
+        def go_on(self):
+            """Press the next button, unless something is still running or somebody is asked something."""
+            if not self.alone or self.worker is not None or self.asking or not self.pages.isFinished() or QApplication.activeModalWidget() not in (None, self) or getattr(self, "watch", None) and self.watch.isActive():
+                return
+            row, waits = self.rows.get(self.key), False
+            if self.page == runner_setup.SELECT:
+                if row and (row["abi"] or self.easy()):
+                    self.advance()
+                else:
+                    waits = True                # no launcher, or one that can't take cars: what to take instead is for the person to say
+            elif self.page == runner_setup.DATA:
+                if self.looking is None:
+                    before = self.requested_folder
+                    self.pass_by()
+                    waits = self.page == runner_setup.DATA and self.worker is None and self.requested_folder == before      # not found, its drive is not there, or the answer was No
+            elif self.page == runner_setup.PREPARE:
+                if self.environment_error or self.tried and not self.preparation_chain:
+                    waits = True                # it failed, and the window says why
+                elif not self.preparation_chain:
+                    self.tried = True
+                    self.advance()
+            else:
+                self.by_hand()
+                self.manage("finish")
+                return
+            self.maker.setText(WAITS if waits else BY_ITSELF)
 
         def heard(self):
             """Which source pages are closed is known a moment after the window opened."""
@@ -724,7 +825,11 @@ def build(home):
             self.worker.start()
 
         def browse_folder(self):
-            folder = QFileDialog.getExistingDirectory(self, "Choose the folder of your launcher")
+            self.asking = True
+            try:
+                folder = QFileDialog.getExistingDirectory(self, "Choose the folder of your launcher")
+            finally:
+                self.asking = False
             if folder:
                 self.set_busy("Searching the selected folder for compatible runners…")
                 self.worker = resource_dialog.Work(self, lambda: search(Path(folder)))
@@ -829,8 +934,16 @@ def host_for(home):
             self.runner_key = asked if asked in runners.profiles() else runners.active()
 
         def guide(self):
-            import quick_start
-            quick_start.show(self)
+            from PySide6.QtWidgets import QDialog, QPushButton, QTextBrowser, QVBoxLayout
+            box, page, close = QDialog(self), QTextBrowser(), QPushButton("Close")
+            box.setWindowTitle("How the setup works")
+            page.setMarkdown(GUIDE)
+            close.clicked.connect(box.accept)
+            layout = QVBoxLayout(box)
+            layout.addWidget(page)
+            layout.addWidget(close)
+            box.resize(640, 520)
+            box.exec()
 
     return Host()
 

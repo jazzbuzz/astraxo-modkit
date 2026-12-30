@@ -1,4 +1,7 @@
-"""Fetch and check what brings cars into the game: Vise Forge by zexrox, and VISE by letilav0 (Astra XO Modkit).
+"""What brings cars into the game: files of Vise Forge by zexrox, and of VISE by letilav0 (Astra XO Modkit).
+
+Since 0.99.9 they come with the modkit, in tools/ingame/ingame-parts.zip (tools/make_ingame_parts.py of the modkit makes it; both are MIT, their notices lie in it).
+So the setup needs no internet for them. Only when that file is gone or damaged, both packages are fetched from their makers' pages, as before.
 
 From player.py of Vehicle Forge b1e9ac99, shortened to its own package. zexrox names the exact file with its size and
 fingerprint. Nothing else is ever taken, and nothing of it is run here.
@@ -8,6 +11,7 @@ of that version stopped the game for up to a second. VISE 1.0 to 1.2 took these 
 vehicles yet (read_stock_base in fidevice_hook.cpp, zexrox repaired that in his). The core hands over to that part in exactly the same way in both.
 """
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path, PurePosixPath, PureWindowsPath
@@ -64,6 +68,8 @@ NEWER = {
     "plugins/locales/zh-TW.json": "c3541fd09e24452ab89f187eae707cdefeaea3bd628f450c6ec3a6445bfe7476",
 }
 COMPONENTS = {**FORGE, **NEWER}
+PARTS = Path(__file__).resolve().parents[1] / "tools" / "ingame" / "ingame-parts.zip"          # exactly COMPONENTS and NOTICES
+PARTS_PIN = "252a7e4226cef35127489446254501e383702eb05994084410dcf2364e33a075"
 STOPPED = "Setup cancelled. Your profile is unchanged."
 
 
@@ -145,11 +151,18 @@ def download(url, size, pin, target, cancelled=lambda: False, told=lambda done: 
                 if not response.url.startswith("https://"):
                     raise ValueError("Secure download unavailable.")
                 _save(response, file, cancelled, size, told)
-        except urllib.error.URLError as exc:
-            if os.name != "nt" or not isinstance(exc.reason, ssl.SSLCertVerificationError):
+        except (InterruptedError, urllib.error.HTTPError):
+            raise                       # stopped by the person, or the page itself says no
+        except (OSError, http.client.HTTPException) as exc:
+            if os.name != "nt":
                 raise
             file.unlink(missing_ok=True)
-            _with_windows(file, cancelled, url, size, told)
+            try:                        # a proxy, a certificate, a filter in the network: Windows often gets through where Python doesn't
+                _with_windows(file, cancelled, url, size, told)
+            except ValueError:
+                if isinstance(getattr(exc, "reason", None), ssl.SSLCertVerificationError):
+                    raise
+                raise exc from None     # the first one says better what is wrong
         if cancelled():
             raise InterruptedError(STOPPED)
         if file.stat().st_size != size or digest(file) != pin:
@@ -159,22 +172,26 @@ def download(url, size, pin, target, cancelled=lambda: False, told=lambda done: 
 
 
 def fetch(cache, progress=lambda text: None, cancelled=lambda: False):
-    """Both packages, from here if they were fetched before."""
+    """[the file that came with the modkit]. Without it both packages, from here if they were fetched before."""
+    if PARTS.is_file() and digest(PARTS) == PARTS_PIN:
+        return [PARTS]
     found = []
-    for name, url, size, pin, asset in ((f"Vise Forge {VERSION}", URL, SIZE, PIN, ASSET), (f"VISE {VISE}", VISE_URL, VISE_SIZE, VISE_PIN, VISE_ASSET)):
+    for part, (url, size, pin, asset) in enumerate(((URL, SIZE, PIN, ASSET), (VISE_URL, VISE_SIZE, VISE_PIN, VISE_ASSET)), 1):
         target = cache / pin[:16] / asset
         if not (target.is_file() and target.stat().st_size == size):
-            progress(f"Downloading {name} from GitHub ({size / 1024**2:.1f} MB)…")
+            progress(f"Downloading the part that loads cars, {part} of 2 ({size / 1024**2:.1f} MB)…")
         found.append(download(url, size, pin, target, cancelled))
     return found
 
 
 def extract(sources, stage):
-    """All of Vise Forge, and then the newer parts of VISE over it."""
+    """What came with the modkit. Or all of Vise Forge, and then the newer parts of VISE over it."""
+    if len(sources) == 1:
+        return _parts(sources[0], stage)
     forge, vise = sources
     _forge(forge, stage)
     if not exact(vise, VISE_PIN):
-        raise ValueError("The VISE package is damaged. Try again.")
+        raise ValueError("The second package of the part that loads cars is damaged. Try again.")
     root = VISE_ASSET[:-4]
     with zipfile.ZipFile(vise) as z:
         check_entries(z, root)
@@ -188,20 +205,36 @@ def extract(sources, stage):
             with z.open(item) as src, dest.open("xb") as dst:
                 shutil.copyfileobj(src, dst)
             if not exact(dest, expected):
-                raise ValueError("The VISE file set is incompatible.")
+                raise ValueError("The second package of the part that loads cars is incompatible.")
+
+
+def _parts(source, stage):
+    if digest(source) != PARTS_PIN:
+        raise ValueError("The part that loads cars is damaged. Install Astra XO Modkit again.")
+    with zipfile.ZipFile(source) as z:
+        if set(z.namelist()) != {*COMPONENTS, *NOTICES}:
+            raise ValueError("The part that loads cars is damaged. Install Astra XO Modkit again.")
+        for key in (*COMPONENTS, *NOTICES):
+            dest = stage / key
+            dest.parent.mkdir(exist_ok=True, parents=True)
+            dest.unlink(missing_ok=True)
+            with z.open(key) as src, dest.open("xb") as dst:
+                shutil.copyfileobj(src, dst)
+            if key in COMPONENTS and not exact(dest, COMPONENTS[key]):
+                raise ValueError("The part that loads cars did not arrive whole. A virus scanner may have taken a file away.")
 
 
 def _forge(source, stage):
     if not exact(source, PIN):
-        raise ValueError("The Vise Forge package is damaged. Try again.")
+        raise ValueError("The first package of the part that loads cars is damaged. Try again.")
     root = ASSET[:-4]
     with zipfile.ZipFile(source) as z:
         check_entries(z, root)
         if set(z.namelist()) != {root + "/" + name for name in (*FORGE, *NOTICES, "manifest.json")}:
-            raise ValueError("Unexpected Vise Forge archive contents.")
+            raise ValueError("Unexpected contents in the first package of the part that loads cars.")
         manifest = z.getinfo(root + "/manifest.json")
         if manifest.file_size > 32768 or json.loads(z.read(manifest)) != dict(schema=1, version=VERSION, source=SOURCE, upstream=UPSTREAM, components=FORGE):
-            raise ValueError("The Vise Forge manifest is incompatible.")
+            raise ValueError("The first package of the part that loads cars has another list of files.")
         for key in (*FORGE, *NOTICES):
             item = z.getinfo(root + "/" + key)
             if item.file_size > 16 * 1024 * 1024:
@@ -212,4 +245,4 @@ def _forge(source, stage):
             with z.open(item) as src, dest.open("xb") as dst:
                 shutil.copyfileobj(src, dst)
             if key in FORGE and not exact(dest, FORGE[key]):
-                raise ValueError("The Vise Forge file set is incompatible.")
+                raise ValueError("The first package of the part that loads cars is incompatible.")

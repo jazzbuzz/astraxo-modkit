@@ -135,7 +135,7 @@ class VehicleForgePlay {
                 return child.ExitCode;
             }
         } catch (Exception e) {
-            MessageBox.Show(e.Message, "Vehicle Forge");
+            MessageBox.Show(e.Message, "Astra XO Modkit");
             return 1;
         }
     }

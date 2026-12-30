@@ -12,6 +12,7 @@ Astra XO Modkit is GPL-3.0-only, see [LICENSE](LICENSE). It contains and uses th
 | Code adapted from OpenRage | `engine/compiler` | MIT | `engine/compiler/OpenRage-LICENSE.txt` |
 | Patches for the launchers | `engine/tools/runner-patches` | GPL-3.0-or-later | `engine/tools/runner-patches/LICENSE` |
 | Vise Forge, VISE, Dear ImGui and Kerosene | `engine/tools/companion/vise-forge.bundle` | MIT | `engine/tools/companion/LICENSES.txt` |
+| Vise Forge, © 2026 zexrox, and VISE, © 2026 letilav0, unchanged files, with what is built into them | `engine/tools/ingame/ingame-parts.zip` | MIT, parts of Microsoft's runtime under its own terms | `engine/tools/ingame/LICENSES.txt`, also inside the file |
 | 53 Rust packages and the start code of mingw-w64 and GCC in the picture encoder | `engine/tools/vehicle-texture-dictionary.exe` | MIT, Apache-2.0, BSD, Zlib and others | `engine/tools/vehicle-texture-dictionary-LICENSES.txt` |
 | meshoptimizer, ufbx, the start code of mingw-w64, and parts of Zig's runtime and of musl | `native/vendor`, `bin/astra_mesh.dll` | MIT, ZPL-2.1 | `bin/LICENSES.txt` |
 | The plugin interface of VISE, © 2026 letilav0 and zexrox, the start code of mingw-w64, and parts of Zig's runtime and of musl | `native/gadgets/sdk`, `bin/astraxo-gadgets.asi` | MIT, ZPL-2.1 | `native/gadgets/sdk/LICENSE.txt`, `bin/LICENSES.txt` |
