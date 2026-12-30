@@ -23,6 +23,7 @@ import numpy as np
 CORNERS = "lf", "rf", "lr", "rr"
 SLOT = "astraxo_wheels"     # a place of our own on every car
 UNDER = "astraxo_under"     # and one more, for the suspension that belongs to them, or to a car of ours (own())
+LIGHT = "astraxo_light"     # and one for the pictures of light under the doors of a car of ours (lights())
 BARE = "astraxo_no_suspension"  # a feature of our own: what is drawn on the joints of the car's suspension goes, its brakes too (under_joints.py)
 HIDES = 0x901b22a8          # one of the game's own features: what is drawn on its four wheel joints goes, the brake disc stays
 REACH = 3.5                 # how much bigger the balls around the groups of triangles are than they have to be: a wheel may be stretched that much, and no group may vanish at the edge of the picture
@@ -370,21 +371,48 @@ def suspension(folders, name, model, native, many, made, poses=None):
     return files
 
 
+def lights(folder, name, model, native, many, made):
+    """The pictures of light under the doors, which the engine built in `folder` under `name`, `many` of them in one file, into the package. They stand in the middle of the car and are nearly nothing until the plugin
+    lays them on the ground. made: as in suspension(). Returns their files."""
+    import hashlib
+    files, away = {}, [((0, 0, 0, 1), (0, 0, 0), (1e-4, 1e-4, 1e-4))] * many
+    made["light"] = many
+    stem = stems(made, model)[-1]
+    for s in ("", "_hi", "_mid"):
+        out = part((folder / f"{name}{s}.zft").read_bytes(), name + s, stem + s, len(CORNERS) + len(AXLES), Cells(many), 8., away)
+        check(out, stem + s)
+        (native / f"{stem}{s}.zft").write_bytes(out)
+        files[f"{stem}{s}.zft"] = hashlib.sha256(out).hexdigest()
+    return files
+
+
 def known(parts):
     """Are these wheels of the version this program knows? Others stay out of the game, and the car they came with starts as always."""
     return isinstance(parts, dict) and parts.get("version") == VERSION
 
 
 def stems(parts, model):
-    """The names of the files of a car's wheels, in the order of CORNERS, of the suspension that belongs to them, in the order of AXLES, and of the one of the car itself, when they were built. What its package.json says about them is looked at closely."""
+    """The names of the files of a car's wheels, in the order of CORNERS, of the suspension that belongs to them, in the order of AXLES, of the one of the car itself, and of the light under its doors, when they were built. What its package.json says about them is looked at closely."""
     whole = lambda x, low, high: type(x) is int and low <= x <= high
     mine = [f"{model}_u{i:02d}" for i in range(len(AXLES), 2 * len(AXLES))] if known(parts) and whole(parts.get("own"), 1, MOST - 1) else []
-    if mine and set(parts) == {"version", "own"}:       # a car of ours with a suspension one can see, and no wheels for others
+    mine += [f"{model}_u{2 * len(AXLES):02d}"] if known(parts) and whole(parts.get("light"), 1, MOST - 1) else []
+    if mine and set(parts) <= {"version", "own", "light"}:       # a car of ours with a suspension one can see or light under its doors, and no wheels for others
         return mine
     if not known(parts) or any(not whole(parts.get(k), 50, 3000) for k in ("radius", "width")) or not whole(parts.get("disc"), 0, 9000) \
             or not isinstance(parts.get("rings"), list) or not 1 <= len(parts["rings"]) <= RINGS + 2 or any(not whole(r, 100, 30000) for r in parts["rings"]) or sorted(parts["rings"]) != parts["rings"] or not whole(parts.get("under", 0), 0, MOST - 1):
         raise ValueError("Unknown wheels in this package. Build the car again.")
     return [f"{model}_w{i:02d}" for i in range(len(CORNERS))] + ([f"{model}_u{i:02d}" for i in range(len(AXLES))] if parts.get("under") else []) + mine
+
+
+def spare(names):
+    """What gives way first when the game's list has no room for all of it, as names of files that go together, [] when nothing is left: the light under the doors of one car, the last car first.
+    Then the wheels one car brings for the game's own, with their suspension, then the suspension of a car itself. A car always stays whole without them."""
+    for kinds in (("_u04",), ("_w00", "_w01", "_w02", "_w03", "_u00", "_u01"), ("_u02", "_u03")):
+        some = [name for name in names if name[-4:] in kinds]
+        if some:
+            last = max(name[:-4] for name in some)
+            return [name for name in some if name[:-4] == last]
+    return []
 
 
 def check(raw, stem):
@@ -417,6 +445,12 @@ def own(model):
     return hash32(f"{model}_hang")
 
 
+def light(model):
+    """The number of the part with the light under the doors of a car of ours."""
+    from metadata_control import hash32
+    return hash32(f"{model}_light")
+
+
 def models(names, add, new):
     """The entries of these wheels in the game's own list of models: name, the three versions of the file, the box. Without one the game takes the part, says so, and draws nothing (tried on 30 December 2026).
     1,026 of its 1,159 tuning parts have this plain form: no points, no lamps. names: of the files. The box is that of a big wheel, because it may become one, and for a suspension as big as one may be. add puts something into a pool that is there, new makes one. Returns the places of the entries."""
@@ -429,7 +463,7 @@ def models(names, add, new):
     for i, stem in enumerate(names):
         row = bytearray(176)
         struct.pack_into("<QQQQIIQIIQ", row, 0, 0, identity(stem), 1, 24 * i << 20 | lods, 3, 3, levels, 3, 3, groups)
-        struct.pack_into("<4f4f", row, 80, *((-2, -3.4, -2, 0, 2, 3.4, 1.4, 0) if stem[-4:-2] == "_u" else (-.5, -.8, -.8, 0, .5, .8, .8, 0)))
+        struct.pack_into("<4f4f", row, 80, *((-6, -8, -4, 0, 6, 20, 3, 0) if stem[-4:] == "_u04" else (-2, -3.4, -2, 0, 2, 3.4, 1.4, 0) if stem[-4:-2] == "_u" else (-.5, -.8, -.8, 0, .5, .8, .8, 0)))
         entries += row
     place = new(0x35113883, entries)
     return [176 * i << 20 | place for i in range(len(names))]
@@ -437,7 +471,7 @@ def models(names, add, new):
 
 def rows(names, stock, add):
     """The rows of these wheels in the game's list of all cars: (pool, row). One part for each car's wheels: four of them, one on each wheel joint, and the car's own wheels go. One more for the suspension: with it the car's own
-    goes. names: of the files, in any order: four wheels for each car, and the two axles of their suspension when there is one (_u00 and _u01); and the two axles of a car of ours itself (_u02 and _u03)."""
+    goes. names: of the files, in any order: four wheels for each car, and the two axles of their suspension when there is one (_u00 and _u01); and the two axles of a car of ours itself (_u02 and _u03), and the light under its doors (_u04)."""
     from component_catalog import identity
     from metadata_control import hash32
     if struct.pack("<I", HIDES) not in stock:
@@ -455,24 +489,26 @@ def rows(names, stock, add):
     for model, files in cars.items():
         four = [f"{model}_w{i:02d}" for i in range(len(CORNERS))]
         axles, mine = ([f"{model}_u{i:02d}" for i in range(k, k + len(AXLES))] for k in (0, len(AXLES)))
-        if files not in (axles + four, four, mine, axles + mine + four, mine + four):
+        lamp = [f"{model}_u{2 * len(AXLES):02d}"]
+        if files not in [a + m + l + w for a in ([], axles) for m in ([], mine) for l in ([], lamp) for w in ([], four) if a + m + l + w and (w or not a)]:
             raise ValueError("A wheel or an axle is missing: " + model)
-        axles, mine, four = ([] if set(part) - set(files) else part for part in (axles, mine, four))
+        axles, mine, lamp, four = ([] if set(part) - set(files) else part for part in (axles, mine, lamp, four))
         keys = [hash32(f"{stem}_{corner}") for stem, corner in zip(four, CORNERS)]
-        hung, ours = [hash32(f"{stem}_chassis") for stem in axles], [hash32(f"{stem}_chassis") for stem in mine]
-        for key in (*keys, *hung, *ours, item(model), under(model), own(model)):
+        hung, ours, shine = ([hash32(f"{stem}_chassis") for stem in part] for part in (axles, mine, lamp))
+        for key in (*keys, *hung, *ours, *shine, item(model), under(model), own(model), light(model)):
             if struct.pack("<I", key) in stock:
                 raise ValueError("Duplicate or reserved resource: " + model)
-        for key, stem, joint in zip((*keys, *hung, *ours), (*four, *axles, *mine), (*("wheel_" + c for c in CORNERS[:len(four)]), *["chassis"] * len(axles + mine))):
+        for key, stem, joint in zip((*keys, *hung, *ours, *shine), (*four, *axles, *mine, *lamp), (*("wheel_" + c for c in CORNERS[:len(four)]), *["chassis"] * len(axles + mine + lamp))):
             row = bytearray(48)
             struct.pack_into("<II", row, 8, key, hash32(joint))
             struct.pack_into("<QHBBI", row, 32, identity(stem), 0x168, 0xff, 2, 1)
             yield 44, row
-        if ours:
-            row = bytearray(72)
-            struct.pack_into("<II", row, 8, own(model), hash32(UNDER))
-            struct.pack_into("<IIQ", row, 32, len(ours), len(ours), add(54, struct.pack(f"<{len(ours)}I", *ours)))
-            yield 119, row
+        for part, number, slot in ((ours, own(model), UNDER), (shine, light(model), LIGHT)):
+            if part:
+                row = bytearray(72)
+                struct.pack_into("<II", row, 8, number, hash32(slot))
+                struct.pack_into("<IIQ", row, 32, len(part), len(part), add(54, struct.pack(f"<{len(part)}I", *part)))
+                yield 119, row
         if not four:
             continue
         row = bytearray(72)

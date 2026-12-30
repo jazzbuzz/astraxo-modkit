@@ -1,5 +1,15 @@
 # Changes
 
+## 0.99.12
+
+- **New: Hero cars.** 15 heroes, 42 whole cars, small and big. One click changes paint, wheels, lights and parts, and you can still change every piece.
+- **New: Girls.** 24 whole cars in eight styles: blossom, ribbon, butterfly, sweets, diamond, moon, kitty and mermaid.
+- **New: Light under the doors** (Trial). Open a door at night and your picture shines on the ground. It can also lie big on the road ahead of the car.
+- **New: Your own picture.** Any picture from your PC becomes that light, or the sign on your hero car.
+- **Fixed: Neon in its own color.** In the game pink neon was red, violet blue and orange nearly red. Now you see the color you picked. Build your cars again for it, one click.
+- **Fixed: Clean edges.** A wrap had small teeth in the game where it goes from the hood to the front. Now the line is clean, as in the tool.
+- **Improved: Long head lamps** are brightest where the bulb is, not white like paper all over.
+
 ## 0.99.11
 
 - **New: Your wheels on every car of the game** (Trial). From tiny to giant, 12 ready looks: low, off-road, rock crawler, monster truck. They stand on the road, turn, steer and brake.

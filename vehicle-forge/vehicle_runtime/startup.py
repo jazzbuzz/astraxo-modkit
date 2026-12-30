@@ -145,7 +145,20 @@ def compile_set(out,profile=None,*,layered=False):
                     if hashlib.sha256(old).hexdigest()!=row["startupBody"]:
                         raise ValueError("Unknown legacy handling metadata: "+name)
         packages.append((name,info,linked,rgb))
-    body=stock if not packages else extend(stock,packages[0][0],lamps={m["modelId"]:m["ownLamps"] for m in entries if m.get("ownLamps")},donor=donors,imported_wheels=imported_wheels,localized=localized,years=years,handling=handling,layouts=layouts,filters=filters,own_body=True,early_info=packages[0][2],_packages=packages,classes=classes,game_wheels=sorted(parts))
+    body=stock
+    while packages:
+        try:
+            body=extend(stock,packages[0][0],lamps={m["modelId"]:m["ownLamps"] for m in entries if m.get("ownLamps")},donor=donors,imported_wheels=imported_wheels,localized=localized,years=years,handling=handling,layouts=layouts,filters=filters,own_body=True,early_info=packages[0][2],_packages=packages,classes=classes,game_wheels=sorted(parts))
+            break
+        except ValueError as full:                          # Astra XO Modkit: the list has room for some 23 cars. Before a start is refused, what cars bring along gives way
+            from wheel_part import spare
+            away=spare(parts) if "overflow" in str(full) or "exhausted" in str(full) else []
+            if not away:raise
+            parts=[stem for stem in parts if stem not in away]
+            files={stem+suffix+".zft" for stem in away for suffix in ("","_hi","_mid")}
+            staged={name:row for name,row in staged.items() if name not in files}
+            resources=[row for row in resources if row[0] not in files]
+            print("Warning: so many cars are switched on that "+away[0][:-4]+" comes without its "+("light under the doors" if away[0].endswith("_u04") else "extra wheels and suspension")+".",flush=True)
     from handling_info import validate_binding,validate_presets
     for name,*_ in packages:
         validate_binding(body,name,name in handling)

@@ -107,6 +107,39 @@ def game_light(strength):
     return min(10.*max(float(strength),0.)**1.6,900.)
 
 
+HUE = .62                   # see game_hue()
+
+
+def game_hue(data):
+    """The picture a light that glows by itself needs, so that one sees its own colours in the game (Astra XO Modkit). The game bends them: of red, green and blue the weaker ones get
+    weaker still, so pink neon was red, violet was blue and orange nearly red, while the same colours on paint were right. Measured on 30 December 2026 with a chart of ten colours that
+    glowed on the ground in GTA VI 1.0.2.1: each share of the strongest one, to the power of HUE, comes out as it should. White, red, green and blue stay as they are."""
+    import numpy as np
+    from io import BytesIO
+    from PIL import Image
+    with Image.open(BytesIO(data)) as source:
+        alpha=source.convert("RGBA").getchannel("A") if "A" in source.getbands() or "transparency" in source.info else None
+        a=np.asarray(source.convert("RGB"))
+    if np.ptp(a,2).max(initial=0)<2:
+        return data
+    # Tables and bands of rows: the biggest picture took five seconds and a gigabyte, and a PC may have no more than eight.
+    step=np.arange(256)/255
+    linear=np.where(step<=.04045,step/12.92,((step+.055)/1.055)**2.4)
+    share,top=(linear**HUE).astype("f4"),(linear**(1-HUE)).astype("f4")      # top*(x/top)**HUE is x**HUE*top**(1-HUE)
+    fine=np.arange(65536)/65535
+    back=np.round(np.where(fine<=.0031308,fine*12.92,1.055*fine**(1/2.4)-.055)*255).astype("u1")
+    out=np.empty_like(a)
+    for y in range(0,len(a),128):
+        rows=a[y:y+128]
+        out[y:y+128]=back[np.minimum(share[rows]*top[rows.max(2)][...,None]*65535+.5,65535).astype("u2")]
+    image=Image.fromarray(out,"RGB")
+    if alpha:
+        image.putalpha(alpha)
+    kept=BytesIO()
+    image.save(kept,"PNG")
+    return kept.getvalue()
+
+
 def lamp_glass(f, shaders):
     """The clearest lamp glass of the donor that is lit from outside the cabin: f81f58f6 is 1 on those and 0 on the one inside. The one with the milky
     look is over the number plate, and the bumpy ones carry the pattern of the Phoenix's own lenses."""
@@ -417,7 +450,7 @@ class MaterialCompiler:
                     data = output.getvalue()
                 # Vehicle Forge makes white LEDs greener here (.537, 1, .492), because they turned violet in its night capture of 1.0.2.1. That came from the dirt pictures of the
                 # donor. Without them white is white, and this made it green: seen on a wall of lights in the game on 28 December 2026 (Astra XO Modkit)
-                bindings["8e0d63ee"]=self.texture(data,False)
+                bindings["8e0d63ee"]=self.texture(game_hue(data),False)
             if family=="476ac73a":
                 bindings={k:bindings["c8e8c282"] for k in ("c8e8c282","346394ea","7d4f12e2") if k in maps}
             if BUMP in maps and family in (STANDARD,GLASS,LIGHT,LAMP):

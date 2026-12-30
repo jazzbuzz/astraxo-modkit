@@ -405,6 +405,7 @@ def compile_project(p):
     check_package(tmp/"native",model)
     if p.get("wheelSet"):wheels_by_themselves(p,tmp,paths)          # Astra XO Modkit
     if p.get("under"):own_suspension(p,tmp,paths)
+    if p.get("doorLight"):door_light(p,tmp,paths)
     from occupant_pose import record_build
     record_build(p,tmp)
     print("Structural checks passed — primary skeleton, bind transforms, rigid geometry and three LODs.")
@@ -454,6 +455,31 @@ def axles(want,tmp,paths):
 def ensure_folder(path):
     path.mkdir(parents=True,exist_ok=True)
     return path
+
+
+def door_light(p,tmp,paths):
+    """Astra XO Modkit: the pictures of light under the doors of this car. The car is finished then, so no trouble here is a reason to refuse it."""
+    import import_reference_vehicle, wheel_part
+    want,native,name=p["doorLight"],tmp/"native","astra_light"
+    build_events.stage("Light under the doors")
+    save(tmp/"light.json",want["config"])
+    manifest=load(native/"package.json")
+    made=manifest.get("wheelParts") or {"version":wheel_part.VERSION}
+    saved=sys.argv
+    try:
+        sys.argv=["import",str(Path(want["source"]).resolve()),str(tmp/"light"),"--config",str(tmp/"light.json"),"--model-id",name,"--base-color-tools",paths["tools"]]
+        import_reference_vehicle.main()
+        files=wheel_part.lights(tmp/"light",name,p["model"],native,want["joints"],made)
+    except (OSError,ValueError,KeyError,IndexError,TypeError,struct.error) as exc:
+        print("Warning: the light under the doors could not be made:",exc,flush=True)
+        import traceback
+        traceback.print_exc(file=sys.stdout)            # for the log: where it went wrong
+        for left in native.glob(p["model"]+"_u04*.zft"):left.unlink()
+        return
+    finally:sys.argv=saved
+    manifest["files"].update(files)
+    manifest["wheelParts"]=made
+    save(native/"package.json",manifest)
 
 
 def own_suspension(p,tmp,paths):

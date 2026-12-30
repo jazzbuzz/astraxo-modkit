@@ -161,7 +161,7 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `compiler/joint_pose.py` | changed | 2026-12-29 |  |
 | `compiler/local_game_resources.py` | changed | 2026-12-28 |  |
 | `compiler/meshlet_buffer.py` | changed | 2026-12-29 |  |
-| `compiler/native_materials.py` | changed | 2026-12-29 |  |
+| `compiler/native_materials.py` | changed | 2026-12-30 |  |
 | `compiler/native_palette.py` | changed | 2026-12-27 |  |
 | `compiler/native_preflight.py` | changed | 2026-12-29 |  |
 | `compiler/own_lamps.py` | new | 2026-12-29 | Astra XO Modkit |

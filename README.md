@@ -19,7 +19,7 @@
 
 **Astra XO Modkit is a free car studio for GTA VI on PC.** Choose a car or bring your own, change every detail on a live 3D model, and put it into your single-player game with one button. Paint, parts, wheels, lights, engine and sound all come along, and the car shines, dents and breaks like the game's own cars.
 
-<img src="pictures/numbers.webp" width="100%" alt="28 cars, 109 kits, 555 parts, 308 rims, 83 finishes, 641 stickers, 26 engines, 83 gadgets">
+<img src="pictures/numbers.webp" width="100%" alt="28 cars, 169 kits, 561 parts, 308 rims, 83 finishes, 664 stickers, 26 engines, 83 gadgets">
 
 <p align="center">
 <a href="#what-you-can-build">What you can build</a> &nbsp;·&nbsp;
@@ -33,13 +33,13 @@
 
 ### Cars and paint
 
-Start with one of 28 showroom cars, or import your own: GLB, FBX, OBJ, Blender files and GTA V car mods. Choose from 83 finishes, from gloss and candy to chrome, carbon and rust, 229 wraps and camouflages, and 641 stickers.
+Start with one of 28 showroom cars, or import your own: GLB, FBX, OBJ, Blender files and GTA V car mods. Choose from 83 finishes, from gloss and candy to chrome, carbon and rust, 229 wraps and camouflages, and 664 stickers.
 
 <img src="pictures/cars.webp" width="100%" alt="Five supercars in a row, in the game">
 
 ### Kits and body parts
 
-One click puts a complete kit on the car. 555 single parts follow the shape of your car: bumpers, arches, skirts, wings, hoods, roof racks, light bars and off-road gear.
+One click puts a complete kit on the car. 561 single parts follow the shape of your car: bumpers, arches, skirts, wings, hoods, roof racks, light bars and off-road gear.
 
 <img src="pictures/kits.webp" width="100%" alt="Four kits in the game">
 
