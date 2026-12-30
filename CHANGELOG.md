@@ -1,5 +1,12 @@
 # Changes
 
+## 0.99.10
+
+- **Fixed: Neon, lights and flames stay on the car.** At speed they ran ahead of it, and behind it in reverse. Now they sit exactly in place at any speed. Finished cars need no new build.
+- **Fixed: Every row of the list takes you there.** Click a row on the left and the camera goes to that part, from wherever you look. A part that is hidden shines through for a moment.
+- **Fixed: The arrows change only the part you picked.** With two parts of a kind on the car they could change the other one.
+- **Improved: Drawing your own lights.** A line lets go when it is finished. A right click throws away the line in your hand, finished lines stay. "Go on from the end" continues the last one.
+
 ## 0.99.9
 
 - **New: The setup runs by itself.** You say yes once, the Modkit does the rest, and your car goes into the game by itself. No extra download any more: everything is inside.
