@@ -1,14 +1,12 @@
 {
-  "version": "0.99.9",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.9/Astra-XO-Modkit.zip",
-  "size": 232336111,
-  "sha256": "a446a3d74e4a7ddfa5d04719b24e511f11de4b06b2aa7b7bc6c411457a41025a",
+  "version": "0.99.10",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.10/Astra-XO-Modkit.zip",
+  "size": 232341878,
+  "sha256": "fda6d3ab0baec975fe4991bf09f951b95c3a3b960272ef85f8f05ec8a1a96953",
   "news": [
-    "New: The setup runs by itself. You say yes once, the Modkit does the rest, and your car goes into the game by itself. No extra download any more: everything is inside.",
-    "Fixed: Every click opens the right thing. Click any piece of the car, or any row of the list on the left, and exactly that one opens on the right, ready to change.",
-    "Fixed: The right side can't get stuck any more. One click on an open roof could freeze it. Now every part of the screen looks after itself.",
-    "New: Every color shows its piece. Parts, gadgets, roofs and rims have a small picture for each color, so you see what you change before you press it.",
-    "New: Drawing your own lights is easy (Trial). Pick a light and a color, then draw by hand, as a straight line or dot by dot. It shines at once. Press \"Try it\", and change it any time.",
-    "New: Underglow lifts the car. The car goes up like in a garage, and you draw its lights from below."
+    "Fixed: Neon, lights and flames stay on the car. At speed they ran ahead of it, and behind it in reverse. Now they sit exactly in place at any speed. Finished cars need no new build.",
+    "Fixed: Every row of the list takes you there. Click a row on the left and the camera goes to that part, from wherever you look. A part that is hidden shines through for a moment.",
+    "Fixed: The arrows change only the part you picked. With two parts of a kind on the car they could change the other one.",
+    "Improved: Drawing your own lights. A line lets go when it is finished. A right click throws away the line in your hand, finished lines stay. \"Go on from the end\" continues the last one."
   ]
 }
