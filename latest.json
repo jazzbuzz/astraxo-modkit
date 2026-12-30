@@ -1,14 +1,14 @@
 {
-  "version": "0.99.7",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.7/Astra-XO-Modkit.zip",
-  "size": 226276957,
-  "sha256": "89ccc8937b5b89fda5cfe1910eda338522f66fa01a06fba002024c2e4f4c683b",
+  "version": "0.99.8",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.8/Astra-XO-Modkit.zip",
+  "size": 226440602,
+  "sha256": "99b8c6174fa8876952ed40d0a8498bc86d99cfdc5136cd127481dd7cb0dbbbe1",
   "news": [
-    "New: One Customization Studio. Paint, body, wheels, lights, gadgets, engine and setup in one screen. Everything you changed is in one list, with a switch for each.",
-    "New: The car is the menu. Point at any place of the car and it glows. Click it, and the camera goes there. Flip through all bumpers, hoods, wings or wheels with two arrows, live on the car.",
-    "New: A completely new body kit. Bumpers, hoods, wings, skirts, arches, exhausts and mirrors are built from the lines of your car, also of imported ones. Every part shows you where it goes.",
-    "New: Ten tuning houses with complete sets, each with its own style: Karbolt, Novarex, Stravo, Velocix, Quarzo, Torquell, Gripmor, Pistonia, Dunevark and Lumoretti.",
-    "New: 14 hero cars, complete looks with one click: the night car with its jet, the web car, the green giant, the iron armour, the old cartoon car and more. All drawn by us.",
-    "New: Number plates of the world. 158 designs from 98 countries, from Dubai and Saudi Arabia to Germany and the USA. Write your own number on it. The plate takes the place of the old one."
+    "New: One click changes only that one thing. Click the hood and you change the hood: its color, another hood, move it or take it off. Nothing else on the car changes.",
+    "New: Real panels on every car. A car that came as one big piece now has a hood, a roof, doors, fenders and bumpers. Each one takes its own color, with clean edges.",
+    "New: A much simpler menu. Every page has a few rows with plain names. Click a row to open it. Drop-downs show you each color and finish.",
+    "New: High beam with the T key (Trial). Tap T for high beam, hold it to flash. Choose its color and strength. At night you see the beams in front of the car.",
+    "Fixed: Black patches and black roofs on GTA 5 cars. Open the car once here and it repairs itself. Then put it in the game again.",
+    "Fixed: The plate behind the seats of a convertible is gone. The panel there follows the shape of your car now, and you can switch it off."
   ]
 }
