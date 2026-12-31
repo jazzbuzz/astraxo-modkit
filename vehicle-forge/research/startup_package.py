@@ -24,7 +24,7 @@ def seated(section,fit,donor,suffix):
     from reference_data import reference
     own,record=reference(donor+suffix+".zft")
     bones=record["drawable"]["skeleton"]
-    section=translate(section,bones,fit.get("seat_group_offsets",{}),not suffix,steering=fit.get("steering_target"),steering_rotation=fit.get("steering_rotation"),floor=fit.get("floor_offset"))
+    section=translate(section,bones,fit.get("seat_group_offsets",{}),not suffix,steering=fit.get("steering_target"),steering_rotation=fit.get("steering_rotation"),floor=fit.get("floor_offset"),tied=donor=="phoenix")
     return tie(section,bones,own,donor)
 
 

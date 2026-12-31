@@ -7,6 +7,7 @@ import numpy as np
 # pedals and the gear stick from there (their "mover" joints are set by an animation, moving those does nothing). With the floor of the Phoenix the driver of a tall car lay in the seat, half a metre
 # too low with the feet. FLOOR is the foot of the wall in front of the pedals in the Phoenix, measured with the ruler of modkit/garage/people.py: metres ahead of the middle, and over the hubs.
 FLOOR = .718, -.132
+FAR = 9.                    # metres a seat, the steering wheel and the floor may be away from the ones of the Phoenix. The modkit decides how much of it a vehicle gets (garage/people.py REACH, ASTRIDE, OWN)
 WITH_THE_FLOOR = {"seat_base_lf_mover", "seat_base_rf_mover", "gas_mover", "brake_mover", "shifter_arm"}
 
 def anchor_offsets(doc,cfg,reference):
@@ -123,7 +124,7 @@ def yaw_matrix(degrees):
     return np.array([[c,s,0],[-s,c,0],[0,0,1.]])
 
 
-def translate(section, bones, offsets, base, steering=None, steering_rotation=None, seat_yaws=None, floor=None):
+def translate(section, bones, offsets, base, steering=None, steering_rotation=None, seat_yaws=None, floor=None, tied=False):
     from reference_fragment import FragmentView
     from joint_pose import translate as translate_joints
     names={"left":("seat_dside_f","seat_base_lf"),
@@ -132,7 +133,7 @@ def translate(section, bones, offsets, base, steering=None, steering_rotation=No
     rotations={}
     for side,xyz in offsets.items():
         delta=np.asarray(xyz,dtype=float)
-        if delta.shape!=(3,) or not np.isfinite(delta).all() or np.linalg.norm(delta)>.8:          # Astra XO Modkit: .35 before, too little for the seat of a tall car
+        if delta.shape!=(3,) or not np.isfinite(delta).all() or np.linalg.norm(delta)>FAR:          # Astra XO Modkit: .35 and .8 before, too little for a tall car and for the second one on a motorbike
             raise ValueError("Seat offset outside test envelope")
         group=[]
         for name in names[side]:
@@ -152,14 +153,14 @@ def translate(section, bones, offsets, base, steering=None, steering_rotation=No
         target=np.asarray(steering,dtype=float)
         if len(matches)!=1 or target.shape!=(3,) or not np.isfinite(target).all():
             raise ValueError("Missing or invalid steering target")
-        if np.linalg.norm(target-np.asarray(matches[0]["pivot"]))>.8:         # Astra XO Modkit: .35 left the steering wheel of a tall car standing still, and the hands of its driver in the air
+        if np.linalg.norm(target-np.asarray(matches[0]["pivot"]))>FAR:         # Astra XO Modkit: .35 left the steering wheel of a tall car standing still, and the hands of its driver in the air
             raise ValueError("Steering target outside test envelope")
         positions["steeringwheel"]=target
     fragment=FragmentView(bytearray(section),b"")
-    if floor is None:translate_joints(fragment,bones,positions)
+    if floor is None:translate_joints(fragment,bones,positions,tied=tied)
     else:
         lift=np.asarray(floor,dtype=float)
-        if lift.shape!=(3,) or not np.isfinite(lift).all() or np.linalg.norm(lift)>.8 or any((seat_yaws or {}).values()):
+        if lift.shape!=(3,) or not np.isfinite(lift).all() or np.linalg.norm(lift)>FAR or any((seat_yaws or {}).values()):
             raise ValueError("Floor offset outside test envelope")
         at={b["name"]:b for b in bones}
         if len(at)!=len(bones) or not {"interior"}<=at.keys():raise ValueError("Missing or ambiguous floor joint")
@@ -168,7 +169,7 @@ def translate(section, bones, offsets, base, steering=None, steering_rotation=No
         for side,s in (("left","lf"),("right","rf")):         # the backrest stays behind the person
             back="seat_back_"+s
             if side in offsets and back in at:positions[back]=np.asarray(at[back]["pivot"])+np.asarray(offsets[side],dtype=float)
-        translate_joints(fragment,bones,positions,allow_child=lambda parent,child:True,
+        translate_joints(fragment,bones,positions,tied=tied,allow_child=lambda parent,child:True,
                          stay={b["name"] for b in bones if b["parent"]==cabin["index"]}-WITH_THE_FLOOR)
     from joint_pose import rotate_leaf
     for name,rotation in rotations.items():rotate_leaf(fragment,bones,name,rotation)

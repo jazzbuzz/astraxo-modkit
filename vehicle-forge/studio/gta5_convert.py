@@ -314,6 +314,9 @@ def resources(files, key):
                         parsed = float(value.get("value"))
                         if np.isfinite(parsed):
                             values[field] = parsed
+                guns = [x.text.strip() for x in item.findall(".//uWeaponHash/Item") if x.text and x.text.strip()]          # Astra XO Modkit: what its own guns fire (garage/own_guns.py)
+                if guns:
+                    values["weapons"] = guns[:8]
                 break
     return name, parts, row, values
 
@@ -674,11 +677,16 @@ def write_glb(root, folder, destination, name, row=None, mods=(), tuning=(), unr
     bones, matrices = skeleton(d)
     tags = {number(b,"Tag"):i for i,b in enumerate(bones)}
     names = [b.findtext("Name","") for b in bones]
-    groups = defaultdict(list)
+    groups, twice = defaultdict(list), set()
     for child in root.findall("Physics/LOD1/Children/Item"):
         drawer = child.find("Drawable")
         if drawer is not None and number(child,"BoneTag") in tags and any(drawer.find("DrawableModels"+t+"/Item") is not None for t in TIERS):
-            groups[tags[number(child,"BoneTag")]].append(drawer)
+            joint = tags[number(child,"BoneTag")]
+            # a motorbike has every wheel twice in here, once for each of two bodies it hits things with: one of them is enough (Astra XO Modkit)
+            sign = hashlib.sha256(b"".join(ET.tostring(m) for t in TIERS for m in drawer.findall("DrawableModels"+t))).digest()
+            if (joint,sign) not in twice:
+                twice.add((joint,sign))
+                groups[joint].append(drawer)
     turned = {}
     for i,whose in share_wheels(names,groups).items():
         turned[i] = np.diag([-1.,-1.,1.,1.])@matrices[whose]           # half around the upright axis, at the place of its own joint
@@ -774,6 +782,8 @@ def write_glb(root, folder, destination, name, row=None, mods=(), tuning=(), unr
             draw(drawer,joint,slots,lambda owner, model: turned.get(owner,matrices[owner]),int,label=lambda owner: names[owner])
     for i,b in enumerate(bones):
         node = dict(name=names[i],extras=dict(sourceJoint=number(b,"Tag"),pivot=(axis@matrices[i][:3,3]).tolist()))
+        if names[i] in ("forks_u","handlebars"):          # the fork of a motorbike turns about its own upright axis, which leans back (Astra XO Modkit)
+            node["extras"]["up"] = (axis@matrices[i][:3,2]).tolist()
         if parts[i]:
             node["mesh"]=len(doc["meshes"])
             doc["meshes"].append(dict(name=names[i],primitives=parts[i]))
@@ -834,7 +844,7 @@ def write_glb(root, folder, destination, name, row=None, mods=(), tuning=(), unr
         doc["extras"]["liveries"] = found
     if row is not None:
         doc["extras"]["vehicle"]={x.tag:x.text for x in row if x.tag in
-                                  ("vehicleMakeName","gameName","handlingId","vehicleClass")}
+                                  ("vehicleMakeName","gameName","handlingId","vehicleClass","layout")}
     blob.extend(bytes(-len(blob)%4))
     doc["buffers"]=[dict(byteLength=len(blob))]
     header=json.dumps(doc,separators=(",",":"),allow_nan=False).encode()
@@ -874,14 +884,16 @@ def make_project(glb, info):
     if len(pivots)==4:
         cfg.update(wheels=pivots,wheel_source="imported",anchor_only=[],wheel_meshes=[])
     for n in doc["nodes"]:
-        if n["name"] in ("seat_dside_f","seat_pside_f"):
+        if n["name"] in ("seat_dside_f","seat_pside_f","seat_f","seat_r"):          # the last two: a motorbike, one behind the other
             pivot = n["extras"]["pivot"]
-            side = "left" if pivot[0]<0 else "right"
+            side = {"seat_f":"left","seat_r":"right"}.get(n["name"]) or ("left" if pivot[0]<0 else "right")
             cfg.setdefault("seat_preview",{})[side] = dict(position=pivot,yaw=0,confidence="Source seat joint")
     p["fit"]["private_handling_info"]=True
     from handling_catalog import FIELDS
     mass = info.get("sourceHandling",{}).get("fMass")
     low, high = FIELDS["fMass"][-2:]
+    if category not in ("MOTORCYCLE","CYCLE"):
+        low = 600               # only a motorbike is that light. A car that says less stays with the weight of the game's own, as before (Astra XO Modkit)
     if mass is not None and low <= mass <= high:
         p["fit"]["handling_overrides"] = {"fMass":mass}
     return p

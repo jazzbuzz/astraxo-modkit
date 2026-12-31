@@ -59,7 +59,7 @@ def split(payload):
 FIELDS = {
     "fSuspensionRaise": (105,156,0.02,0,0.05),
     "fEngineInertia": (93,24,0.165,0.165,1.0),
-    "fMass": (65,8,1660,600,4000),
+    "fMass": (65,8,1660,150,4000),
     "fBrakeForce": (86,180,0.375,0.04,1.3),
     "fSteeringLock": (86,8,0.725,0.1,0.99),
     # Astra XO Modkit: the Handling page (modkit/garage/handling.py). Bounds only ever grow: an installed car is checked against this table at every start.

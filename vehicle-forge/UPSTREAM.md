@@ -157,20 +157,20 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `compiler/foremost.py` | new | 2026-12-29 | How the parts of a car lie in its file (Astra XO Modkit, GPL-3.0-only). |
 | `compiler/game_resources.py` | changed | 2026-12-28 |  |
 | `compiler/glb_geometry.py` | changed | 2026-12-29 |  |
-| `compiler/handling_catalog.py` | changed | 2026-12-29 |  |
-| `compiler/joint_pose.py` | changed | 2026-12-29 |  |
+| `compiler/handling_catalog.py` | changed | 2026-12-31 |  |
+| `compiler/joint_pose.py` | changed | 2026-12-31 |  |
 | `compiler/local_game_resources.py` | changed | 2026-12-28 |  |
 | `compiler/meshlet_buffer.py` | changed | 2026-12-29 |  |
 | `compiler/native_materials.py` | changed | 2026-12-30 |  |
 | `compiler/native_palette.py` | changed | 2026-12-27 |  |
-| `compiler/native_preflight.py` | changed | 2026-12-29 |  |
+| `compiler/native_preflight.py` | changed | 2026-12-31 |  |
 | `compiler/own_lamps.py` | new | 2026-12-29 | Astra XO Modkit |
 | `compiler/panels.py` | changed | 2026-12-29 |  |
 | `compiler/patience.py` | new | 2026-12-29 | A virus scanner looks into every new file for a moment, and as long as it does Windows lets nobody move the folder (Astra XO Modkit, GPL-3.0-only). |
 | `compiler/position_buffer.py` | changed | 2026-12-29 |  |
 | `compiler/reference_data.py` | changed | 2026-12-28 |  |
 | `compiler/running_gear.py` | new | 2026-12-30 | The wheels a car really rolls on, and the joints it really turns (Astra XO Modkit). |
-| `compiler/seat_group.py` | changed | 2026-12-29 |  |
+| `compiler/seat_group.py` | changed | 2026-12-31 |  |
 | `compiler/snug.py` | new | 2026-12-29 | The invisible shapes of a car lie on what one sees of it (Astra XO Modkit, GPL-3.0-only). |
 | `compiler/surface_frame.py` | changed | 2026-12-29 |  |
 | `compiler/under_joints.py` | new | 2026-12-30 | The joints of the suspension of the game's cars |
@@ -184,15 +184,16 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `docs/MICROSOFT-RUNTIME.txt` | new | 2026-12-27 |  |
 | `research/component_catalog.py` | changed | 2026-12-29 |  |
 | `research/import_reference_vehicle.py` | changed | 2026-12-29 |  |
-| `research/startup_family.py` | changed | 2026-12-30 |  |
-| `research/startup_package.py` | changed | 2026-12-29 |  |
+| `research/startup_family.py` | changed | 2026-12-31 |  |
+| `research/startup_package.py` | changed | 2026-12-31 |  |
 | `studio/build_worker.py` | changed | 2026-12-27 |  |
 | `studio/gta5_archive.py` | changed | 2026-12-31 |  |
 | `studio/gta5_convert.py` | changed | 2026-12-31 |  |
 | `studio/launcher_play.py` | changed | 2026-12-29 |  |
-| `studio/project.py` | changed | 2026-12-30 |  |
+| `studio/project.py` | changed | 2026-12-31 |  |
 | `studio/runner_setup.py` | changed | 2026-12-30 |  |
 | `tests/test_anchors.py` | new | 2026-12-30 | Everything that hangs in the damage cage of a finished car is where the cage says, like in the Phoenix |
+| `tests/test_bike_joints.py` | new | 2026-12-31 | The joints of a motorbike (Astra XO Modkit) |
 | `tests/test_collision.py` | new | 2026-12-29 | Walls, bullets and people hit the shape of the car that is drawn, not the Phoenix's (Astra XO Modkit). |
 | `tests/test_dents.py` | new | 2026-12-30 | Every vertex of a car has a place of its own in the cage the game bends in a crash (Astra XO Modkit). |
 | `tests/test_donor_deformation.py` | changed | 2026-12-29 |  |

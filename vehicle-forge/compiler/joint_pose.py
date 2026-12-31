@@ -2,9 +2,11 @@
 import struct
 import numpy as np
 
-def translate(fragment, bones, positions, *, allow_child=None, stay=()):
+def translate(fragment, bones, positions, *, allow_child=None, stay=(), tied=False):
     """Move joints to `positions`. What hangs on a moved joint goes along (when allow_child agrees), or to a place of its own when it is named in `positions`, too.
-    stay: names of joints that hang on a moved one and don't go along. They, and all that hangs on them, may have been moved before by somebody else (lamps are)."""
+    stay: names of joints that hang on a moved one and don't go along. They, and all that hangs on them, may have been moved before by somebody else (lamps are).
+    tied: the record of what bends in a crash is made anew afterwards (seat_group.tie). It notes the anchor of every joint in the damage cage, and around a body as small as a motorbike
+    that one lies beside the joint: up to 5 centimetres for the seats of the Phoenix. So its numbers go along without being compared."""
     if not positions:
         return
     v, ptr = fragment.v, fragment.ptr
@@ -17,8 +19,8 @@ def translate(fragment, bones, positions, *, allow_child=None, stay=()):
 
     def shift(at, expected, delta):
         old = np.asarray(struct.unpack_from("<3f",v,at))
-        if at in pending or not np.allclose(old,expected,rtol=0,atol=3e-6):
-            raise ValueError("Incompatible joint pose table")
+        if at in pending or expected is not None and not np.allclose(old,expected,rtol=0,atol=3e-6):
+            raise ValueError(f"Incompatible joint pose table: {name} stands at {old.round(4).tolist()}, not at {np.round(expected,4).tolist()}")
         pending[at] = old+delta
 
     def matrix(bone):
@@ -49,7 +51,7 @@ def translate(fragment, bones, positions, *, allow_child=None, stay=()):
         inv = np.linalg.inv(matrix(b))
         shift(inverse+64*i+48,inv[3,:3],-delta @ inv[:3,:3])
         if world is not None:
-            shift(world+48*i+16,b["pivot"],delta)
+            shift(world+48*i+16,None if tied else b["pivot"],delta)
     if set(positions)-{bones[i]["name"] for i in offsets}:
         raise ValueError("Missing target joint")
     for at, xyz in pending.items():

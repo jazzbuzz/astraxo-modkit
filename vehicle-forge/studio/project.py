@@ -421,7 +421,7 @@ def axles(want,tmp,paths):
     import hashlib,shutil
     import import_reference_vehicle
     from reference_data import reference
-    sign=hashlib.sha256(json.dumps([want["config"],want.get("stamp"),AXLE],sort_keys=True).encode())
+    sign=hashlib.sha256(json.dumps([want["config"],want.get("stamp"),AXLE,*([want["cell"]] if want.get("cell") else [])],sort_keys=True).encode())
     for f in (*want["sources"],*(reference("phoenix"+s+".zft")[0] for s in ("","_hi","_mid"))):sign.update(hashlib.sha256(Path(f).read_bytes()).digest())
     keep=Path(want["keep"]) if want.get("keep") else None
     names=[AXLE+s+".zft" for s in ("","_hi","_mid")]
@@ -430,13 +430,13 @@ def axles(want,tmp,paths):
     if folders and all((f/n).is_file() for f in folders for n in names):
         os.utime(kept)
         return folders
-    build_events.stage("Axles, springs and brakes for them")
-    save(tmp/"under.json",want["config"])
+    build_events.stage(want.get("title") or "Axles, springs and brakes for them")
     made=[tmp/"axles"/"front",tmp/"axles"/"rear"]
     (tmp/"axles").mkdir(exist_ok=True)
     saved=sys.argv
     try:
-        for folder,source in zip(made,want["sources"]):
+        for k,(folder,source) in enumerate(zip(made,want["sources"])):
+            save(tmp/"under.json",want["configs"][k] if want.get("configs") else want["config"])         # the fork and the swingarm of a motorbike wear other materials
             sys.argv=["import",str(Path(source).resolve()),str(folder),"--config",str(tmp/"under.json"),"--model-id",AXLE,"--base-color-tools",paths["tools"]]
             import_reference_vehicle.main()
     finally:sys.argv=saved
@@ -490,7 +490,7 @@ def own_suspension(p,tmp,paths):
     made=manifest.get("wheelParts") or {"version":wheel_part.VERSION}
     saved=sys.argv
     try:
-        files=wheel_part.suspension(axles(want,tmp,paths),AXLE,p["model"],native,want["joints"],made,want["poses"])
+        files=wheel_part.suspension(axles(want,tmp,paths),AXLE,p["model"],native,want["joints"],made,want["poses"],want.get("cell") or wheel_part.CELL)
     except (OSError,ValueError,KeyError,IndexError,TypeError,struct.error) as exc:
         print("Warning: the suspension of this car could not be made:",exc,flush=True)
         import traceback
@@ -500,6 +500,14 @@ def own_suspension(p,tmp,paths):
     finally:sys.argv=saved
     manifest["files"].update(files)
     manifest["wheelParts"]=made
+    if want.get("names"):               # a motorbike: its seats and its handlebar have the names the game looks for on one
+        import hashlib
+        for s in ("","_hi","_mid"):
+            file=native/f"{p['model']}{s}.zft"
+            raw=wheel_part.rename(file.read_bytes(),want["names"])
+            if want.get("twins"):raw=wheel_part.twins(raw,want["twins"])
+            file.write_bytes(raw)
+            manifest["files"][file.name]=hashlib.sha256(raw).hexdigest()
     save(native/"package.json",manifest)
 
 

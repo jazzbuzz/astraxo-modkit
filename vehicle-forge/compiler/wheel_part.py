@@ -222,17 +222,19 @@ class Rings:
 
 
 class Cells:
-    """Which joint a corner of the suspension follows: the shapes of every joint stand CELL metres behind those of the one before."""
+    """Which joint a corner of the suspension follows: the shapes of every joint stand CELL metres behind those of the one before. cell: more than that, for pieces that reach further than half of it."""
 
-    def __init__(self, many):
-        self.many = many
+    def __init__(self, many, cell=CELL):
+        self.many, self.cell = many, float(cell)
+        if not CELL <= self.cell <= 40:
+            raise ValueError("Impossible room for a piece.")
 
     def __call__(self, points):
-        k = np.rint(points[:, 1] / CELL).astype(np.int64)
+        k = np.rint(points[:, 1] / self.cell).astype(np.int64)
         if len(k) and (k.min() < 0 or k.max() >= self.many):
             raise ValueError("A piece of the suspension stands in no place of its own.")
         move = np.zeros_like(points)
-        move[:, 1] = -CELL * k
+        move[:, 1] = -self.cell * k
         return 1 + k, move
 
 
@@ -360,7 +362,7 @@ def make(folder, name, model, native, rim=None, disc=0):
     return files, made
 
 
-def suspension(folders, name, model, native, many, made, poses=None):
+def suspension(folders, name, model, native, many, made, poses=None, cell=CELL):
     """The two axles the engine built in `folders` under `name`, with `many` joints each, into the package. made: what make() returned, it gets a word about them, or {"version": VERSION} for a car that gives no wheels.
     poses: the axles are for the car itself, and that is where every joint stands while the car stands (pose()). Under a car of the game the plugin says it. Returns their files."""
     import hashlib
@@ -368,7 +370,7 @@ def suspension(folders, name, model, native, many, made, poses=None):
     made["own" if poses else "under"] = many
     for k, (folder, stem) in enumerate(zip(folders, stems(made, model)[-len(AXLES):], strict=True)):
         for s in ("", "_hi", "_mid"):
-            out = part((folder / f"{name}{s}.zft").read_bytes(), name + s, stem + s, len(CORNERS) + k, Cells(many), 4., poses and poses[k])
+            out = part((folder / f"{name}{s}.zft").read_bytes(), name + s, stem + s, len(CORNERS) + k, Cells(many, cell), 4., poses and poses[k])
             check(out, stem + s)
             (native / f"{stem}{s}.zft").write_bytes(out)
             files[f"{stem}{s}.zft"] = hashlib.sha256(out).hexdigest()
@@ -429,6 +431,90 @@ def check(raw, stem):
     many = _word(f, "5H", skeleton + 108)
     if not 2 <= many[0] <= MOST or many != many[:1] * 5 or _word(f, "3I", skeleton + 96) == STOCK or _word(f, "2H", 52) != (1, 1) or any(_word(f, "Q", at)[0] for at in (160, 232, 240)):
         raise ValueError("This wheel is not a part: " + stem)
+
+
+def rename(raw, names):
+    """A finished file whose joints have other names: {old: new}, none of them longer than before. The game finds the seats of a motorbike by the names its own bikes give them, seat_f and seat_r. With the
+    names of a car it said a bike of ours has no seat at all, and nobody could get on (seen in the game on 31 December 2026)."""
+    from metadata_control import hash32
+    from vehicle_skeleton import joint_tag
+    f = read(raw)
+    skeleton = f.ptr(f.draw + 24)
+    many, joints = _word(f, "H", skeleton + 108)[0], f.ptr(skeleton + 40)
+    table, (room, used) = f.ptr(skeleton + 32), _word(f, "II", skeleton + 24)
+    rows = [row for row in (_word(f, "II", table + 8 * k) for k in range(room)) if row[0] != EMPTY]
+    if len(rows) != used or not 0 < many < room:
+        raise ValueError("Unexpected list of joint names")
+    where = {}
+    for k in range(many):
+        at = f.ptr(joints + 80 * k + 48)
+        where[bytes(f.v[at:at + 64]).split(b"\0")[0].decode("ascii")] = k, at
+    for old, new in names.items():
+        if old not in where or new in where or len(new) > len(old):
+            raise ValueError("This joint can't be renamed: " + old)
+        k, at = where[old]
+        f.v[at:at + len(old)] = new.encode().ljust(len(old), b"\0")
+        struct.pack_into("<I", f.v, joints + 80 * k + 28, hash32(new))
+        struct.pack_into("<H", f.v, joints + 80 * k + 74, joint_tag(new))
+        for i in range(_word(f, "H", 52)[0]):               # the part of its physical body that hangs on this joint knows it by its name, too
+            at = f.ptr(32) + 112 * i
+            if _word(f, "H", at + 16)[0] == k:
+                struct.pack_into("<I", f.v, at + 8, hash32(new))
+        other = {hash32(old): hash32(new), joint_tag(old): joint_tag(new)}
+        if sum(key in other and joint == k for key, joint in rows) != 2 or any(key in other.values() for key, _ in rows):
+            raise ValueError("The list of joint names does not know this one: " + old)
+        rows = [(other.get(key, key) if joint == k else key, joint) for key, joint in rows]
+    for k in range(room):
+        struct.pack_into("<II", f.v, table + 8 * k, EMPTY, 0)
+    for key, joint in rows:
+        k = key % room
+        while _word(f, "I", table + 8 * k)[0] != EMPTY:
+            k = (k + 1) % room
+        struct.pack_into("<II", f.v, table + 8 * k, key, joint)
+    return bytes(raw[:16]) + bytes(f.v) + bytes(f.p)          # nothing has moved, only these few words
+
+
+def twins(raw, rows):
+    """A finished file in which joints nobody needs stand exactly where others do, under a name of their own: {new name: [a joint nothing hangs on, the one it stands for]}. So a motorbike has the seats of the game's
+    own bikes and those of a car at the same places, and the way people sit on it can be chosen when the game starts."""
+    raw = rename(raw, {old: new for new, (old, _) in rows.items()})
+    f = read(raw)
+    skeleton = f.ptr(f.draw + 24)
+    many, joints = _word(f, "H", skeleton + 108)[0], f.ptr(skeleton + 40)
+    inverse, local, parents = f.ptr(skeleton + 48), f.ptr(skeleton + 56), [_word(f, "H", joints + 80 * k + 70)[0] for k in range(many)]
+    held = f.ptr(160) if _word(f, "Q", 160)[0] else None                    # where every joint stands on the finished car, once more, see running_gear.shift
+    world = f.ptr(held + 32) if held is not None and _word(f, "Q", held + 32)[0] else None
+    name = lambda k: bytes(f.v[(at := f.ptr(joints + 80 * k + 48)):at + 64]).split(b"\0")[0].decode("ascii")
+    where = {name(k): k for k in range(many)}
+    matrix = lambda at: np.array([[*_word(f, "3f", at + 16 * i), float(i == 3)] for i in range(4)], "f8")
+
+    def stands(k):
+        m = np.eye(4)
+        while k != 65535:
+            m, k = m @ matrix(local + 64 * k), parents[k]
+        return m
+    for new, (_, other) in rows.items():
+        k, o = where[new], where[other]
+        if k in parents:
+            raise ValueError("Something hangs on this joint: " + new)
+        m = stands(o) @ np.linalg.inv(stands(parents[k]))
+        for i in range(4):
+            struct.pack_into("<3f", f.v, local + 64 * k + 16 * i, *m[i, :3])
+            f.v[inverse + 64 * k + 16 * i:inverse + 64 * k + 16 * i + 12] = bytes(f.v[inverse + 64 * o + 16 * i:inverse + 64 * o + 16 * i + 12])
+        struct.pack_into("<4f3f", f.v, joints + 80 * k, *_turned(m[:3, :3]), *m[3, :3])
+        if world is not None:
+            for start, end in ((0, 28), (32, 44)):
+                f.v[world + 48 * k + start:world + 48 * k + end] = bytes(f.v[world + 48 * o + start:world + 48 * o + end])
+    return bytes(raw[:16]) + bytes(f.v) + bytes(f.p)
+
+
+def _turned(rows):
+    """x, y, z, w of a turn whose rows are the axes, as the joints of a file have it."""
+    a = np.asarray(rows, "f8").T
+    k = np.array([[a[0, 0] - a[1, 1] - a[2, 2], 0, 0, 0], [a[0, 1] + a[1, 0], a[1, 1] - a[0, 0] - a[2, 2], 0, 0], [a[0, 2] + a[2, 0], a[1, 2] + a[2, 1], a[2, 2] - a[0, 0] - a[1, 1], 0],
+                  [a[2, 1] - a[1, 2], a[0, 2] - a[2, 0], a[1, 0] - a[0, 1], a[0, 0] + a[1, 1] + a[2, 2]]]) / 3
+    q = np.linalg.eigh(k)[1][:, -1]
+    return q if q[3] >= 0 else -q
 
 
 def item(model):

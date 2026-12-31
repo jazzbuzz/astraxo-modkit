@@ -566,6 +566,8 @@ def lay_cars(exe, provider, index):
     """The cars as loose files beside the copy. That folder is only for them. When something else lies in it, that moves aside, so nothing gets lost and the game starts."""
     from .stock_vfs import prepare_launch
     layer, note = (exe.parent / name for name in CARS)
+    for path in (layer / "stream/addon").glob("*_ride.zcd"):            # how somebody sits on a motorbike: made anew after this, by pose_files() in modkit/ingame.py
+        path.unlink()
     try:
         prepare_launch(exe.parent, provider, index)
         return

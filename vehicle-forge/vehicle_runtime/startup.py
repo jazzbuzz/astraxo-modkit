@@ -35,6 +35,8 @@ def compile_set(out,profile=None,*,layered=False):
     if len(identities)!=327:raise ValueError("Invalid local stock index")
     filters={m["modelId"]:m.get("omitVisuals",[]) for m in entries}
     layouts={m["modelId"]:m.get("occupantLayout") for m in entries}
+    if not layered:         # Astra XO Modkit: a launcher built from its source does not take the poses of our riders. With the quad of the game both feet are off the road while they drive, with its motorbikes one is not
+        layouts={name:"quad" if str(layout).startswith("bike_") else layout for name,layout in layouts.items()}
     classes={m["modelId"]:m.get("vehicleClass") for m in entries}
     imported_wheels={m["modelId"]:m["importedWheelAssembly"] for m in entries if "importedWheelAssembly" in m}
     keys=set()

@@ -8,6 +8,12 @@ REQUIRED = {"chassis", "steeringwheel", "seat_dside_f", "seat_pside_f",
     part+"_"+corner for part in ("wheel","caliper","brakedisc") for corner in ("lf","rf","lr","rr")}
 
 
+# Astra XO Modkit: a motorbike has no doors, and joints nobody needs stand for the seats and the handlebar of the game's own bikes, see wheel_part.twins. For every check here they are the joints of the car it is
+# made from
+ASTRIDE = {"seat_f": "mod_seat_dside_f_attach", "seat_r": "mod_seat_pside_f_attach", "handlebars": "mod_shifter_head_attach", "none_dside_f": "door_dside_f", "none_pside_f": "door_pside_f",
+           "none_card_ds": "doorcard_dside_f", "none_card_ps": "doorcard_pside_f", "none_back_lf": "seat_back_lf", "none_back_rf": "seat_back_rf"}
+
+
 def check(condition, reason):
     if not condition:
         raise ValueError(reason)
@@ -134,13 +140,17 @@ def inspect_fragment(raw, *, panel_sections=None, donor="phoenix", retained_tier
     if not matches.all():
         joint = int(np.flatnonzero(~matches)[0])
         raise ValueError(f"Descriptor and local bind translation disagree for {layout[joint][0]} (joint {joint})")
+    real=[row[0] for row in layout]
+    if ASTRIDE.keys()&set(real) and not {ASTRIDE[name] for name in real if name in ASTRIDE}&set(real):
+        layout=[(ASTRIDE.get(name,name),*rest) for name,*rest in layout]
     missing=REQUIRED-{row[0] for row in layout}
     check(not missing,"Missing mechanical or occupant joints "+", ".join(sorted(missing)))
     world=verify_pose([row[1] for row in layout],*pose)
     if panel_sections is not None:
         skeleton=[dict(index=i,name=name,parent=parent if i else None,pivot=world[i,3,:3])
                   for i,(name,parent,_) in enumerate(layout)]
-        links=mapping(skeleton,read_groups(FragmentView(v,p),skeleton),donor)
+        links=read_groups(FragmentView(v,p),[dict(b,name=real[b["index"]]) for b in skeleton])
+        links=mapping(skeleton,{ASTRIDE.get(name,name) if name in real and real!=[row[0] for row in layout] else name:row for name,row in links.items()},donor)
     visual=set(JOINTS.values())
     windows=read_windows(v)
     check(not windows or word(draw+80,"Q"),"Missing first drawable level for breakable glass")
@@ -327,7 +337,8 @@ def check_package(path,model):
                       "Inconsistent skeleton or bind transforms across LODs")
         except (ValueError,struct.error,IndexError) as exc:
             raise ValueError(f"{name} — {exc}. Rebuild all three LODs from the same native profile.") from exc
-    if manifest.get("donor")=="phoenix":            # Astra XO Modkit: only the first file has the physics
-        far=torn((path/names[0]).read_bytes(),reference[0])
+    whole=(path/names[0]).read_bytes() if manifest.get("donor")=="phoenix" else b""
+    if b"seat_dside_f\0" in whole and not any(name.encode()+b"\0" in whole for name in ASTRIDE):          # Astra XO Modkit: only the first file has the physics. A motorbike was looked at before its joints got other names
+        far=torn(whole,reference[0])
         if far:
             print("Warning: a hard crash can pull away",", ".join(f"{joint} by {100*off:.0f} cm" for joint,off in sorted(far.items(),key=lambda row:-row[1])[:6]),flush=True)

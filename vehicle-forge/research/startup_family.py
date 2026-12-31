@@ -234,7 +234,11 @@ def validate_deviant_spawn(body,name):
 # How people sit in a car: the layout of a stock car that sits like that, and its number (Astra XO Modkit). The one of the Phoenix leans far back in a low seat, and in the upright seat of a tall car
 # its driver sat inside the backrest, only his arms looked out. 20 SUVs, 18 pickups, 27 sedans and 26 sports cars of 1.0.2.1 share these.
 LAYOUTS = {"super_low": ("tempesta", 0x8b20ea40), "standard": ("asterope2", 0x5633cf1b), "suv": ("mesa", 0x2c5c9847), "pickup": ("rebel", 0xc660c4ad), "classic": ("emperor", 0x64c1a768),
-           "van": ("burrito", 0x8adf98d5), "truck": ("biff", 0x2f4793eb), "minivan": ("minivan", 0xc895793b), "ute": ("picador", 0xfae68c05), "compact": ("blista2", 0x93bf491d)}
+           "van": ("burrito", 0x8adf98d5), "truck": ("biff", 0x2f4793eb), "minivan": ("minivan", 0xc895793b), "ute": ("picador", 0xfae68c05), "compact": ("blista2", 0x93bf491d),
+           # astride, as on the game's own motorbikes and its quad, read from the same list on 31 December 2026
+           "bike_sport": ("carbonrs", 0xc8ec6158), "bike_race": ("tribike", 0x8a966850), "bike_light": ("enduro", 0xffc49e7a), "bike_dirt": ("sanchez", 0x8e304960), "bike_cruiser": ("cliffhanger", 0x174e76e6), "bike_chopper": ("avarus", 0x14fd77de), "quad": ("blazer4", 0xa9178944),
+           # up into a high cab, through a hatch, or into a cockpit
+           "semi": ("phantom3", 0x43195dec), "apc": ("apc", 0x55d5a58f), "hatch": ("rhino", 0x4dc71455), "cockpit": ("lazer", 0xe7a599ff), "monster": ("marshall", 0x3d91a157), "riot": ("riot", 0x6fe10334)}
 
 
 def linked_id(stock, name, key, ids, reserved):
@@ -522,6 +526,7 @@ def extend(stock, name, donor="phoenix", *, vehicle_info=None, own_body=False, e
             if u("I",stock,src+256)!=number or layout=="super_low" and stock[src+568]!=7:
                 raise ValueError("Incompatible occupant layout profile")
             definition[256:260]=stock[src+256:src+260]
+            # The kind of vehicle (+560: 0 a car, 2 a quad, 7 a motorbike, 8 a bicycle) stays that of a car: with 2 the scripts of the game stood still for good as soon as one appeared (tried on 31 December 2026).
         struct.pack_into("<Q",definition,8,add(10,name.encode()+b"\0"))
         # Keep both dependency lookup keys for the existing donor metadata.
         if vehicle_info:

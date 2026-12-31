@@ -1,5 +1,20 @@
 # Changes
 
+## 0.99.21
+
+- **New: motorbikes drive in the game (Trial).** Bring in a GTA 5 bike or any 3D model of one. It rides on its own two wheels, the fork steers, and it leans into the bend.
+- **New: a real rider (Trial).** He swings his leg over, holds the grips, goes into the bend, and puts a foot down when he waits. In a hard crash he flies off.
+- **New: any wheels on a bike:** big, small, thin or fat. The fork grows with big wheels, so nothing touches. Or make it a chopper or a long drag bike.
+- **New: big GTA 5 vehicles keep their real size (Trial),** with all their wheels, six or eight as well. One slider makes any car bigger or smaller.
+- **New: guns that came with a mod shoot (Trial),** out of their own barrels. Left mouse button for the first ones, right mouse button for the second.
+- **New: the Lights page shows one light at a time.** Click a light on the car, or pick it in the list: color, strength, try it, copy its look, duplicate it.
+- **New: "One back"** takes back the last change of the open light, and leaves everything else as it is.
+- **New: a bench for your lights.** Day, night or a wet road, and every lamp of the car on its own switch.
+- **New: a start animation (Trial).** Your drawn lights come on from the front to the back when you get in, and go out the same way.
+- **New: drawn lights for a moment (Trial):** on the gas, over 90 km/h, at high revs or in a drift.
+- **Improved: a line you draw over a door,** the hood or the trunk opens with it, in the game too.
+- **Improved: small number plates for bikes,** with every country and your own text.
+
 ## 0.99.20
 
 - **New: a tidy garage.** My garage shows only cars you added or changed. "Add a car" always stays in sight, and "Show all" puts every car on one page.
