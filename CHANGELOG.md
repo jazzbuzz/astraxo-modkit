@@ -1,5 +1,9 @@
 # Changes
 
+## 0.99.18
+
+- **Fixed: the camera stood much too far away** from cars with light under the doors or a visible suspension. Your cars are repaired at the next start of the game, no need to build them again.
+
 ## 0.99.17
 
 - **Fixed: Windows Defender stopped the download** with "Trojan:Win32/Malgent". It was a false alarm about one small start file that nothing needs. The file is gone, everything else is the same.

@@ -180,7 +180,7 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `compiler/vertex_attributes.py` | changed | 2026-12-29 |  |
 | `compiler/wear.py` | new | 2026-12-29 | Where every spot of a car lies on its map for dirt, water and damage (Astra XO Modkit, GPL-3.0-only). |
 | `compiler/wheel_assembly.py` | new | 2026-12-27 | Which joint carries an imported wheel, and which of the donor's own wheel parts it replaces. |
-| `compiler/wheel_part.py` | new | 2026-12-30 | A wheel by itself, for the cars of the game (Astra XO Modkit, GPL-3.0-only). |
+| `compiler/wheel_part.py` | new | 2026-12-31 | A wheel by itself, for the cars of the game (Astra XO Modkit, GPL-3.0-only). |
 | `docs/MICROSOFT-RUNTIME.txt` | new | 2026-12-27 |  |
 | `research/component_catalog.py` | changed | 2026-12-29 |  |
 | `research/import_reference_vehicle.py` | changed | 2026-12-29 |  |
@@ -223,9 +223,9 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `tests/test_wear.py` | new | 2026-12-29 | The map for dirt, water and damage |
 | `tests/test_wheel_orientation.py` | changed | 2026-12-27 |  |
 | `tools/build_runner.py` | changed | 2026-12-27 |  |
-| `tools/ingame/LICENSES.txt` | new | 2026-12-30 |  |
-| `tools/ingame/astraxo-first.cpp` | new |  |  |
-| `tools/ingame/astraxo-first.dll` | new |  |  |
+| `tools/ingame/LICENSES.txt` | new | 2026-12-31 |  |
+| `tools/ingame/astraxo-first.cpp` | new | 2026-12-31 |  |
+| `tools/ingame/astraxo-first.dll` | new | 2026-12-31 |  |
 | `tools/ingame/ingame-parts.zip` | new | 2026-12-30 |  |
 | `tools/runner_dependencies.py` | changed | 2026-12-27 |  |
 | `tools/setup_sources.py` | changed | 2026-12-27 |  |

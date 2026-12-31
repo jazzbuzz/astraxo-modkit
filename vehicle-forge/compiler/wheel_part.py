@@ -15,6 +15,8 @@ Seen in the game on 30 December 2026, on its own Phoenix and Dominator:
   game runs: every ring goes to its own place, and the side of the tyre is stretched or pressed together without a step.
 - A part needs an entry in the game's own list of models, else it is taken and nothing is drawn (models() below).
 - An empty place in the list of names is ffffffff. Zero there is a name.
+- The game's camera stands as far behind a car as the box around it and all its parts needs, and the box of a part is the one in the game's list of models (models()), not the size in its file. The light under the
+  doors had one of 12 x 28 metres there, and the camera stood 37 metres away instead of 6 (told by the owner and measured on 31 December 2026: part on 37.5, off 7.3, on 37.6). A box inside the car changes nothing.
 """
 import struct
 
@@ -28,6 +30,8 @@ BARE = "astraxo_no_suspension"  # a feature of our own: what is drawn on the joi
 HIDES = 0x901b22a8          # one of the game's own features: what is drawn on its four wheel joints goes, the brake disc stays
 REACH = 3.5                 # how much bigger the balls around the groups of triangles are than they have to be: a wheel may be stretched that much, and no group may vanish at the edge of the picture
 EMPTY = 0xffffffff
+INSIDE = -.4, -.8, -.1, 0, .4, .8, .3, 0            # a box within every car, for what belongs to the car itself: its suspension and the light under its doors
+BOXES = 1                   # of the boxes in a finished list of cars. A list with parts and another number is made anew once (reference_host.py)
 RINGS = 10                  # so many joints for the side of a tyre at most
 VERSION = 2                 # of what package.json says about the wheels of a car
 MOST = 26                   # joints in one file (native/gadgets/stretch.h has room for so many)
@@ -453,7 +457,7 @@ def light(model):
 
 def models(names, add, new):
     """The entries of these wheels in the game's own list of models: name, the three versions of the file, the box. Without one the game takes the part, says so, and draws nothing (tried on 30 December 2026).
-    1,026 of its 1,159 tuning parts have this plain form: no points, no lamps. names: of the files. The box is that of a big wheel, because it may become one, and for a suspension as big as one may be. add puts something into a pool that is there, new makes one. Returns the places of the entries."""
+    1,026 of its 1,159 tuning parts have this plain form: no points, no lamps. names: of the files. The box is that of a big wheel, because it may become one, and for a suspension and the light under the doors one inside the car: the camera goes back for whatever sticks out. add puts something into a pool that is there, new makes one. Returns the places of the entries."""
     from component_catalog import identity
     flags = new(1, bytes((0, 1, 1, 1)))
     groups = add(71, struct.pack("<IIQIIQIIQ", 1, 1, flags, 2, 2, 1 << 20 | flags, 1, 1, 3 << 20 | flags))
@@ -463,7 +467,7 @@ def models(names, add, new):
     for i, stem in enumerate(names):
         row = bytearray(176)
         struct.pack_into("<QQQQIIQIIQ", row, 0, 0, identity(stem), 1, 24 * i << 20 | lods, 3, 3, levels, 3, 3, groups)
-        struct.pack_into("<4f4f", row, 80, *((-6, -8, -4, 0, 6, 20, 3, 0) if stem[-4:] == "_u04" else (-2, -3.4, -2, 0, 2, 3.4, 1.4, 0) if stem[-4:-2] == "_u" else (-.5, -.8, -.8, 0, .5, .8, .8, 0)))
+        struct.pack_into("<4f4f", row, 80, *(INSIDE if stem[-4:-2] == "_u" else (-.5, -.8, -.8, 0, .5, .8, .8, 0)))
         entries += row
     place = new(0x35113883, entries)
     return [176 * i << 20 | place for i in range(len(names))]

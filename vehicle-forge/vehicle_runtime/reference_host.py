@@ -137,6 +137,9 @@ def verified_snapshot(provider, index, cfg):
     layered = cfg.get("transport") == direct.SCOPE
     if index.get("layeredVfs", False) is not layered or index.get("parts") and not layered:        # Astra XO Modkit: made by 0.99.11 or 0.99.12, and no car gets into the game with it, see startup.bare()
         return False
+    from wheel_part import BOXES
+    if index.get("parts") and index.get("boxes") != BOXES:                                # Astra XO Modkit: made before 0.99.18, with it the game's camera stands far away from the car
+        return False
     required = {"startup.deflate","resources.tsv","vehicles.lang",
                 PATCH if layered else "changesets/ccs_core_vehicle_nonrpf.meta"}
     if not isinstance(files,dict) or not required.issubset(files):
