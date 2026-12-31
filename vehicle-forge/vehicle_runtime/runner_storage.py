@@ -383,6 +383,82 @@ def own_variables(text):
     return {name: value for name, value in found.items() if name not in PRIVATE}
 
 
+def debug_variables(text):
+    """The Debug tab of Tequila: a variable on each line, as players paste it: NAME=1, set NAME=1, export NAME=1, $env:NAME = "1" (debug_vars.rs of its 1.0.0; Astra XO Modkit)."""
+    found = {}
+    for line in map(str.strip, text.splitlines() if isinstance(text, str) else ()):
+        if not line or line.startswith(("#", ";", "//")) or line.lower().startswith("rem "):
+            continue
+        line = re.sub(r"(?i)^(?:\$env:|set\s+|export\s+)", "", line).strip().rstrip(";")
+        if len(line) > 1 and line[0] == line[-1] and line[0] in "\"'":
+            line = line[1:-1]
+        name, _, value = line.partition("=")
+        name, value = name.strip().upper(), value.strip()
+        if len(value) > 1 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1].strip()
+        if re.fullmatch(r"(?:LARP|TEQUILA)_[A-Z0-9_]+", name) and value and value.isprintable() and name not in PRIVATE:
+            found[name] = value
+    return found
+
+
+# What the window of Tequila 1.0.0 decides itself (process.rs): it takes these away from what Windows brings along, and refuses them in its Debug tab
+TEQUILA_OWN = frozenset("LARP_" + name for name in """
+    ENGINE LOG GAME_DIR CACHE_DIR SHADER_REPLACE DATA_DIR DLSS_PATH FSR_PATH XESS_PATH STREAMLINE_DIR MNK MNK_BINDINGS OVERLAY_THEME XESS_FG MFG_UNLOCKER XEMFG
+    OPTISCALER_XEFG OPTISCALER_XEFG_MULT FG_CAMERA FRAME_CAP DISPLAY DLSS_PRESET DLSS_RR_PRESET RR_PRESET DLSS_INT8 DLSS_INT8_DIR DLSS_INT8_FG_ENGINE OWNED RT RR_FORCE
+    FOG_FILTER FORCE_RT SUBRENDER_WORKERS LAZY_PIPELINES PERF_OVERLAY HIDE_PIPELINE_BANNER ACHIEVEMENTS ACHIEVEMENT_SIZE ACHIEVEMENT_PLACE ACHIEVEMENT_VOLUME ULTRAWIDE
+    NO_TEARING VSYNC ASYNC_COMPUTE WEATHER_FIX STEADY_INDIRECT_LIGHT RT_FAR_OBJECTS SHADOW_FIX PAD_MENU_CHORD DS_TRIGGERS DS_HAPTICS HAPTICS_GAIN_DB HAPTICS_LOG
+    DS_SPEAKER DS_SPEAKER_GAIN_DB DS_POLICE_RADIO DS_PS5_FEEL DS_TRIGGER_STRENGTH DS_LIGHTBAR XBOX_LED IMPULSE_TRIGGERS MIP_BIAS KEPT_MIPS_MB TEXTURE_POLICY QUAD_PREWARM
+    RAIN_BARRIERS KILLS_GO_ON FSR_FG_MOTION RDNA2_BENT_CONES RDNA2_NIGHT_SHADOWS DSTORAGE_CACHE_GB""".split())
+
+
+def tequila(launch, language, env, threads=None):
+    """What only Tequila's window hands over (process.rs of its 1.0.0, read on 31 December 2026; Astra XO Modkit). A setting it does not have stays unsaid, then the program decides."""
+    def say(name, value):
+        env["LARP_" + name] = str(value)
+    # A value its window would throw away (a file written by hand, or half) stays unsaid
+    known = lambda key, *values: launch[key] if isinstance(launch.get(key), str) and launch[key] in values else None
+    env.pop("LARP_RR_PRESET", None)
+    if preset := known("rrPreset", "D", "E", "F"):
+        say("RR_PRESET", preset)
+        say("DLSS_RR_PRESET", preset)
+    if launch.get("mipBias") == "auto":         # said by name here, and the program's own choice is another one
+        say("MIP_BIAS", "auto")
+    for name, value in (("DISPLAY", known("display", *map(str, range(1, 17)))), ("FRAME_CAP", known("frameCap", "auto", "30", "60", "90", "120", "144", "165", "180", "240")),
+                        ("FG_CAMERA", known("fgCamera", "projection")), ("TEXTURE_POLICY", known("texturePolicy", "vram", "full")),
+                        ("XBOX_LED", launch["xboxLed"] if isinstance(launch.get("xboxLed"), str) and re.fullmatch("[a-z0-9-]+", launch["xboxLed"]) and launch["xboxLed"] != "auto" else None)):
+        if value:
+            say(name, value)
+    for key, name, on, value in (("sharpShadows","SHADOW_FIX",True,"1"), ("trophies","ACHIEVEMENTS",True,"1"), ("keyboardMouse","MNK",False,"0"), ("xboxTriggers","IMPULSE_TRIGGERS",False,"0"),
+                                 ("dsHapticsLog","HAPTICS_LOG",True,"1"), ("amdFoliageFix","KILLS_GO_ON",True,"all"), ("rrForce","RR_FORCE",True,"1"), ("rainBarriers","RAIN_BARRIERS","off","off")):
+        if launch.get(key) is on or on == "off" and launch.get(key) == "off":
+            say(name, value)
+    for key, name in (("weatherFix","WEATHER_FIX"), ("quadPrewarm","QUAD_PREWARM")):
+        if isinstance(launch.get(key), bool):
+            say(name, int(launch[key]))
+    if launch.get("trophies") is True:
+        for name, value in (("ACHIEVEMENT_SIZE", known("trophySize", "small", "large")), ("ACHIEVEMENT_PLACE", known("trophyPlace", "top-left", "top-right", "bottom-left", "bottom", "bottom-right")),
+                            ("ACHIEVEMENT_VOLUME", {"off": "0", "low": "25", "high": "85"}.get(known("trophyVolume", "off", "low", "high")))):
+            if value:
+                say(name, value)
+    if "dsSpeaker" in launch:
+        say("DS_SPEAKER", {"all": "1", "police": "police"}.get(launch["dsSpeaker"], "0"))
+    if launch.get("dsPs5Feel") in ("on", "off"):
+        say("DS_PS5_FEEL", launch["dsPs5Feel"])
+    for key, name in (("dsHapticsGainDb","HAPTICS_GAIN_DB"), ("dsSpeakerGainDb","DS_SPEAKER_GAIN_DB")):
+        if type(launch.get(key)) is int:
+            say(name, max(-24, min(24, launch[key])))
+    threads = threads or os.cpu_count() or 1
+    pair = {"x3d": (8, False), "hybrid": (8, False) if threads >= 16 else (5, True), "safe": (5, True)}.get(launch.get("cpuProfile"))       # "auto" and "custom": the program and the two settings decide
+    if pair:
+        say("SUBRENDER_WORKERS", pair[0])
+        env.pop("LARP_ASYNC_COMPUTE", None)
+        if not pair[1]:
+            say("ASYNC_COMPUTE", 0)
+    if isinstance(language, str) and re.fullmatch(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*", language):
+        say("LANGUAGE", language)
+    env.update({name: value for name, value in debug_variables(launch.get("debugVars")).items() if name not in TEQUILA_OWN})          # the Debug tab has the last word, about the language too
+
+
 def apply_launcher_settings(config, env, launcher, *, card=None, data=None):
     """Everything the launcher's window hands over when somebody presses Play in it, by the rules of that window (process/environment.rs in Vodka 0.9, and what Vodka
     Continued 1.0 added). Startup and plugin policies stay separate. Left out on purpose: which extra packs somebody owns, mod folders, and the switches for finding crashes.
@@ -449,6 +525,8 @@ def apply_launcher_settings(config, env, launcher, *, card=None, data=None):
             path = Path(places.get("gameDir") or ".")/"bindings.ini"      # where the launcher looks next. Without it the game made itself a new file with the usual keys (Astra XO Modkit)
         if path.is_absolute() and path.exists():
             env[name] = str(real_place(path))
+    if "engine" in launch:                          # only Tequila has two ways to play under this name
+        tequila(launch, config.get("language"), env)
     apply_runtime_paths(config, env, launcher)
     for name, value in own_variables(launch.get("customEnv")).items():
         env.setdefault(name, value)                 # its window refuses names it sets itself

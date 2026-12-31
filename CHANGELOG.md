@@ -1,5 +1,13 @@
 # Changes
 
+## 0.99.14
+
+- **New: More launchers.** Tequila, Suspect Classic, Coroq and Kelvaroq start your cars now, and the newest Vodka Continued and Jaxe too. The Modkit finds yours by itself.
+- **New: Your launcher got an update?** Your cars move over by themselves, without a click. You can always go back.
+- **Fixed: Big wheels and the light under the doors** were off with Vodka Continued 1.1.5 and Tequila. They work there now.
+- **Improved: Tequila's own settings** count when you start the game from the Modkit: sharp shadows, frame limit, controller and more.
+- **Improved: Livery and stickers.** That is the new name of the page where you put your own design on the car.
+
 ## 0.99.13
 
 - **Fixed: Your cars are back in the game.** With a launcher set up the older way, every car was missing ("Invalid vehicle model"). Update and press "Start the game". No new build needed.

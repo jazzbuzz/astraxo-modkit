@@ -253,7 +253,7 @@ GUIDE = """# How the setup works
 
 It runs by itself, once for this PC. It asks one question: may it read your game? Press Yes, and the rest goes on alone. Your own launcher, your saves and your game stay as they are.
 
-1. **Launcher.** It finds the program that starts your GTA VI with mods: Vodka, LARP More Better, Tequila, Jaxe or another one of that kind.
+1. **Launcher.** It finds the program that starts your GTA VI with mods: Vodka, Tequila, LARP More Better, Jaxe, Suspect, Coroq, Kelvaroq or another one of that kind.
 2. **Game files.** It finds the folder with your GTA VI, version 1.0.2.1. It is only read.
 3. **Prepare.** It makes a private copy of your launcher that can load cars. That takes about half a minute and needs about 4.8 GB on the drive.
 4. **Ready.** The window closes, and Astra XO Modkit goes on.
@@ -308,7 +308,7 @@ def may_read(parent, home):
 
 
 def agreed(parent, home):
-    """Vise Forge contains small parts of Microsoft's runtime. zexrox passes them on with Microsoft's terms, and so do we: once, and only a person can say yes."""
+    """The files that bring cars into the game contain small parts of Microsoft's runtime. They are passed on with Microsoft's terms: once, and only a person can say yes."""
     from PySide6.QtWidgets import QMessageBox
     text, note, accepted = terms(home)
     if (read_json(note) or {}).get("sha256") == accepted["sha256"]:

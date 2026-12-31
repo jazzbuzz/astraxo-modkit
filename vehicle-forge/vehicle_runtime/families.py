@@ -15,15 +15,19 @@ import struct
 
 NAMES = {"vodka": "Vodka", "pascalvodka": "PascalVODKA", "tequila": "Tequila", "jaxe": "Jaxe", "larp": "LARP", "larpcity": "LarpCity", "larp-city": "LarpCity", "larp-amd": "LARP AMD",
          "larp-dilih": "DILIH", "dilih": "DILIH", "minixs": "MiniXS", "gimzzy": "GIMZZY", "gimmzy": "GIMZZY", "revictory": "ReVIctory", "victory": "VIctory", "justcity": "JustCity",
-         "darlinglucia": "DarlingLucia", "oceandrive": "OceanDrive", "kittygasm": "KittyGasm", "xmem": "xmem", "revive-runtime": "Project ReVIve"}
+         "darlinglucia": "DarlingLucia", "oceandrive": "OceanDrive", "suspect": "Suspect", "suspect-classic": "Suspect Classic", "victory-suspect": "VIctory Suspect", "funk": "FUNK", "coroq": "Coroq",
+         "coroq-engine": "Coroq", "kelvaroq": "Kelvaroq", "kelvaroq-engine": "Kelvaroq", "darner": "Darner", "kittygasm": "KittyGasm", "xmem": "xmem", "revive-runtime": "Project ReVIve"}
 STEMS = (*NAMES, "sousa", "darner", "kestrel-next", "clancy", "palmline", "yotikz", "leonida", "leila", "bandaid", "foxhound", "vesper", "thanos", "aura", "ditto", "everclear", "larpslop",
-         "anachronic", "kelvaroq-engine", "coroq")
+         "anachronic")
 SURE = re.compile(r"(?:pascal)?vodka[\w .+-]*\.exe", re.I)            # these are launchers for certain, the other names could be anything
 # vodka-continued.exe, jaxe-rx6000.exe, tequila2.exe: a known name, alone or with something behind it
 PROGRAM = re.compile(r"(?:%s)(?:(?:[-_ .+]|\d)[\w .+-]*)?\.exe|%s" % ("|".join(sorted(map(re.escape, STEMS), key=len, reverse=True)), SURE.pattern), re.I)
 WINDOWS = re.compile(r"launcher|setup|install|update|crash|convert|baker|unins", re.I)     # their windows and tools
 VODKA_LIKE = {"tequila": "app.tequila.launcher"}        # launchers with a window like Vodka's keep its settings below %APPDATA% under a name like this
 VODKA = "app.skuza.vodka"
+MADE = {"native", "radv"}               # folders inside a launcher with programs it makes or keeps for itself, with the same names: tequila.exe is the game there, Jaxe has a second one for AMD's open driver
+ENGINE = re.compile(r"(?:kelva|co)roq-engine\.exe", re.I)              # only these two keep the launcher itself in there, their windows lie one folder above
+HOOKS = ("COROQ", "KELVAROQ")            # they name what they load in COROQ_LOAD_DLLS, and VISE has a file for that (forge_package.HOOK)
 _WORD = re.compile(rb"([A-Z][A-Z0-9]{1,18})_(DATA|CACHE|GAME)_DIR")
 _PLAIN = re.compile(r"[A-Za-z0-9_.,:+-]{1,64}")
 
@@ -112,13 +116,120 @@ def _played(folder):
 
 def saves_of(stock, prefix):
     """The folder where a launcher without such a window keeps its saves: what Windows was told, or the place where somebody played last, or the one it takes by itself."""
+    if home := _home_with_versions(stock):          # Suspect's window listens to nobody else
+        return home / "data"
     if told := os.environ.get(prefix + "_DATA_DIR"):
         return Path(told)
+    if prefix in HOOKS:
+        return _place(stock, prefix, "data")
+    if prefix == "DARNER":
+        return _darner("DATA_DIR", "data")
     local, stem = Path(os.environ["LOCALAPPDATA"]), stock.stem.lower()
     names = dict.fromkeys((prefix.lower(), stem, re.split("[-_ ]", stem)[0]))
     places = [*(local / name / "data" for name in names), stock.parent / "data", stock.parent.parent / "data"]
     best = max(places, key=_played)
     return best if _played(best) else places[0]
+
+
+def _darner(name, usual):
+    """The saves or the shaders of Darner: Windows says so, or somebody picked a folder in its menu (F1, Tools), which stands in folders.txt, or they lie in the usual place."""
+    home = Path(os.environ["LOCALAPPDATA"]) / "darner"
+    try:
+        rows = dict(line.split("=", 1) for line in (home / "folders.txt").read_text(encoding="utf-8-sig").splitlines() if "=" in line and not line.lstrip().startswith(("#", ";")))
+    except (OSError, ValueError):
+        rows = {}
+    rows = {key.strip(): value.strip().strip('"') for key, value in rows.items()}
+    for key, more in (("DARNER_" + name, ""), ("DARNER_HOME", usual)):
+        told = os.environ.get(key) or rows.get(key) or ""
+        if told and Path(told).is_absolute():
+            return Path(told) / more
+    return home / usual
+
+
+def _home_with_versions(stock):
+    """Suspect keeps every version of itself in versions\\v3.2.1 of one folder, and the saves, the settings and the shaders beside that. The whole folder may lie anywhere."""
+    home = stock.parent.parent.parent
+    return home if stock.parent.parent.name.lower() == "versions" and (home / "data").is_dir() else None
+
+
+def _older(stock):
+    """Up to 2.0.0-beta Suspect kept its settings in an .ini and its shaders in suspect-cache (LAST_INI in its dialect.rs)."""
+    found = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)(?:-(.+))?", stock.parent.name.lower())
+    number = tuple(map(int, found.groups()[:3])) if found else (9,)
+    return number < (2, 0, 0) or number == (2, 0, 0) and (found[4] or "z") <= "beta"
+
+
+def cache_of(stock, prefix, saves):
+    """The folder with the shaders of a launcher without a window like Vodka's. A new one costs the person many minutes."""
+    if home := _home_with_versions(stock):          # a folder chosen in its window stands in a note, as ...\\suspect-cache. This program takes the one beside it
+        name = "suspect-cache" if _older(stock) else "suspect-cache-2"
+        try:
+            chosen = Path((home / "cache-folder.txt").read_text(encoding="utf-8-sig").strip())
+            if chosen.is_absolute() and chosen.name == "suspect-cache" and chosen.parent.is_dir():
+                return chosen.with_name(name)
+        except (OSError, ValueError):
+            pass
+        return home / name
+    if told := os.environ.get(prefix + "_CACHE_DIR"):
+        return Path(told)
+    if prefix in HOOKS:
+        return _place(stock, prefix, "cache")
+    if prefix == "DARNER":
+        return _darner("CACHE_DIR", "cache-next")
+    return saves.parent / "cache"
+
+
+def _own_window(stock, prefix):
+    """(folder, settings, folder of the big files) of Coroq or Kelvaroq. Their window keeps its settings in a file without an ending. A folder named portable beside it holds
+    everything instead of the PC (docs/settings.md of Coroq 1.6.1)."""
+    name, portable = prefix.capitalize(), stock.parent.parent / "portable"
+    roaming, local = (portable / "Roaming", portable / "Local") if portable.is_dir() else (Path(os.environ["APPDATA"]), Path(os.environ["LOCALAPPDATA"]))
+    return roaming / name, _read(roaming / name / "settings"), local / name
+
+
+def _place(stock, prefix, what):
+    """The saves or the shaders: of the player who is chosen in the window, or the folder set there, or the usual one."""
+    _, chosen, local = _own_window(stock, prefix)
+    told = chosen.get(what)
+    if what == "data" and chosen.get("profile"):            # PlayerProfiles.cs: the saves of a player lie in a folder data of theirs
+        rows = chosen.get("profiles")
+        own = next((p.get("folder") for p in (rows if isinstance(rows, list) else ()) if isinstance(p, dict) and p.get("id") == chosen["profile"]), None)
+        told = str(Path(own) / "data") if isinstance(own, str) and own else told
+    return Path(told) if isinstance(told, str) and Path(told).is_absolute() else local / what
+
+
+def own_files(stock, prefix):
+    """{"GRAPHICS_FILE": path, …}: the picture and the keys somebody has set in Coroq or Kelvaroq. Each game has a folder of its own there, the one changed last counts."""
+    if prefix not in HOOKS:
+        return {}
+    home, _, _ = _own_window(stock, prefix)
+    found = {}
+    for key, name in (("GRAPHICS_FILE", "graphics.json"), ("KEYS_FILE", "overlay.toml")):
+        files = [p for p in (*home.glob("games/*/" + name), home / name) if p.is_file()]
+        if files:
+            found[key] = max(files, key=lambda p: (p.parent != home, p.stat().st_mtime))
+    return found
+
+
+def own_words(stock, prefix, saves):
+    """What a launcher without such a window puts behind --execute itself: its settings file and the console it plays."""
+    if prefix in HOOKS:
+        chosen = _own_window(stock, prefix)[1]
+        rows = (("--console", chosen.get("console") or "series-x"), ("--stream-budget", chosen.get("streamBudget") or ""), ("--card-budget", chosen.get("cardBudget") or ""))
+        return [word for flag, value in rows if checked(flag, str(value)) for word in (flag, str(value))]
+    home = _home_with_versions(stock)
+    path = home / "data/suspect.toml" if home else None
+    if not path or not path.is_file() or _older(stock):
+        return []
+    words = ["--config", str(path)]
+    try:
+        import tomllib
+        console = str((tomllib.loads(path.read_text(encoding="utf-8-sig")).get("meta") or {}).get("console") or "")
+        if checked("--console", console):
+            words += ["--console", console]
+    except (OSError, ValueError, AttributeError):
+        pass
+    return words
 
 
 def last_start(stock, prefix):

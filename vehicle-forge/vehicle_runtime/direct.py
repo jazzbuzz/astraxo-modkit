@@ -1,9 +1,9 @@
 """The original launcher, exactly as it is, with cars (Astra XO Modkit).
 
-A private copy of the launcher's own program files, beside it Vise Forge and VISE (forge_package.py) and a folder "mods" with the cars.
+A private copy of the launcher's own program files, beside it the files of VISE (forge_package.py) and a folder "mods" with the cars.
 The original is only read, nothing is built, and no tool is needed. How cars reach the game that way is zexrox's work
 (Vehicle Forge b1e9ac99: stock_player.py, stock_vfs.py, layered_startup.py). He drove with the original VODKA 0.9.0 and LARP
-More Better 0.8.1. Vise Forge hooks into the game, not into the launcher, so any launcher of that kind can have such a copy.
+More Better 0.8.1. VISE hooks into the game, not into the launcher, so any launcher of that kind can have such a copy.
 One that nobody has driven with yet says so.
 
 All copies share one entry on Vehicle Forge's list, see use(). The cars, the private view of the game and the settings
@@ -33,7 +33,9 @@ from .stock_vfs import VFS_OPTIONS
 SCOPE = "vise-forge-" + forge.VERSION                      # the name zexrox gives this way in multi-host.json
 DRIVEN = {"815b6ab5012f08f1cb6d917ce56204da7303aa794b2c5ef74b22354ab74ecb87",           # VODKA 0.9.0 and LARP More Better 0.8.1:
           "b5c223483973cadf346830588501bda7d236e008aa8fbc70b55db7ea39efda3d"}           # zexrox drove with exactly these two
-FOLDERS = ("D3D12", "dlss", "fsr", "xess", "streamline", "shader-replace", "presets", "legal", "licenses")
+FOLDERS = ("D3D12", "dlss", "dlssnr", "dlss-nr-compat", "fsr", "xess", "streamline", "shader-replace", "presets", "legal", "licenses")
+HOOK_FOLDERS = ("manifest", "mfg-unlocker", "mfg-unlocker-1.8.1", "dlss-int8")                   # what Coroq and Kelvaroq keep beside their engine, too
+HOOK_NOTES = {"build.json", "engine-switches.txt"}
 # Files other mods put beside a launcher. The copy has its own ways in, and two of them would trip over each other.
 STRANGERS = {"xinput1_4.dll", "xinput1_3.dll", "xinput9_1_0.dll", "dinput8.dll", "dsound.dll", "version.dll", "winmm.dll", "winhttp.dll", "wininet.dll",
              "dxgi.dll", "d3d11.dll", "d3d12.dll", "opengl32.dll", "vise_core.dll", "vicehook.dll"}
@@ -81,6 +83,11 @@ def _word(exe):
     return families.word(data, exe.stem)
 
 
+def parts(name):
+    """The files of VISE that go beside a launcher with this word."""
+    return forge.parts_for(name in families.HOOKS)
+
+
 def _asks(data):
     data = data.lower()
     return b"xinput1_4" in data or "xinput1_4".encode("utf-16-le") in data
@@ -89,12 +96,12 @@ def _asks(data):
 def program_files(exe):
     """{name in the copy: file} of what the launcher needs to run. Its saves, caches, settings and mods stay out, and so does everything the packages bring
     themselves: who has put VISE into the launcher has its notices there already, and the setup stopped with "File exists" up to 0.99.3."""
-    root, found = exe.parent, {exe.name: exe}
+    root, found, hook = exe.parent, {exe.name: exe}, word(exe) in families.HOOKS
     for path in sorted(root.iterdir()):
         name = path.name.lower()
-        if path.is_file() and path.suffix.lower() == ".dll" and name not in STRANGERS:
+        if path.is_file() and (path.suffix.lower() == ".dll" and name not in STRANGERS or hook and name in HOOK_NOTES):
             found[path.name] = path
-    for folder in FOLDERS:
+    for folder in (*FOLDERS, *(HOOK_FOLDERS if hook else ())):
         if (root / folder).is_dir():
             for path, rel, info in everything(root / folder, folder):
                 if info is not None:
@@ -104,7 +111,7 @@ def program_files(exe):
             for path, rel, info in everything(other / folder, folder):
                 if info is not None:
                     found.setdefault(rel.as_posix(), path)
-    ours = {name.lower() for name in (*forge.COMPONENTS, *forge.NOTICES)}
+    ours = {name.lower() for name in (*forge.COMPONENTS, forge.HOOK, *forge.NOTICES)}
     found = {name: path for name, path in found.items() if name.lower() not in ours}
     if sum(p.stat().st_size for p in found.values()) > LIMIT:
         raise ValueError("The launcher's folder is unexpectedly large.")
@@ -193,7 +200,7 @@ def prepare(stock, progress=lambda text: None, cancelled=lambda: False, name="",
             (stage / file).parent.mkdir(parents=True, exist_ok=True)
             copy_verified(path, stage / file)
         progress("Adding the in-game menu and the part that loads cars…")
-        forge.extract(package, stage)
+        forge.extract(package, stage, word(source) in families.HOOKS)
         (stage / "vise-vfs.ini").write_text(VFS_OPTIONS + "enable_xml_patches=true\n", encoding="ascii")
         listing = {rel.as_posix(): forge.digest(path) for path, rel, info in scan(stage, Path(".")) if info is not None}
         (stage / "vise.ini").write_text("[vise]\n# The modkit looks after the version, so VISE needs no reminder over the game.\nupdate_reminder = false\n", encoding="ascii")
@@ -283,10 +290,11 @@ def _hand_over(old, new, listed):
     """What belongs to the person or to the cars moves on to the next copy. listed: the files that came with the old one."""
     if not old.is_dir():
         return
+    listed = {name.lower() for name in listed}      # Coroq brings a folder mfg-unlocker along, and Windows takes that for the MFG-Unlocker of the person
     theirs = [*((old / name, Path(name)) for name in SETTINGS), *((path, rel) for folder in ADDED if (old / folder).is_dir() for path, rel, info in everything(old / folder, folder) if info is not None)]
     for path, rel in theirs:
         name, target = rel.as_posix(), new / rel
-        if path.is_file() and name not in listed and name != GADGETS and (not target.exists() or target.stat().st_mtime_ns < path.stat().st_mtime_ns):
+        if path.is_file() and name.lower() not in listed and name != GADGETS and (not target.exists() or target.stat().st_mtime_ns < path.stat().st_mtime_ns):
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(path, target)              # with its date: on the way back the newer one counts
     if all((old / name).exists() and not (new / name).exists() for name in CARS):
@@ -306,13 +314,13 @@ def copies():
 
 
 def current(stock, saves=None):
-    """A copy that has exactly what the launcher has today, or None. After an update of the launcher, or of Vise Forge, there is none."""
+    """A copy that has exactly what the launcher has today, or None. After an update of the launcher, or of VISE, there is none."""
     stock = Path(stock)
-    rows = [(exe, data) for exe, data in copies() if data["original"] == str(stock) and (data.get("saves") or "") == str(saves or "") and forge.COMPONENTS.items() <= data["files"].items()]
+    rows = [(exe, data) for exe, data in copies() if data["original"] == str(stock) and (data.get("saves") or "") == str(saves or "") and parts(data.get("word")).items() <= data["files"].items()]
     if rows:
         here = {name: forge.digest(path) for name, path in program_files(stock).items()}
         for exe, data in rows:
-            extra = {*forge.COMPONENTS, *forge.NOTICES, "vise-vfs.ini"}
+            extra = {*parts(data.get("word")), *forge.NOTICES, "vise-vfs.ini"}
             if {name: value for name, value in data["files"].items() if name not in extra} == here and not trouble(exe, data):
                 return exe
     return None
@@ -365,7 +373,7 @@ def mend(key):
     stock, bad = Path(data["original"]), trouble(exe, data)
     same = same_program(exe, stock)
     fresh = {name for name in program_files(stock) if name not in data["files"]} if same else set()
-    if not forge.COMPONENTS.items() <= data["files"].items():
+    if not parts(data.get("word")).items() <= data["files"].items():
         fresh.add(f"VISE {forge.VISE}")
     if bad and not same:
         raise ValueError(f"The copy of your launcher is damaged ({', '.join(bad[:3])}), and the launcher itself is another version by now. Choose it again under “Change the launcher”.")
@@ -426,7 +434,7 @@ def storage(exe):
     else:
         name = data.get("word") or "LARP"
         saves = families.saves_of(stock, name)
-        cache = os.environ.get(name + "_CACHE_DIR") or saves.parent / "cache"
+        cache = families.cache_of(stock, name, saves)
     return stock, _folder(cache, "its cache"), _folder(saves, "your saves"), settings
 
 
@@ -510,8 +518,12 @@ def environment(inherited, name="LARP"):
     off = {"VISE_DISABLE_BOOTSTRAP", "VISE_XINPUT_NO_BOOTSTRAP", "LARP_NO_MODS", name + "_NO_MODS"}
     if any(key.upper() in off and value not in ("0", "") for key, value in inherited.items()):
         raise ValueError("Turn off Clean Launch to play with add-ons.")
-    folders = {f"{w}_{n}" for w in ("LARP", name) for n in ("CONFIG", "DATA_DIR", "CACHE_DIR", "PIPELINE_CACHE_DIR", "MODS_DIR")}
-    return {k: v for k, v in inherited.items() if not k.upper().startswith(("VISE_", "VEHICLE_FORGE_", "VEHICLE_SDK_")) and k.upper() not in folders}
+    folders = {f"{w}_{n}" for w in ("LARP", name) for n in ("CONFIG", "DATA_DIR", "CACHE_DIR", "PIPELINE_CACHE_DIR", "MODS_DIR", "ENGINE", "MODS", "LOAD_DLLS")}
+    clean = {k: v for k, v in inherited.items() if not k.upper().startswith(("VISE_", "VEHICLE_FORGE_", "VEHICLE_SDK_")) and k.upper() not in folders}
+    if name == "SUSPECT":                   # its window lets nothing of another edition or an older start through (not_inherited in its engine.rs)
+        clean = {k: v for k, v in clean.items() if not k.upper().startswith(("SUSPECT_", "VICTORY_"))}
+    clean["LARP_ENGINE"] = "classic"        # Tequila has two ways to play behind the same words, and takes the one somebody chose in the game last. The cars come in with this one
+    return clean
 
 
 def lay_cars(exe, provider, index):
@@ -632,10 +644,10 @@ def _roomy(path):
 LIBRARIES = ("DLSS_PATH", "FSR_PATH", "XESS_PATH", "STREAMLINE_DIR", "SDL_PATH", "SHADER_REPLACE")
 
 
-def attach(exe, env, *, external=False):
+def attach(exe, env, *, external=False, game=None):
     """Give this start the person's own saves, cache and settings. Returns what the launcher's own window would add to the command line.
     external: that window starts the game itself and has passed all of it on already."""
-    from .runner_storage import addon_for, apply_launcher_settings, apply_runtime_paths, graphics_card
+    from .runner_storage import TEQUILA_OWN, addon_for, apply_launcher_settings, apply_runtime_paths, graphics_card
     data = policy(exe)
     stock, cache, saves, settings = storage(exe)
     name, mine, words = data.get("word") or "LARP", {}, []
@@ -645,9 +657,14 @@ def attach(exe, env, *, external=False):
     elif data["kind"] == "other":
         switches, words = families.last_start(stock, name)
         env.update(switches)
+        words = [*families.own_words(stock, name, saves), *words]
+        mine.update({"LARP_" + key: str(path) for key, path in families.own_files(stock, name).items()})
         if (stock.parent / "bindings.ini").is_file():           # the person's own keys lie beside the program. The copy would make itself a new file with the usual ones
             mine["LARP_MNK_BINDINGS"] = str(stock.parent / "bindings.ini")
     else:
+        if "engine" in launch:                                  # Tequila's window takes these away from what Windows brings along
+            for key in [key for key in env if key.upper() in TEQUILA_OWN and key.upper() != "LARP_ENGINE"]:
+                del env[key]
         if settings or data["kind"] == "vodka":                 # a Vodka nobody has opened yet has the usual settings
             apply_launcher_settings(settings, mine, stock, data=saves)
         if data["kind"] == "vodka":
@@ -678,6 +695,13 @@ def attach(exe, env, *, external=False):
         env.pop(f"{name}_{part}", None)
         mine.pop("LARP_" + part, None)
     apply_runtime_paths({"lmbConfig": ""} if data["kind"] == "lmb" else {}, mine, exe)
+    if name in families.HOOKS:
+        mine["LARP_LOAD_DLLS"] = str(exe.parent / forge.HOOK)           # its way to start VISE. What the person lists there for the launcher's own start stays out: two loaders get in each other's way
+        if game:                                                        # they bring a list of the shaders the game really draws with. Without the folder they don't know the build, leave the list alone and make ten times as many before the first start goes on
+            mine["LARP_GAME_DIR"] = str(game)
+        for key, folder in (("DLSS_PATH", "streamline"), ("FSR_PATH", "fsr")):
+            if (exe.parent / folder).is_dir():
+                mine["LARP_" + key] = str(exe.parent / folder)          # all of NVIDIA's files lie in one folder there
     mine.update(LARP_DATA_DIR=str(saves), LARP_CACHE_DIR=str(cache))
     for key in ("LARP_DATA_DIR", "LARP_CACHE_DIR"):
         env.pop(key, None)

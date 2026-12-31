@@ -95,6 +95,8 @@ def launchers_in(folder, names):
     """Which of these program names in a folder are launchers by the engine's lists and by a look into the program."""
     from vehicle_runtime import direct, families
     folder = Path(folder)
+    if folder.name.lower() in families.MADE:
+        names = [n for n in names if families.ENGINE.fullmatch(n)]
     return [folder / n for n in names if families.PROGRAM.fullmatch(n) and not families.WINDOWS.search(n) and not families.is_window(folder / n)
             and (families.SURE.fullmatch(n) or direct.suits(folder / n))]
 

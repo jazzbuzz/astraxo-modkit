@@ -257,7 +257,7 @@ def launch(key=runners.REFERENCE, *, wait=False, options=None):
             from .runner_storage import identity, is_lmb, reuse, startup_options
             startup_options(identity(runners.executable(key)) or ("lmb-" if is_lmb(runners.executable(key)) else None), env)
             if own:
-                extra = direct.attach(exe, env, external=options is not None)
+                extra = direct.attach(exe, env, external=options is not None, game=Path(cfg["arguments"][1]).parent)
             else:
                 provider = reuse(runners.executable(key), Path(environment(HOME)["archive"]).parent.resolve(), env, idle, provider, external=options is not None)
         env.pop("VEHICLE_FORGE_STARTUP_ARCHIVE",None)
