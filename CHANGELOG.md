@@ -1,5 +1,15 @@
 # Changes
 
+## 0.99.19
+
+- **New: stickers go around the whole car.** Drag one over edges, from the door to the roof, the hood and the back. It lies smooth on the paint, in the game too.
+- **New: one side or both sides.** Every sticker, number, word and picture has this switch. A new one goes on the side you look at.
+- **New: "You're editing ..."** The panel, the small box and a fine frame on the car always show the part you changed last. Small tags take you to the next part.
+- **New: rims and tires have a page each.** Click the rubber for the tires, the metal for the rims, the brake for the brakes.
+- **Fixed: big wheels go off again.** Press "Normal wheels", or click the look once more.
+- **Fixed: a click on the hood said "Roof"** on some modern cars. New cars are divided right. Your cars keep all their paint and get the right names.
+- **Fixed: a click moved an open sticker** when you wanted another part. Now it opens the part you click.
+
 ## 0.99.18
 
 - **Fixed: the camera stood much too far away** from cars with light under the doors or a visible suspension. Your cars are repaired at the next start of the game, no need to build them again.
