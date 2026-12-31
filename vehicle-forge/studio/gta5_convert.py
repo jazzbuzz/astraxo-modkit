@@ -10,6 +10,7 @@ import struct
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
+import zlib
 
 import numpy as np
 from PIL import Image
@@ -17,9 +18,19 @@ from gta5_archive import FLAGS, discover, LIMIT
 
 
 def models(files):
+    """Every car of a mod: (path, edition). Tuning parts are none: the ones a carcols.meta names, what lies in a vehiclemods archive, and beside a vehicles.meta everything it doesn't name. An owner of a
+    LaFerrari mod was asked to choose between fifteen exhausts, roofs and stickers (Astra XO Modkit, 31 December 2026)."""
     liveries = livery_models(files) | kit_models(files)
+    stem = lambda key: Path(key).stem.removesuffix("_hi")
+    known = {}
+    for key in files:
+        if key.endswith(".yft") and package(key) not in known:
+            named = {item.findtext("modelName","").strip().lower() for root in metas(files,"vehicles.meta",package(key)) for item in root.iter("Item")} - {""}
+            there = {stem(k) for k in files if k.endswith(".yft") and package(k)==package(key)}
+            known[package(key)] = named & there
     for key, blob in sorted(files.items()):
-        if Path(key).stem.removesuffix("_hi") in liveries:
+        if stem(key) in liveries or key.endswith(".yft") and (known[package(key)] and stem(key) not in known[package(key)]
+                                                              or "/vehiclemods/" in "/"+key and not any(stem(key) in v for v in known.values())):
             continue
         if key.endswith(".yft") and not (key.endswith("_hi.yft") and key[:-7]+".yft" in files):
             version, = struct.unpack_from("<I", blob, 4)
@@ -325,6 +336,27 @@ def share_wheels(names, groups):
     return turned
 
 
+def whole(data):
+    """Is a resource there to its end? One that was cut off while it was downloaded stops in the middle of what is packed in it."""
+    if data[:4]!=b"RSC7":
+        return False
+    unpack = zlib.decompressobj(-15)
+    try:
+        for at in range(16,len(data),1<<20):
+            unpack.decompress(data[at:at+(1<<20)])
+    except zlib.error:
+        return False
+    return unpack.eof
+
+
+def turn(q):
+    """The rotation of a joint, made whole. Old mods have some that are a little too long or too short, or no rotation at all, and the game takes them as they are: one such joint stopped a whole
+    car with "invalid quaternion" (Astra XO Modkit, 31 December 2026)."""
+    q = [x if np.isfinite(x) else 0. for x in map(float,q)]
+    size = float(np.sqrt(sum(x*x for x in q)))
+    return [x/size for x in q] if size > 1e-6 else [0.,0.,0.,1.]
+
+
 def convert(files, key, destination):
     name, parts, row, handling = resources(files,key)
     mods = livery_mods(files,key)
@@ -343,12 +375,22 @@ def convert(files, key, destination):
         folder = Path(tmp)
         for filename, data in parts.items():
             (folder/filename).write_bytes(data)
-        proc = subprocess.run(["dotnet",str(reader),*parts],cwd=tmp,capture_output=True,
-                              timeout=240,creationflags=FLAGS)
+        read_all = lambda: subprocess.run(["dotnet",str(reader),*parts],cwd=tmp,capture_output=True,timeout=240,creationflags=FLAGS)
+        proc, damaged = read_all(), []
+        if proc.returncode:             # one damaged picture file must not stop the car: it goes in without it (Astra XO Modkit)
+            bad = [n for n, data in parts.items() if not whole(data)]
+            if "model.yft" in bad:
+                raise ValueError("Invalid compressed entry: "+key)
+            if bad:
+                damaged = sorted({Path(path).name for path, data in files.items() for n in bad if data is parts[n]})
+                for n in bad:
+                    del parts[n]
+                proc = read_all()
         if proc.returncode:
-            raise ValueError("GTA V reader failed: "+proc.stderr.decode(errors="replace")[:600])
+            said = proc.stderr.decode(errors="replace").strip().splitlines()
+            raise ValueError("GTA V reader failed: "+(said[0] if said else "no reason given")[:400])
         root = xml((folder/"model.yft.xml").read_bytes())
-        carried = [(label, second_picture(xml((folder/f"liv{i}.yft.xml").read_bytes()))) for i, (label, _) in enumerate(mods)]
+        carried = [(label, second_picture(xml((folder/f"liv{i}.yft.xml").read_bytes()))) for i, (label, _) in enumerate(mods) if f"liv{i}.yft" in parts]
         read = {}
         for model, file in pieces.items():
             try:
@@ -364,6 +406,8 @@ def convert(files, key, destination):
             kit.append({**{k:v for k,v in entry.items() if k!="files"},"models":got})
         info = write_glb(root,folder,destination,name,row,mods=carried,tuning=kit,unread=unread)
         info["sourceHandling"] = handling
+        if damaged:
+            info["damaged"] = damaged
         sirens = siren_settings(files,key)
         if sirens:
             info["sirens"] = sirens
@@ -618,7 +662,7 @@ def write_glb(root, folder, destination, name, row=None, mods=(), tuning=(), unr
         for b in bones:
             q = [float(b.find("Rotation").get(k)) for k in "xyzw"]
             matrix = np.eye(4)
-            matrix[:3,:4] = np.asarray(affine(dict(rotation=q,translation=xyz(b.find("Translation")).tolist(),
+            matrix[:3,:4] = np.asarray(affine(dict(rotation=turn(q),translation=xyz(b.find("Translation")).tolist(),
                                                     scale=xyz(b.find("Scale")).tolist())))[:3,:4]
             parent = number(b,"ParentIndex")
             matrices.append(matrices[parent]@matrix if 0<=parent<len(matrices) else matrix)

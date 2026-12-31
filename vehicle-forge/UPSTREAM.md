@@ -187,8 +187,8 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `research/startup_family.py` | changed | 2026-12-30 |  |
 | `research/startup_package.py` | changed | 2026-12-29 |  |
 | `studio/build_worker.py` | changed | 2026-12-27 |  |
-| `studio/gta5_archive.py` | changed | 2026-12-29 |  |
-| `studio/gta5_convert.py` | changed | 2026-12-29 |  |
+| `studio/gta5_archive.py` | changed | 2026-12-31 |  |
+| `studio/gta5_convert.py` | changed | 2026-12-31 |  |
 | `studio/launcher_play.py` | changed | 2026-12-29 |  |
 | `studio/project.py` | changed | 2026-12-30 |  |
 | `studio/runner_setup.py` | changed | 2026-12-30 |  |
@@ -202,7 +202,7 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `tests/test_frame_bits.py` | new | 2026-12-28 | The normal of every corner says which way the picture runs over the surface. |
 | `tests/test_game_environment.py` | changed | 2026-12-28 |  |
 | `tests/test_game_files.py` | new | 2026-12-28 | Which files are the game's, and what counts as a link (Astra XO Modkit). |
-| `tests/test_gta5_import.py` | changed | 2026-12-28 |  |
+| `tests/test_gta5_import.py` | changed | 2026-12-31 |  |
 | `tests/test_handling_catalog.py` | changed | 2026-12-29 |  |
 | `tests/test_lamp_table.py` | new | 2026-12-29 | The table of lamps every car has beside its joints, component_catalog.place_lamps. |
 | `tests/test_launch_prepared.py` | changed | 2026-12-31 |  |

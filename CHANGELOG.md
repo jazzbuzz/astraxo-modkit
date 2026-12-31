@@ -1,5 +1,17 @@
 # Changes
 
+## 0.99.20
+
+- **New: a tidy garage.** My garage shows only cars you added or changed. "Add a car" always stays in sight, and "Show all" puts every car on one page.
+- **New: remove several cars at once,** and bring them back with one click. In the showroom you can delete cars for good. The Modkit asks you first.
+- **Improved: GTA 5 mods just go in.** A broken extra file, the same car twice or a damaged picture no longer stop one, and the car gets its real name.
+- **Improved: what lies on a door opens with it,** light lines, mirrors and skirts too, here and in the game.
+- **Improved: a car without its roof** keeps its whole windscreen when the glass bends far around the sides.
+- **Improved: "Take it and customize"** opens at once. It took up to six seconds.
+- **Improved: motorbikes are recognized.** The Modkit no longer looks for four wheels on them. Putting a bike into the game on two wheels is not possible yet.
+- **Fixed: logos stay on the cars you bring in.** Ready looks painted over them. Those logos come back by themselves when you open the car.
+- **Fixed: "This car needs more memory than your PC has free"** came up with some GTA 5 cars, however much memory there was.
+
 ## 0.99.19
 
 - **New: stickers go around the whole car.** Drag one over edges, from the door to the roof, the hood and the back. It lies smooth on the paint, in the game too.

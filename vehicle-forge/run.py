@@ -106,9 +106,10 @@ def gta5_scan(data):
     out = []
     for key, edition in found[:200]:
         stem = Path(key).stem.removesuffix("_hi")
-        out.append({"key": key, "edition": edition, "stem": stem, "file": Path(key).name})
+        out.append({"key": key, "edition": edition, "stem": stem, "file": Path(key).name, "size": len(files[key])})
     metas = {k: v.decode("utf-8", "replace") for k, v in files.items() if Path(k).name == "vehicles.meta"}
-    return {"found": out, "locked": locked, "has_car": bool(found), "metas": metas}
+    skipped = [{"file": k, "why": why, "locked": shut} for k, why, shut in files.skipped[:100]]          # what stayed out: a damaged language file does no harm, a locked .yft does
+    return {"found": out, "locked": locked, "has_car": bool(found), "metas": metas, "skipped": skipped}
 
 
 def gta5_convert(data):
