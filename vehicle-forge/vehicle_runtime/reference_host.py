@@ -240,7 +240,8 @@ def launch(key=runners.REFERENCE, *, wait=False, options=None):
         from . import direct
         own = cfg.get("transport") == direct.SCOPE          # a private copy of the player's own launcher (Astra XO Modkit)
         if own:
-            from .processes import games
+            from .processes import games, stop_behind
+            stop_behind()
             if other := games():
                 raise ValueError(f"Close the test host first: {other[0]} is already running. Exit the game and press Play again.")
             exe = runners.executable(key)
@@ -304,7 +305,7 @@ def launch(key=runners.REFERENCE, *, wait=False, options=None):
                 arguments = [*arguments[:3], *options]
             elif extra:
                 arguments = [*arguments[:3], *extra, *arguments[3:]]
-            command=[str(runners.executable(key)),*arguments]
+            command=list(extra) if own and isinstance(extra, direct.Alone) else [str(runners.executable(key)),*arguments]
             options=dict(cwd=root,env=env,creationflags=no_window_flags(),
                          stdout=stream,stderr=subprocess.STDOUT)
             if cfg.get("sharedGameSource"):

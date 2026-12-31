@@ -610,7 +610,7 @@ def build(home):
             if not self.links():
                 return f"Your game lies on a drive that isn't NTFS. There the cars need a launcher built from its source, and that takes a few free tools. The setup chooses {facts()['LAUNCHER']} 0.8.1 for it."
             if self.newer():
-                return f"{name} works in a new way that can't load cars yet. Press Continue: the setup gets version 0.8.1 of it ({facts()['SIZE'] // 1_000_000} MB, from its makers' page), and your cars drive in that one, with your own saves. Yours stays as it is."
+                return f"{name} isn't prepared yet. Open it and press Prepare to Play, then open this setup again: your cars go right into it. You don't want to wait? Press Continue: the setup gets version 0.8.1 of it ({facts()['SIZE'] // 1_000_000} MB, from its makers' page), and your cars drive in that one, with your own saves. Yours stays as it is."
             return f"{name} can't take cars yet. Press Continue: the setup gets {facts()['LAUNCHER']} 0.8.1 for them ({facts()['SIZE'] // 1_000_000} MB, from its makers' page), with saves of its own. Yours stays as it is."
 
         # ---- LARP More Better, for whoever needs it

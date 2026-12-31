@@ -28,9 +28,9 @@ def identity(executable):
 
 def is_lmb(executable):
     """LARP More Better keeps settings and saves in its own way, also in a version nobody has listed (Astra XO Modkit)."""
-    from . import direct
+    from . import direct, families
     data = direct.policy(executable)
-    return data["kind"] == "lmb" if data else (identity(executable) or "").startswith("lmb-")
+    return data["kind"] == "lmb" and not families.whole_game(executable) if data else (identity(executable) or "").startswith("lmb-")
 
 
 def lmb_storage(stock, original_game):

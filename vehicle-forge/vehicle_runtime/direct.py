@@ -23,7 +23,7 @@ import shutil
 import tempfile
 import time
 
-from . import families
+from . import families, processes
 from . import forge_package as forge
 from .game_files import everything
 from .compatibility import BUILD, HOSTS, PROFILES
@@ -36,6 +36,8 @@ DRIVEN = {"815b6ab5012f08f1cb6d917ce56204da7303aa794b2c5ef74b22354ab74ecb87",   
 FOLDERS = ("D3D12", "dlss", "dlssnr", "dlss-nr-compat", "fsr", "xess", "streamline", "shader-replace", "presets", "legal", "licenses")
 HOOK_FOLDERS = ("manifest", "mfg-unlocker", "mfg-unlocker-1.8.1", "dlss-int8")                   # what Coroq and Kelvaroq keep beside their engine, too
 HOOK_NOTES = {"build.json", "engine-switches.txt"}
+GAME_FOLDERS = ("bin/dlss", "bin/fsr", "bin/xess", "bin/streamline")          # LARP More Better from 0.9 on: the game lies above the folder its launcher was in
+GAME_NOTES = {"static_byte_patches.json", "larp-manifest.json", "larp-manifest.sha256", "release-manifest.json"}
 # Files other mods put beside a launcher. The copy has its own ways in, and two of them would trip over each other.
 STRANGERS = {"xinput1_4.dll", "xinput1_3.dll", "xinput9_1_0.dll", "dinput8.dll", "dsound.dll", "version.dll", "winmm.dll", "winhttp.dll", "wininet.dll",
              "dxgi.dll", "d3d11.dll", "d3d12.dll", "opengl32.dll", "vise_core.dll", "vicehook.dll"}
@@ -74,9 +76,11 @@ def _word(exe):
     try:
         if exe.suffix.lower() != ".exe" or families.WINDOWS.search(exe.stem) or families.is_window(exe) or not 1 << 20 < exe.stat().st_size < 512 << 20 or executable_architecture(exe) != "x64":
             return ""
+        if library := families.whole_game(exe):          # no words to look for: it is the game itself
+            return "LARP" if _asks(library.read_bytes()) else ""
         data = exe.read_bytes()
         # It starts a game from the command line, and it loads the controller library that lies beside it, by itself or through SDL. That is the way in.
-        if b"--execute" not in data or not _asks(data) and not ((exe.parent / "SDL3.dll").is_file() and _asks((exe.parent / "SDL3.dll").read_bytes())):
+        if b"--execute" not in data and not any(mark in data for mark in families.NATIVE) or not _asks(data) and not ((exe.parent / "SDL3.dll").is_file() and _asks((exe.parent / "SDL3.dll").read_bytes())):
             return ""
     except OSError:
         return ""
@@ -96,12 +100,12 @@ def _asks(data):
 def program_files(exe):
     """{name in the copy: file} of what the launcher needs to run. Its saves, caches, settings and mods stay out, and so does everything the packages bring
     themselves: who has put VISE into the launcher has its notices there already, and the setup stopped with "File exists" up to 0.99.3."""
-    root, found, hook = exe.parent, {exe.name: exe}, word(exe) in families.HOOKS
+    root, found, hook, whole = exe.parent, {exe.name: exe}, word(exe) in families.HOOKS, bool(families.whole_game(exe))
     for path in sorted(root.iterdir()):
         name = path.name.lower()
-        if path.is_file() and (path.suffix.lower() == ".dll" and name not in STRANGERS or hook and name in HOOK_NOTES):
+        if path.is_file() and (path.suffix.lower() == ".dll" and name not in STRANGERS or hook and name in HOOK_NOTES or whole and name in GAME_NOTES):
             found[path.name] = path
-    for folder in (*FOLDERS, *(HOOK_FOLDERS if hook else ())):
+    for folder in (*FOLDERS, *(HOOK_FOLDERS if hook else ()), *(GAME_FOLDERS if whole else ()), *(["native"] if (root / VODKA_NATIVE).is_file() else [])):          # what Tequila has in a folder of this name was made there, see bring_made
         if (root / folder).is_dir():
             for path, rel, info in everything(root / folder, folder):
                 if info is not None:
@@ -162,7 +166,7 @@ def describe(stock, fingerprint):
     """(profile name in Vehicle Forge or "", kind, version) of an original launcher. The kind says how it keeps saves and settings."""
     from .local_pairing import RUNNER_PROFILES
     name, _ = HOSTS.get(fingerprint, (None, 0))
-    target, root = PROFILES[name].profile_id if name in PROFILES else "", stock.parent.parent
+    target, root = PROFILES[name].profile_id if name in PROFILES else "", _lmb_root(stock, stock)
     lmb = target.startswith("lmb-") or stock.name.lower().startswith("larp") and ((root / "larp-launcher.exe").is_file() or (stock.parent / "version.json").is_file())
     return target, "lmb" if lmb else "vodka" if families.window_settings(stock) else "other", RUNNER_PROFILES[target][2].split(" ")[0] if target else ""
 
@@ -255,6 +259,7 @@ def use(exe):
     exe, data = Path(exe), policy(exe)
     if not data or trouble(exe, data):
         raise ValueError("This copy of your launcher is damaged. Make it again.")
+    processes.stop_behind()
     key = profile()
     if key is None:
         key = runners.add(exe)
@@ -291,7 +296,8 @@ def _hand_over(old, new, listed):
     if not old.is_dir():
         return
     listed = {name.lower() for name in listed}      # Coroq brings a folder mfg-unlocker along, and Windows takes that for the MFG-Unlocker of the person
-    theirs = [*((old / name, Path(name)) for name in SETTINGS), *((path, rel) for folder in ADDED if (old / folder).is_dir() for path, rel, info in everything(old / folder, folder) if info is not None)]
+    ours = {"lmb.toml", "lmb-from.txt"} if families.whole_game(new / "larp.exe") else set()          # made here for an older one. From 0.9 on the game would read it, and stay black
+    theirs = [*((old / name, Path(name)) for name in SETTINGS if name not in ours), *((path, rel) for folder in ADDED if (old / folder).is_dir() for path, rel, info in everything(old / folder, folder) if info is not None)]
     for path, rel in theirs:
         name, target = rel.as_posix(), new / rel
         if path.is_file() and name.lower() not in listed and name != GADGETS and (not target.exists() or target.stat().st_mtime_ns < path.stat().st_mtime_ns):
@@ -411,18 +417,21 @@ def storage(exe):
         raise ValueError("This copy was not made here.")
     stock, settings = Path(data["original"]), {}
     if data["kind"] == "lmb":
-        root = Path(data["saves"]) if data.get("saves") else stock.parent.parent
+        home = _lmb_root(stock, exe)
+        root = Path(data["saves"]) if data.get("saves") else home
         if not root.is_dir():
             raise ValueError(f"The folder of your LARP More Better is gone, and your saves were in there: {root}. Bring it back, or choose another launcher.")
         meta, own = _toml(root)
         saves = own.get("LARP_DATA_DIR") or root / "data"
         if data.get("saves"):                       # the shaders of the newer one don't fit, and it has settings this one doesn't know
-            meta, own = _toml(stock.parent.parent)
-        slot = str(meta.get("cache_slot") or "v07")
+            meta, own = _toml(home)
+        slot = str(meta.get("cache_slot") or "v07")             # a new 0.9 keeps the old name, too. Only one that was updated has a new folder (managed_cache_dir in its frontier.rs)
         if not re.fullmatch("[a-zA-Z0-9_-]+", slot):
             raise ValueError("Invalid LARP More Better cache slot")
         cache = meta.get("cache_dir") or own.get("LARP_CACHE_DIR") or Path(os.environ["LOCALAPPDATA"]) / "larp-more-better" / ("cache-" + slot)
-        if path := _lmb_settings(exe, data, stock, Path(saves)):
+        if families.whole_game(exe):
+            cache = _baked(home)[0] or cache
+        if path := _lmb_settings(exe, data, home, Path(saves)):
             settings = {"lmbConfig": str(path)}
     elif data["kind"] == "vodka":
         if data.get("portable") and not stock.parent.is_dir():
@@ -438,24 +447,51 @@ def storage(exe):
     return stock, _folder(cache, "its cache"), _folder(saves, "your saves"), settings
 
 
-def _toml(root):
-    """(meta, overrides) of LARP More Better's settings, both empty when it was never opened."""
+def _lmb_root(stock, exe):
+    """The folder of LARP More Better itself: above its bin, or, from 0.9 on, the one with the game's program in it. exe: the launcher or our copy of it, whichever is there."""
+    return stock.parent if families.whole_game(exe) else stock.parent.parent
+
+
+def _config(root):
     import tomllib
     path = root / "lmb.toml"
-    config = tomllib.loads(path.read_text(encoding="utf-8-sig")) if path.is_file() else {}
+    return tomllib.loads(path.read_text(encoding="utf-8-sig")) if path.is_file() else {}
+
+
+def _toml(root):
+    """(meta, overrides) of LARP More Better's settings, both empty when it was never opened."""
+    config = _config(root)
     return config.get("meta") or {}, config.get("overrides") or {}
 
 
-def _lmb_settings(exe, data, stock, saves):
+def _baked(root):
+    """(folder, switches) of the shaders somebody has made beforehand in the window of LARP More Better 0.9, when they were made for the settings of today, else (None, {})."""
+    with contextlib.suppress(OSError, ValueError, KeyError, TypeError, AttributeError):
+        made = json.loads((root / "moonshot-setup.json").read_text(encoding="utf-8-sig"))["shaders"]
+        config, folder = _config(root), root / "cache/baked"
+        screen = config.get("display") or {}
+        own = {key.strip().upper(): str(value).strip() for key, value in (config.get("overrides") or {}).items()}
+        bright = (own["LARP_HDR"] == "1" if own.get("LARP_HDR") else bool(screen.get("hdr"))) and own.get("LARP_HDR_JOIN") != "0" and (own.get("LARP_HDR_TONEMAP") or str(screen.get("hdr_tonemap"))).lower() != "off"
+        if made["mode"] == "local-pack" and bool(made["key"]["settings"]["hdr"]) == bright and all((folder / "shaders" / name).is_file() for name in ("shaders.data", "shaders.index")):
+            switches = {key: str(value) for key, value in (made.get("switches") or {}).items() if re.fullmatch("LARP_[A-Z0-9_]+", key)}
+            if table := made["key"]["mode"].get("tune_table"):
+                switches["LARP_SHADER_TUNE_JSON"] = str(root / table)
+            return folder, switches
+    return None, {}
+
+
+def _lmb_settings(exe, data, root, saves):
     """The settings file for a copy of LARP More Better. Its own when somebody has opened that version. Otherwise one that lies beside the copy: made from the settings of
     the newer version, and made again when they change there. What is changed inside the game stays in it. For somebody new it is nearly empty, and that means what this launcher
     takes by itself for the graphics card. Without a file the program doesn't load NVIDIA's Streamline, which its own window uses for the generated pictures, and the players of
     the newer version had lost everything they had set. Up to 0.98.2 there was none, and what somebody chose inside the game went into settings.ini beside the saves: that comes along,
     in the part of the file where this launcher itself had it before."""
     from .runner_storage import choices_in_game, main_screen
-    own, mine, note = stock.parent.parent / "lmb.toml", exe.parent / "lmb.toml", exe.parent / "lmb-from.txt"
+    own, mine, note = root / "lmb.toml", exe.parent / "lmb.toml", exe.parent / "lmb-from.txt"
     if own.is_file():
         return own
+    if families.whole_game(exe):                # its own window writes that file before it makes the game. Without one the game takes what fits the PC
+        return None
     newer = Path(data["saves"]) / "lmb.toml" if data.get("saves") else None
     if newer and newer.is_file():
         text = newer.read_bytes().decode("utf-8-sig", "replace")
@@ -520,7 +556,7 @@ def environment(inherited, name="LARP"):
         raise ValueError("Turn off Clean Launch to play with add-ons.")
     folders = {f"{w}_{n}" for w in ("LARP", name) for n in ("CONFIG", "DATA_DIR", "CACHE_DIR", "PIPELINE_CACHE_DIR", "MODS_DIR", "ENGINE", "MODS", "LOAD_DLLS")}
     clean = {k: v for k, v in inherited.items() if not k.upper().startswith(("VISE_", "VEHICLE_FORGE_", "VEHICLE_SDK_")) and k.upper() not in folders}
-    if name == "SUSPECT":                   # its window lets nothing of another edition or an older start through (not_inherited in its engine.rs)
+    if name.startswith("SUSPECT"):          # its window lets nothing of another edition or an older start through (not_inherited in its engine.rs)
         clean = {k: v for k, v in clean.items() if not k.upper().startswith(("SUSPECT_", "VICTORY_"))}
     clean["LARP_ENGINE"] = "classic"        # Tequila has two ways to play behind the same words, and takes the one somebody chose in the game last. The cars come in with this one
     return clean
@@ -642,16 +678,112 @@ def _roomy(path):
 
 
 LIBRARIES = ("DLSS_PATH", "FSR_PATH", "XESS_PATH", "STREAMLINE_DIR", "SDL_PATH", "SHADER_REPLACE")
+MAKING = {"making", "logs"}             # folders inside `native` a launcher works in. What is finished lies beside them
+UNFINISHED = re.compile(r"preparing\..+|.+\.part")           # its mark that it is at work right now, which each copy needs for itself, and files it has not finished
+
+
+def bring_made(source, target, wanted=None, link=True):
+    """What a launcher has made out of the player's own game to play it as a program of its own: the shaders for this card, and that program. It takes half an hour the first time, so
+    the private copy takes over what is there already. On the same drive a file gets a second name instead of a second copy: a launcher never writes into a finished one, it makes a
+    new one and puts it in its place. What the copy has made anew itself stays. Returns how many files came."""
+    came = 0
+    if not source.is_dir():
+        return 0
+    for path, rel, info in everything(source, "."):
+        if info is None or rel.parts and rel.parts[0].lower() in MAKING or UNFINISHED.fullmatch(rel.name.lower()) or wanted and not wanted(rel):
+            continue
+        there = target / rel
+        with contextlib.suppress(OSError):
+            if there.stat().st_mtime_ns >= info[1]:
+                continue
+        fresh = there.with_name(".new-" + there.name)
+        there.parent.mkdir(parents=True, exist_ok=True)
+        fresh.unlink(missing_ok=True)
+        try:
+            if not link:
+                raise OSError("a settings file: what is changed in the game does not change the person's own")
+            os.link(path, fresh)
+        except OSError:                     # another drive, or one without second names
+            shutil.copy2(path, fresh)
+        os.replace(fresh, there)
+        came += 1
+    return came
+
+
+def whole_start(exe, stock, env, game, config):
+    """LARP More Better from 0.9 on and FUNK 3 have no program in front of the game any more. Their window starts the game's own program and says everything in variables (launch.rs of
+    LARP More Better 0.9.1, START.cmd and launcher.rs of FUNK 3.1), and so do we. What they made out of the game stays where it is or gets a second name, never a second copy."""
+    env["LARP_GAME_DIR"], here = str(game), exe.parent
+    if families.is_funk(exe):
+        env.setdefault("LARP_DSTORAGE_CACHE_GB", "15")
+        bring_made(stock.parent, here, lambda rel: len(rel.parts) == 1 and rel.name.lower().startswith("render."))
+        bring_made(stock.parent.parent, here.parent, lambda rel: rel.as_posix().lower() in ("env.ini", "options.ini", "fidelity.txt") or rel.parts[0].lower() == "locales", link=False)
+        return Alone([str(exe), "-skipToIIS"])
+    root = stock.parent
+    settings, folder_and_switches = _config(root), _baked(root)
+    graphics, packs = settings.get("graphics") or {}, root / "packs"
+    for key, value in (settings.get("overrides") or {}).items():
+        key = key.strip().upper()
+        if re.fullmatch("LARP_[A-Z0-9_]+", key) and key[5:] not in STAY:
+            if str(value):
+                env[key] = str(value)
+            else:
+                env.pop(key, None)
+    env.update(folder_and_switches[1])
+    env.update(LARP_SHADER_PACK_ONLY="0", LARP_PROGRESS_FILE=str(here / "logs/prewarm-progress.json"))
+    (here / "logs").mkdir(exist_ok=True)
+    if config:
+        env["LARP_CONFIG"] = config
+    if packs.is_dir() and all((here / name).is_file() for name in ("dstorage.dll", "dstoragecore.dll")):
+        env.update(LARP_TTPF_PACKS=str(packs), LARP_PC_DSTORAGE="1")
+    for key, name, file in (("STREAMLINE_DIR", "streamline", "sl.interposer.dll"), ("FSR_PATH", "fsr", "amd_fidelityfx_loader_dx12.dll"), ("XESS_PATH", "xess", "libxess.dll"),
+                            ("DLSS_PATH", "dlss", "nvngx_dlss.dll"), ("DLSS_PATH", "streamline", "nvngx_dlss.dll")):
+        if (here / "bin" / name / file).is_file():
+            env.setdefault("LARP_" + key, str(here / "bin" / name))
+    if str(graphics.get("prewarm_tier") or "full") != "full":
+        env["LARP_PREWARM_TIER"] = str(graphics["prewarm_tier"])
+    if graphics.get("compile_speed") in ("max", "high", "low"):
+        env["LARP_PIPELINE_WORKERS"] = graphics["compile_speed"]
+    return Alone([str(exe), "-skipToIIS"])
+
+
+class Alone(list):
+    """A whole command line, with another program than the copy's first one in front."""
+
+
+VODKA_NATIVE = "native/vodka-native.exe"
+
+
+def vodka_native(exe, launch, env, cache, game, maker):
+    """Vodka Continued with its native renderer, the way its window starts it (process/native.rs of 1.1.5): another program with the same settings. What it makes out of the game lies
+    below the shaders of the person's own launcher, so nothing is made twice. It takes VISE only when somebody names both files by their sums."""
+    env.update(LARP_CONSOLE="series-s" if launch.get("console") == "series-s" else "series-x", VODKA_NATIVE_ROOT=str(cache / "native"),
+               VODKA_NATIVE_VISE=":".join(forge.digest(exe.parent / name).upper() for name in ("xinput1_4.dll", "vise_core.dll")))
+    words = Alone([str(exe.parent / VODKA_NATIVE), "play", str(game), "--hosted"])
+    if maker == "nvidia":
+        words.append("--nvidia")
+    if launch.get("prepareMode") == "full" and not launch.get("lazyPipelines"):
+        words.append("--warmup-learned")
+    if launch.get("skipIntro") is False:
+        words += ["--intro", "show"]
+    for key, name in (("streamBudget", "LARP_STREAM_BUDGET_MB"), ("cardBudget", "LARP_CARD_BUDGET_MB")):
+        if type(launch.get(key)) is int and launch[key] > 0:
+            env[name] = str(launch[key])
+            if key == "cardBudget":
+                words += ["--card-budget", str(launch[key])]
+    return words
 
 
 def attach(exe, env, *, external=False, game=None):
-    """Give this start the person's own saves, cache and settings. Returns what the launcher's own window would add to the command line.
+    """Give this start the person's own saves, cache and settings. Returns what the launcher's own window would add to the command line, or a whole command line (Alone).
     external: that window starts the game itself and has passed all of it on already."""
     from .runner_storage import TEQUILA_OWN, addon_for, apply_launcher_settings, apply_runtime_paths, graphics_card
     data = policy(exe)
     stock, cache, saves, settings = storage(exe)
     name, mine, words = data.get("word") or "LARP", {}, []
     launch, home = settings.get("launch") or {}, Path(data["saves"]) / "bin" if data.get("saves") else stock.parent        # home: where the person's own launcher keeps its add-ons
+    if data["kind"] == "lmb" and families.whole_game(exe):
+        home = stock.parent / "bin"
     if external:
         pass
     elif data["kind"] == "other":
@@ -665,6 +797,8 @@ def attach(exe, env, *, external=False, game=None):
         if "engine" in launch:                                  # Tequila's window takes these away from what Windows brings along
             for key in [key for key in env if key.upper() in TEQUILA_OWN and key.upper() != "LARP_ENGINE"]:
                 del env[key]
+        if launch.get("engine") == "native":                    # what was chosen in Tequila's window. If this PC can't, it starts the classic way by itself
+            mine["LARP_ENGINE"] = "native"
         if settings or data["kind"] == "vodka":                 # a Vodka nobody has opened yet has the usual settings
             apply_launcher_settings(settings, mine, stock, data=saves)
         if data["kind"] == "vodka":
@@ -702,9 +836,19 @@ def attach(exe, env, *, external=False, game=None):
         for key, folder in (("DLSS_PATH", "streamline"), ("FSR_PATH", "fsr")):
             if (exe.parent / folder).is_dir():
                 mine["LARP_" + key] = str(exe.parent / folder)          # all of NVIDIA's files lie in one folder there
+    if name in families.NATIVE.values() or mine.get("LARP_ENGINE") == "native":
+        bring_made(stock.parent / "native", exe.parent / "native")
+    if name == "SUSPECT_NATIVE":
+        mine.update(LARP_HOME=str(stock.parent / "home"), LARP_UPDATE_CHECK="0")
     mine.update(LARP_DATA_DIR=str(saves), LARP_CACHE_DIR=str(cache))
     for key in ("LARP_DATA_DIR", "LARP_CACHE_DIR"):
         env.pop(key, None)
     env.update({name + key[4:]: value for key, value in mine.items()})
     print("Using the saves, settings and cache of your own launcher.", flush=True)
+    if game and not external and families.whole_game(exe):
+        return whole_start(exe, stock, env, game, settings.get("lmbConfig"))
+    if not external and game and launch.get("renderer") == "native" and (exe.parent / VODKA_NATIVE).is_file():
+        if b"VODKA_NATIVE_VISE" in (exe.parent / VODKA_NATIVE).read_bytes():
+            return vodka_native(exe, launch, env, Path(cache), Path(game), graphics_card()[0])
+        print("Native of this Vodka Continued is too old for cars, so the game starts with the other renderer. An update of your launcher brings the new one.", flush=True)
     return words

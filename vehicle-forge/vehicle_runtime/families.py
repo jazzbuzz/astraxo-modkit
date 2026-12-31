@@ -15,7 +15,7 @@ import struct
 
 NAMES = {"vodka": "Vodka", "pascalvodka": "PascalVODKA", "tequila": "Tequila", "jaxe": "Jaxe", "larp": "LARP", "larpcity": "LarpCity", "larp-city": "LarpCity", "larp-amd": "LARP AMD",
          "larp-dilih": "DILIH", "dilih": "DILIH", "minixs": "MiniXS", "gimzzy": "GIMZZY", "gimmzy": "GIMZZY", "revictory": "ReVIctory", "victory": "VIctory", "justcity": "JustCity",
-         "darlinglucia": "DarlingLucia", "oceandrive": "OceanDrive", "suspect": "Suspect", "suspect-classic": "Suspect Classic", "victory-suspect": "VIctory Suspect", "funk": "FUNK", "coroq": "Coroq",
+         "darlinglucia": "DarlingLucia", "oceandrive": "OceanDrive", "suspect": "Suspect", "suspect-classic": "Suspect Classic", "suspect-native": "Suspect Native", "victory-suspect": "VIctory Suspect", "funk": "FUNK", "coroq": "Coroq",
          "coroq-engine": "Coroq", "kelvaroq": "Kelvaroq", "kelvaroq-engine": "Kelvaroq", "darner": "Darner", "kittygasm": "KittyGasm", "xmem": "xmem", "revive-runtime": "Project ReVIve"}
 STEMS = (*NAMES, "sousa", "darner", "kestrel-next", "clancy", "palmline", "yotikz", "leonida", "leila", "bandaid", "foxhound", "vesper", "thanos", "aura", "ditto", "everclear", "larpslop",
          "anachronic")
@@ -26,13 +26,29 @@ WINDOWS = re.compile(r"launcher|setup|install|update|crash|convert|baker|unins",
 VODKA_LIKE = {"tequila": "app.tequila.launcher"}        # launchers with a window like Vodka's keep its settings below %APPDATA% under a name like this
 VODKA = "app.skuza.vodka"
 MADE = {"native", "radv"}               # folders inside a launcher with programs it makes or keeps for itself, with the same names: tequila.exe is the game there, Jaxe has a second one for AMD's open driver
-ENGINE = re.compile(r"(?:kelva|co)roq-engine\.exe", re.I)              # only these two keep the launcher itself in there, their windows lie one folder above
+ENGINE = re.compile(r"(?:kelva|co)roq-engine\.exe|suspect-native\.exe", re.I)              # only these keep the launcher itself in there, their windows lie one folder above
+NATIVE = {b"darner_native.dll": "DARNER", b"suspect_native.dll": "SUSPECT_NATIVE"}      # programs that know no other way than the native one, and the word in front of their folders. They take
+#                                       the same command line without spelling it out: `run GAME --execute` stands in the tests of Darner's main.rs, and Suspect Native is made from it
+GAMES = {"larp.exe": "larp_runtime.dll", "funk.exe": "hustler_game.dll"}           # programs that are the whole game, and the library of the launcher behind them, see whole_game
+LATER = {"tequila.exe", "darner.exe", "suspect-native.exe"}         # these go on making shaders behind a closed game, see processes.py
 HOOKS = ("COROQ", "KELVAROQ")            # they name what they load in COROQ_LOAD_DLLS, and VISE has a file for that (forge_package.HOOK)
 _WORD = re.compile(rb"([A-Z][A-Z0-9]{1,18})_(DATA|CACHE|GAME)_DIR")
 _PLAIN = re.compile(r"[A-Za-z0-9_.,:+-]{1,64}")
 
 
 _windows = {}
+
+
+def whole_game(exe):
+    """The library of the launcher behind a program that is the whole game, else None. LARP More Better from 0.9 on and FUNK 3 make such a program on each PC, out of the player's
+    own files. It takes no words like `run GAME`: the folders and everything else stand in variables, and what a launcher knows is in that library."""
+    exe = Path(exe)
+    name = GAMES.get(exe.name.lower())
+    return exe.parent / name if name and (exe.parent / name).is_file() else None
+
+
+def is_funk(exe):
+    return Path(exe).name.lower() == "funk.exe"
 
 
 def is_window(exe):
@@ -54,12 +70,17 @@ def is_window(exe):
 
 def title(path):
     """What people call this program: "Vodka Continued" for vodka-continued.exe."""
+    if is_funk(path) and whole_game(path):          # its older versions are launchers of another kind
+        return "FUNK 3"
     stem = Path(path).stem
     return NAMES.get(stem.lower()) or (" ".join(NAMES.get(w.lower(), w.capitalize()) for w in re.split(r"[-_ ]+", stem) if w) if PROGRAM.fullmatch(Path(path).name) else stem)
 
 
 def word(data, stem=""):
     """The word in front of its folders, "LARP" for most of them, or "" when it has none."""
+    for mark, name in NATIVE.items():
+        if mark in data and (name + "_DATA_DIR").encode() in data:
+            return name
     found = {"DATA": set(), "CACHE": set(), "GAME": set()}
     for name, what in _WORD.findall(data):
         name = name.decode()
@@ -116,8 +137,12 @@ def _played(folder):
 
 def saves_of(stock, prefix):
     """The folder where a launcher without such a window keeps its saves: what Windows was told, or the place where somebody played last, or the one it takes by itself."""
+    if is_funk(stock):
+        return _funk(stock, "DATA_DIR", "data")
     if home := _home_with_versions(stock):          # Suspect's window listens to nobody else
         return home / "data"
+    if prefix == "SUSPECT_NATIVE":              # nor does it for this one (native.rs)
+        return stock.parent / "home/data"
     if told := os.environ.get(prefix + "_DATA_DIR"):
         return Path(told)
     if prefix in HOOKS:
@@ -129,6 +154,19 @@ def saves_of(stock, prefix):
     places = [*(local / name / "data" for name in names), stock.parent / "data", stock.parent.parent / "data"]
     best = max(places, key=_played)
     return best if _played(best) else places[0]
+
+
+def _funk(stock, name, usual):
+    """The saves or the shaders of FUNK 3: a folder named in env.ini beside its START.cmd, or the place of Hustler, which it is made from (folder_path in its launcher.rs)."""
+    home, told = stock.parent.parent, ""
+    try:
+        for line in (home / "env.ini").read_text(encoding="utf-8-sig", errors="replace").splitlines():
+            key, sign, value = line.partition("=")
+            if sign and key.strip().upper() == "LARP_" + name:
+                told = value.strip().strip('"')
+    except OSError:
+        pass
+    return home / told if told else Path(os.environ["LOCALAPPDATA"]) / "Hustler" / usual
 
 
 def _darner(name, usual):
@@ -161,6 +199,8 @@ def _older(stock):
 
 def cache_of(stock, prefix, saves):
     """The folder with the shaders of a launcher without a window like Vodka's. A new one costs the person many minutes."""
+    if is_funk(stock):
+        return _funk(stock, "CACHE_DIR", "cache")
     if home := _home_with_versions(stock):          # a folder chosen in its window stands in a note, as ...\\suspect-cache. This program takes the one beside it
         name = "suspect-cache" if _older(stock) else "suspect-cache-2"
         try:
@@ -170,6 +210,15 @@ def cache_of(stock, prefix, saves):
         except (OSError, ValueError):
             pass
         return home / name
+    if prefix == "SUSPECT_NATIVE":              # native_cache_in in its cachesize.rs
+        own = stock.parent / "home/cache-next"
+        holds = lambda folder: folder.is_dir() and any(folder.iterdir())
+        try:
+            chosen = Path((stock.parent.parent / "cache-folder.txt").read_text(encoding="utf-8-sig").strip())
+            chosen = chosen.with_name("suspect-cache-native") if chosen.is_absolute() and chosen.name else None
+            return chosen if chosen and chosen.parent.is_dir() and (holds(chosen) or not holds(own)) else own
+        except (OSError, ValueError):
+            return own
     if told := os.environ.get(prefix + "_CACHE_DIR"):
         return Path(told)
     if prefix in HOOKS:

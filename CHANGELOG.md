@@ -1,5 +1,12 @@
 # Changes
 
+## 0.99.15
+
+- **New: "Native" works.** Your cars drive with it in Tequila, Vodka Continued and Suspect, and in Darner and FUNK 3. The Modkit finds yours by itself.
+- **New: LARP More Better 0.9 takes your cars itself.** Open it once and let it finish "Prepare to Play". Then press "Change the launcher" in the Modkit.
+- **Fixed: "The game is still running"** came up although it was closed, because Tequila, Darner and Suspect go on making shaders in the background. That is no problem any more.
+- **Good to know:** The first start with Native can take a while. The private copy prepares its shaders for your PC once more.
+
 ## 0.99.14
 
 - **New: More launchers.** Tequila, Suspect Classic, Coroq and Kelvaroq start your cars now, and the newest Vodka Continued and Jaxe too. The Modkit finds yours by itself.
