@@ -1,5 +1,9 @@
 # Changes
 
+## 0.99.17
+
+- **Fixed: Windows Defender stopped the download** with "Trojan:Win32/Malgent". It was a false alarm about one small start file that nothing needs. The file is gone, everything else is the same.
+
 ## 0.99.16
 
 - **Fixed: Coroq and Kelvaroq closed the game** when a car with driving values of its own appeared. It works there now, and your driving values count in both.
