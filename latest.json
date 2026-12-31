@@ -1,9 +1,9 @@
 {
-  "version": "0.99.17",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.17/Astra-XO-Modkit.zip",
-  "size": 234477551,
-  "sha256": "f4b5af71c91c71729ea9366085404ce9710a37a95afcd565ea35935c2f81ec7a",
+  "version": "0.99.18",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.18/Astra-XO-Modkit.zip",
+  "size": 234478011,
+  "sha256": "f2c19c3bffd750a6c6ec72bda81a1dfe203a65d2e12fad1d6e066b7f3d373af3",
   "news": [
-    "Fixed: Windows Defender stopped the download with \"Trojan:Win32/Malgent\". It was a false alarm about one small start file that nothing needs. The file is gone, everything else is the same."
+    "Fixed: the camera stood much too far away from cars with light under the doors or a visible suspension. Your cars are repaired at the next start of the game, no need to build them again."
   ]
 }
