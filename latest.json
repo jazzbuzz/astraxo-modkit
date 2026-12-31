@@ -1,10 +1,13 @@
 {
-  "version": "0.99.13",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.13/Astra-XO-Modkit.zip",
-  "size": 234056045,
-  "sha256": "3fa4c8a953e4d5176e466cdd77890d8cc879af88e31932608c10c792578ebee0",
+  "version": "0.99.14",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.14/Astra-XO-Modkit.zip",
+  "size": 234543583,
+  "sha256": "16146d666a5e91b1b9d4e3e9dfcf34e3f5291c33799e69cfd284f022effead42",
   "news": [
-    "Fixed: Your cars are back in the game. With a launcher set up the older way, every car was missing (\"Invalid vehicle model\"). Update and press \"Start the game\". No new build needed.",
-    "Good to know: Light under the doors, visible suspension and other wheels for the game's cars need the newer setup. \"Change the launcher\" makes it in seconds, and your cars come along."
+    "New: More launchers. Tequila, Suspect Classic, Coroq and Kelvaroq start your cars now, and the newest Vodka Continued and Jaxe too. The Modkit finds yours by itself.",
+    "New: Your launcher got an update? Your cars move over by themselves, without a click. You can always go back.",
+    "Fixed: Big wheels and the light under the doors were off with Vodka Continued 1.1.5 and Tequila. They work there now.",
+    "Improved: Tequila's own settings count when you start the game from the Modkit: sharp shadows, frame limit, controller and more.",
+    "Improved: Livery and stickers. That is the new name of the page where you put your own design on the car."
   ]
 }
