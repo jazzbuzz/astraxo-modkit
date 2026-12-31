@@ -1,5 +1,10 @@
 # Changes
 
+## 0.99.13
+
+- **Fixed: Your cars are back in the game.** With a launcher set up the older way, every car was missing ("Invalid vehicle model"). Update and press "Start the game". No new build needed.
+- **Good to know:** Light under the doors, visible suspension and other wheels for the game's cars need the newer setup. "Change the launcher" makes it in seconds, and your cars come along.
+
 ## 0.99.12
 
 - **New: Hero cars.** 15 heroes, 42 whole cars, small and big. One click changes paint, wheels, lights and parts, and you can still change every piece.

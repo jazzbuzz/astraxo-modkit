@@ -19,6 +19,12 @@ def original(env):
     if hashlib.sha256(body).hexdigest()!=BASE_SHA:raise ValueError("Unexpected local donor build")
     return body,data
 
+def bare(rows):
+    """Cars as a launcher takes them that was built from its source (Astra XO Modkit). The VISE in it wants four or five files of every car and not one more. With any other file on its
+    list it takes no car at all, and the game says "Invalid vehicle model" (register_startup_fragments_1021 in its stream_hook.cpp; a player with 0.99.12, 31 December 2026).
+    So their light under the doors, the suspension one can see and the wheels for the game's own cars stay out. A private copy (direct.py) takes them all."""
+    return [{k:v for k,v in row.items() if k!="wheelParts"} for row in rows]
+
 def compile_set(out,profile=None,*,layered=False):
     """layered: for an original launcher (direct.py). Instead of a changed copy of the game's own list it gets instructions what to add to it."""
     profile=profile or HOME
@@ -99,7 +105,7 @@ def compile_set(out,profile=None,*,layered=False):
             staged[filename]=(source/filename,row["files"][filename])
             if hashlib.sha256(data).hexdigest()!=row["files"][filename]:raise ValueError("Changed package during staging")
             resources.append((filename,hashval))
-        if row.get("wheelParts"):                           # Astra XO Modkit: wheels for the cars of the game come along with this one
+        if row.get("wheelParts") and layered:               # Astra XO Modkit: wheels for the cars of the game come along with this one. A launcher built from its source counts the files, see bare()
             from wheel_part import stems, check, known
             if not known(row["wheelParts"]):print("Warning: the wheels of "+name+" for the game's own cars were built by another version. Build this car once more to get them.",flush=True)
             for stem in stems(row["wheelParts"],name) if known(row["wheelParts"]) else ():

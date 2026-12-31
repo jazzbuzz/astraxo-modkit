@@ -205,6 +205,7 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `tests/test_gta5_import.py` | changed | 2026-12-28 |  |
 | `tests/test_handling_catalog.py` | changed | 2026-12-29 |  |
 | `tests/test_lamp_table.py` | new | 2026-12-29 | The table of lamps every car has beside its joints, component_catalog.place_lamps. |
+| `tests/test_launch_prepared.py` | changed | 2026-12-25 |  |
 | `tests/test_launcher_link.py` | changed | 2026-12-27 |  |
 | `tests/test_marks.py` | new | 2026-12-29 | Bullet holes, scratches and paint stay on a car of ours (Astra XO Modkit). |
 | `tests/test_neutral_materials.py` | new | 2026-12-28 | Our materials are neutral at every distance. |

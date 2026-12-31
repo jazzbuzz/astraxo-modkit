@@ -135,7 +135,7 @@ def verified_snapshot(provider, index, cfg):
     from . import direct
     from .layered_startup import PATCH
     layered = cfg.get("transport") == direct.SCOPE
-    if index.get("layeredVfs", False) is not layered:
+    if index.get("layeredVfs", False) is not layered or index.get("parts") and not layered:        # Astra XO Modkit: made by 0.99.11 or 0.99.12, and no car gets into the game with it, see startup.bare()
         return False
     required = {"startup.deflate","resources.tsv","vehicles.lang",
                 PATCH if layered else "changesets/ccs_core_vehicle_nonrpf.meta"}
@@ -271,7 +271,8 @@ def launch(key=runners.REFERENCE, *, wait=False, options=None):
             env.pop("LARP_MODS_DIR",None)
             try:        # Astra XO Modkit: what is mounted on its cars, asked of the modkit as a program of its own. Never a reason not to start.
                 from .package_storage import installed
-                env.update(_modkit_before_start(runners.executable(key).parent, installed(base), runtime_home, rows))
+                from .startup import bare
+                env.update(_modkit_before_start(runners.executable(key).parent, installed(base), runtime_home, rows if own else bare(rows)))
             except Exception as exc:
                 print("Warning: the gadgets stay off this time:", exc, flush=True)
                 env["ASTRAXO_GADGETS"]=str(runtime_home/"gadgets.off")       # never a file, so an old list that could not be taken away stays unread
