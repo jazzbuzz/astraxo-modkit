@@ -1,14 +1,14 @@
 {
-  "version": "0.99.20",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.20/Astra-XO-Modkit.zip",
-  "size": 234545105,
-  "sha256": "b0b726c0388f0da0200d06c2c006163402a1f89e52113f0a4c16dbcd6b82114d",
+  "version": "0.99.21",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.21/Astra-XO-Modkit.zip",
+  "size": 234780862,
+  "sha256": "1bd84efc36834b34c5897cf84b35a2c1b886365bcf277617cb34c68c1c10798a",
   "news": [
-    "New: a tidy garage. My garage shows only cars you added or changed. \"Add a car\" always stays in sight, and \"Show all\" puts every car on one page.",
-    "New: remove several cars at once, and bring them back with one click. In the showroom you can delete cars for good. The Modkit asks you first.",
-    "Improved: GTA 5 mods just go in. A broken extra file, the same car twice or a damaged picture no longer stop one, and the car gets its real name.",
-    "Improved: what lies on a door opens with it, light lines, mirrors and skirts too, here and in the game.",
-    "Improved: a car without its roof keeps its whole windscreen when the glass bends far around the sides.",
-    "Improved: \"Take it and customize\" opens at once. It took up to six seconds."
+    "New: motorbikes drive in the game (Trial). Bring in a GTA 5 bike or any 3D model of one. It rides on its own two wheels, the fork steers, and it leans into the bend.",
+    "New: a real rider (Trial). He swings his leg over, holds the grips, goes into the bend, and puts a foot down when he waits. In a hard crash he flies off.",
+    "New: any wheels on a bike: big, small, thin or fat. The fork grows with big wheels, so nothing touches. Or make it a chopper or a long drag bike.",
+    "New: big GTA 5 vehicles keep their real size (Trial), with all their wheels, six or eight as well. One slider makes any car bigger or smaller.",
+    "New: guns that came with a mod shoot (Trial), out of their own barrels. Left mouse button for the first ones, right mouse button for the second.",
+    "New: the Lights page shows one light at a time. Click a light on the car, or pick it in the list: color, strength, try it, copy its look, duplicate it."
   ]
 }
