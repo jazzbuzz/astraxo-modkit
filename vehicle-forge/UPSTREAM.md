@@ -224,6 +224,8 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `tests/test_wheel_orientation.py` | changed | 2026-12-27 |  |
 | `tools/build_runner.py` | changed | 2026-12-27 |  |
 | `tools/ingame/LICENSES.txt` | new | 2026-12-30 |  |
+| `tools/ingame/astraxo-first.cpp` | new |  |  |
+| `tools/ingame/astraxo-first.dll` | new |  |  |
 | `tools/ingame/ingame-parts.zip` | new | 2026-12-30 |  |
 | `tools/runner_dependencies.py` | changed | 2026-12-27 |  |
 | `tools/setup_sources.py` | changed | 2026-12-27 |  |

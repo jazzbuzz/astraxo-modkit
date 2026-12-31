@@ -1,5 +1,10 @@
 # Changes
 
+## 0.99.16
+
+- **Fixed: Coroq and Kelvaroq closed the game** when a car with driving values of its own appeared. It works there now, and your driving values count in both.
+- **Tested: All ten launchers were driven** in the real game, with the same cars at the same place.
+
 ## 0.99.15
 
 - **New: "Native" works.** Your cars drive with it in Tequila, Vodka Continued and Suspect, and in Darner and FUNK 3. The Modkit finds yours by itself.

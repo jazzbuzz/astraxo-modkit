@@ -54,7 +54,12 @@ WAY_IN = "xinput1_4.dll"
 HOOK = "vise_kelvaroq_hook.dll"
 HOOK_ASSET = f"VISE-Kelvaroq-{VISE}-windows-x64.zip"
 HOOK_PIN = "d12ded5f90dd76b638289a5aa0053d5eeac0b92f1b7847b43423a27f37479bc6"
-HOOKED = {**{name: pin for name, pin in COMPONENTS.items() if name != WAY_IN}, HOOK: HOOK_PIN}
+# These two start the game while VISE is still loading, and the lists of the player's cars came too late: a car with driving data of its own ended the game (0.99.14 and 0.99.15). This file of ours stands
+# behind HOOK and lets the game wait until VISE has loaded its plugins. Its source lies beside it, tools/make_ingame_parts.py of the modkit builds it.
+FIRST = "astraxo-first.dll"
+FIRST_PIN = "ece0c1bc38b040004dfb4afb537da62e633b5a633a6b89d03862b3295554b617"
+HOOKED_BEFORE = {**{name: pin for name, pin in COMPONENTS.items() if name != WAY_IN}, HOOK: HOOK_PIN}
+HOOKED = {**HOOKED_BEFORE, FIRST: FIRST_PIN}
 NOTICES = ("licenses/VISE.txt", "licenses/vicehook.txt", "licenses/Kerosene.txt", "licenses/s21carloader.txt", "licenses/vicerpf-core.txt")
 # What copies of an earlier modkit were made with. They drive, too, until the next start makes a new copy: from 0.98.0, and from 0.99.0 to 0.99.12
 FORGE = {
@@ -89,7 +94,7 @@ STOPPED = "Setup cancelled. Your profile is unchanged."
 
 def set_of(listed):
     """The complete set a copy was made with: the one of today, or one of an earlier modkit. That drives, too, until the next start makes a new copy."""
-    return next((s for s in (COMPONENTS, HOOKED, BEFORE, FORGE) if s.items() <= listed.items()), COMPONENTS)
+    return next((s for s in (COMPONENTS, HOOKED, HOOKED_BEFORE, BEFORE, FORGE) if s.items() <= listed.items()), COMPONENTS)
 
 
 def parts_for(hook):
@@ -235,7 +240,7 @@ def _parts(source, stage, hook):
             dest = stage / key
             dest.parent.mkdir(exist_ok=True, parents=True)
             dest.unlink(missing_ok=True)
-            with z.open(key) as src, dest.open("xb") as dst:
+            with (source.with_name(FIRST).open("rb") if key == FIRST else z.open(key)) as src, dest.open("xb") as dst:
                 shutil.copyfileobj(src, dst)
             if key in wanted and not exact(dest, wanted[key]):
                 raise ValueError("The part that loads cars did not arrive whole. A virus scanner may have taken a file away.")

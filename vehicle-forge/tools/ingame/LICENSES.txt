@@ -1,3 +1,5 @@
+astraxo-first.dll is a part of Astra XO Modkit, GPL-3.0-only. Its source lies beside it, astraxo-first.cpp.
+
 ingame-parts.zip holds files of a free program, unchanged. They go beside the private copy of a launcher, so that the game takes cars and has a menu for them.
 They are from VISE 1.2.2 by letilav0, https://github.com/letilav0/VISE
 

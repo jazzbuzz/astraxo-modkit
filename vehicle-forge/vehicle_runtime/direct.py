@@ -115,7 +115,7 @@ def program_files(exe):
             for path, rel, info in everything(other / folder, folder):
                 if info is not None:
                     found.setdefault(rel.as_posix(), path)
-    ours = {name.lower() for name in (*forge.COMPONENTS, forge.HOOK, *forge.NOTICES)}
+    ours = {name.lower() for name in (*forge.COMPONENTS, forge.HOOK, forge.FIRST, *forge.NOTICES)}
     found = {name: path for name, path in found.items() if name.lower() not in ours}
     if sum(p.stat().st_size for p in found.values()) > LIMIT:
         raise ValueError("The launcher's folder is unexpectedly large.")
@@ -830,7 +830,7 @@ def attach(exe, env, *, external=False, game=None):
         mine.pop("LARP_" + part, None)
     apply_runtime_paths({"lmbConfig": ""} if data["kind"] == "lmb" else {}, mine, exe)
     if name in families.HOOKS:
-        mine["LARP_LOAD_DLLS"] = str(exe.parent / forge.HOOK)           # its way to start VISE. What the person lists there for the launcher's own start stays out: two loaders get in each other's way
+        mine["LARP_LOAD_DLLS"] = ";".join(str(exe.parent / name) for name in (forge.HOOK, forge.FIRST) if (exe.parent / name).is_file())           # its way to start VISE, and the game waits for it. What the person lists there for the launcher's own start stays out: two loaders get in each other's way
         if game:                                                        # they bring a list of the shaders the game really draws with. Without the folder they don't know the build, leave the list alone and make ten times as many before the first start goes on
             mine["LARP_GAME_DIR"] = str(game)
         for key, folder in (("DLSS_PATH", "streamline"), ("FSR_PATH", "fsr")):
