@@ -1,13 +1,12 @@
 {
-  "version": "0.99.14",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.14/Astra-XO-Modkit.zip",
-  "size": 234543583,
-  "sha256": "16146d666a5e91b1b9d4e3e9dfcf34e3f5291c33799e69cfd284f022effead42",
+  "version": "0.99.15",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.15/Astra-XO-Modkit.zip",
+  "size": 234549001,
+  "sha256": "cea6d68461570926cb36ff97a9904b988094a29880585d12db7cec4de40abb42",
   "news": [
-    "New: More launchers. Tequila, Suspect Classic, Coroq and Kelvaroq start your cars now, and the newest Vodka Continued and Jaxe too. The Modkit finds yours by itself.",
-    "New: Your launcher got an update? Your cars move over by themselves, without a click. You can always go back.",
-    "Fixed: Big wheels and the light under the doors were off with Vodka Continued 1.1.5 and Tequila. They work there now.",
-    "Improved: Tequila's own settings count when you start the game from the Modkit: sharp shadows, frame limit, controller and more.",
-    "Improved: Livery and stickers. That is the new name of the page where you put your own design on the car."
+    "New: \"Native\" works. Your cars drive with it in Tequila, Vodka Continued and Suspect, and in Darner and FUNK 3. The Modkit finds yours by itself.",
+    "New: LARP More Better 0.9 takes your cars itself. Open it once and let it finish \"Prepare to Play\". Then press \"Change the launcher\" in the Modkit.",
+    "Fixed: \"The game is still running\" came up although it was closed, because Tequila, Darner and Suspect go on making shaders in the background. That is no problem any more.",
+    "Good to know: The first start with Native can take a while. The private copy prepares its shaders for your PC once more."
   ]
 }
