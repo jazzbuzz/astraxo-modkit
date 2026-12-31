@@ -1,14 +1,10 @@
 {
-  "version": "0.99.12",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.12/Astra-XO-Modkit.zip",
-  "size": 234055190,
-  "sha256": "a2381627e01933fd3f06b9110dc0024a66b7d4c012a58b405c5add12ed0a883d",
+  "version": "0.99.13",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.13/Astra-XO-Modkit.zip",
+  "size": 234056045,
+  "sha256": "3fa4c8a953e4d5176e466cdd77890d8cc879af88e31932608c10c792578ebee0",
   "news": [
-    "New: Hero cars. 15 heroes, 42 whole cars, small and big. One click changes paint, wheels, lights and parts, and you can still change every piece.",
-    "New: Girls. 24 whole cars in eight styles: blossom, ribbon, butterfly, sweets, diamond, moon, kitty and mermaid.",
-    "New: Light under the doors (Trial). Open a door at night and your picture shines on the ground. It can also lie big on the road ahead of the car.",
-    "New: Your own picture. Any picture from your PC becomes that light, or the sign on your hero car.",
-    "Fixed: Neon in its own color. In the game pink neon was red, violet blue and orange nearly red. Now you see the color you picked. Build your cars again for it, one click.",
-    "Fixed: Clean edges. A wrap had small teeth in the game where it goes from the hood to the front. Now the line is clean, as in the tool."
+    "Fixed: Your cars are back in the game. With a launcher set up the older way, every car was missing (\"Invalid vehicle model\"). Update and press \"Start the game\". No new build needed.",
+    "Good to know: Light under the doors, visible suspension and other wheels for the game's cars need the newer setup. \"Change the launcher\" makes it in seconds, and your cars come along."
   ]
 }
