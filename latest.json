@@ -1,13 +1,14 @@
 {
-  "version": "0.99.22",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.22/Astra-XO-Modkit.zip",
-  "size": 234786651,
-  "sha256": "64300d80bc61b591c8d67f7806fca45a96f6c013dd3bb1457ac439fa01f73c0f",
+  "version": "0.99.23",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.23/Astra-XO-Modkit.zip",
+  "size": 234870840,
+  "sha256": "5498cae5924f79c9297ec09776eaebe3e751563eba449d5462cbe65a3db68462",
   "news": [
-    "Fixed: big vehicles stay whole. In their real size, trucks and armored vehicles could fall flat after a light crash.",
-    "Fixed: many cars with drawn lights at once. The game starts with them now. When there is no room for every point of light, the lines get fewer.",
-    "New: \"Hard body\" (Trial). Any car can have a body that does not bend in a crash. You find it under \"Hydraulics and armor\".",
-    "Improved: lines of light you draw are as thick in the game as in the studio.",
-    "Improved: shared car files keep the light under the doors, hydraulics, armor, nitrous, engine, bulbs and what the guns fire."
+    "New: in through the front window (Trial). Some armored GTA 5 trucks open in front. One press of F: your man climbs up, lifts the window, gets in and pulls it shut.",
+    "New: out again the same way. He lifts the window, climbs onto the hood and jumps off. The window falls shut behind him.",
+    "New: guns that turn (Trial). Turrets of GTA 5 vehicles follow your view. Left mouse button for the first gun, right one for the second.",
+    "New: help with one click. When something does not work, \"Ask on my Discord\" copies the message for you. You only paste it.",
+    "Improved: the invitation to my Discord no longer comes at the first start, and one click puts it away for good.",
+    "Improved: no more short stop when your car comes near or you get in for the first time."
   ]
 }
