@@ -1,5 +1,13 @@
 # Changes
 
+## 0.99.22
+
+- **Fixed: big vehicles stay whole.** In their real size, trucks and armored vehicles could fall flat after a light crash.
+- **Fixed: many cars with drawn lights at once.** The game starts with them now. When there is no room for every point of light, the lines get fewer.
+- **New: "Hard body" (Trial).** Any car can have a body that does not bend in a crash. You find it under "Hydraulics and armor".
+- **Improved: lines of light you draw** are as thick in the game as in the studio.
+- **Improved: shared car files** keep the light under the doors, hydraulics, armor, nitrous, engine, bulbs and what the guns fire.
+
 ## 0.99.21
 
 - **New: motorbikes drive in the game (Trial).** Bring in a GTA 5 bike or any 3D model of one. It rides on its own two wheels, the fork steers, and it leans into the bend.

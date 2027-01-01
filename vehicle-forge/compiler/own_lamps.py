@@ -24,6 +24,7 @@ What a car wants (package.json "ownLamps"):
     time        {group: how fast its curves run}      pictures    {group: which curves, one of PICTURES or the number of a picture (16 digits)}
     dots        {joint: [[x, y, z], ...]}   light points of a joint, in the space of the car. A joint of the donor that has points keeps its first one, which lights the glass of its lamp, and ours come after it.
                 A fourth number says which light: (i + .5) / n of the lamp's steps
+    wide        the same for the points beside a line that only make it thicker: they are left out first when the start of the game has no room for all (LESS)
 A name is text (hashed here) or 8 hexadecimal digits."""
 import math
 import re
@@ -58,7 +59,7 @@ LIGHTS = {"amber": (0xB852AEB4C73A422C, 0x20F1CDED), "red": (0xB852AEB4C73A422C,
           "accent_orange": (0xC09F9B3844D4CDC9, 0xA7D38566), "accent_blue": (0x697B22CF76029756, 0xA18A9EFA), "accent_white": (0x697B22CF76029756, 0xB01B1A2A),
           "aux_white": (0x33CD4B00FCDF4693, 0x10B4F46D), "aux_red": (0x33CD4B00FCDF4693, 0x61A1227D), "aux_blue": (0x33CD4B00FCDF4693, 0x1AD536D3), "indicator_amber": (0xE55CC9DE5DAC0806, 0x2C3C8EA6)}
 MOST = 96                                   # lamps on one car
-POINTS = 2048                               # light points on one car. The game's own have up to 179, 772 were seen to work
+POINTS = 8192                               # light points on one car. The game's own have up to 179
 
 
 def number(name):
@@ -100,7 +101,7 @@ def curves(one, name):
 
 def checked(wish):
     """The same wish with nothing left open, or ValueError."""
-    if not isinstance(wish, dict) or set(wish) - {"lamps", "moves", "exchange", "without", "time", "dots", "pictures"}:
+    if not isinstance(wish, dict) or set(wish) - {"lamps", "moves", "exchange", "without", "time", "dots", "wide", "pictures"}:
         raise ValueError("Unknown entry in the lamps of this car")
     lamps, seen = [], set()
     for one in wish.get("lamps") or ():
@@ -134,15 +135,18 @@ def checked(wish):
     pictures = {k: PICTURES[v] if v in PICTURES else int(v, 16) for k, v in (wish.get("pictures") or {}).items()}
     if set(pictures) - set(GROUPS) or any(not 0 < v < 1 << 64 for v in pictures.values()):
         raise ValueError("Bad curve picture")
-    dots = {}
-    for joint, places in (wish.get("dots") or {}).items():
-        rows = [[*(float(v) for v in one[:3]), float(one[3]) if len(one) == 4 else (i + .5) / len(places)] for i, one in enumerate(places)]
-        if not rows or any(len(r) != 4 or not all(math.isfinite(v) and abs(v) < 20 for v in r) or not 0 < r[3] < 1 for r in rows):
-            raise ValueError("Bad light points on " + str(joint))
-        dots[number(joint)] = rows
-    if sum(map(len, dots.values())) > POINTS:
+    dots, wide = {}, {}
+    for to, given in ((dots, wish.get("dots")), (wide, wish.get("wide"))):
+        for joint, places in (given or {}).items():
+            rows = [[*(float(v) for v in one[:3]), float(one[3]) if len(one) == 4 else (i + .5) / len(places)] for i, one in enumerate(places)]
+            if not rows or any(len(r) != 4 or not all(math.isfinite(v) and abs(v) < 20 for v in r) or not 0 < r[3] < 1 for r in rows):
+                raise ValueError("Bad light points on " + str(joint))
+            to[number(joint)] = rows
+    if set(wide) - set(dots):
+        raise ValueError("Points beside a line that is not there")
+    if sum(len(v) for to in (dots, wide) for v in to.values()) > POINTS:
         raise ValueError(f"More than {POINTS} light points on one car")
-    return dict(dots=dots, lamps=lamps, moves=moves, exchange={number(a): number(b) for a, b in (wish.get("exchange") or {}).items()}, without={number(a) for a in wish.get("without") or ()}, time=time, pictures=pictures)
+    return dict(dots=dots, wide=wide, lamps=lamps, moves=moves, exchange={number(a): number(b) for a, b in (wish.get("exchange") or {}).items()}, without={number(a) for a in wish.get("without") or ()}, time=time, pictures=pictures)
 
 
 def joints(section):
@@ -255,10 +259,22 @@ def attach(stock, table, part, wish, *, model, add, addrow, taken=lambda key: Fa
     return key
 
 
-def dots(resource, wish):
-    """The car's own table of light points with ours in it. resource: what component_catalog.link_donor_info() and place_lamps() gave, only a copy of it is changed.
+LESS = (0, 1, 2, 3, 4, 6, 9, 14, 20)        # how the points of a car give way when the start of the game has no room for them: all; without those beside a line; every second, third ... one
+FINE, ALONG = 1024, 64                      # places to a millimetre, and so many steps along a line: numbers that come again pack into half the room
+
+
+def fewer(wish, less):
+    """{joint: points} of a wish that was checked. less: one of LESS, or None for all of them exactly as they were given, as a build takes them."""
+    if less is None:
+        return {j: v + wish["wide"].get(j, []) for j, v in wish["dots"].items()}
+    tidy = lambda p: [*(round(v * FINE) / FINE for v in p[:3]), (min(int(p[3] * ALONG), ALONG - 1) + .5) / ALONG]
+    return {j: [tidy(p) for p in ([*v, *wish["wide"].get(j, [])] if less == 0 else v[::less])] for j, v in wish["dots"].items()}
+
+
+def dots(resource, wish, less=None):
+    """The car's own table of light points with ours in it. resource: what component_catalog.link_donor_info() and place_lamps() gave, only a copy of it is changed. less: see fewer().
     The names are a hash table: groups of sixteen marks (the low seven bits of the name, 80 = empty) and sixteen rows. A name stands in the group (name >> 7) & (groups - 1) or in the next one with room."""
-    wish = checked(wish)["dots"]
+    wish = fewer(checked(wish), less)
     if not wish:
         return resource
     from late_vehicle_package import directory, system

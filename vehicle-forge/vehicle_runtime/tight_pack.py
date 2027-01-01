@@ -32,6 +32,15 @@ def pack(body, room, workers=None):
     return b"\x78\xda" + b"".join(best) + END + zlib.adler32(body).to_bytes(4, "big")
 
 
+GAIN = 118_000                  # bytes zopfli takes off what zlib makes of the game's list, at least: 124,000 to 126,000 were measured, nearly all of it on what the game itself has in there
+
+
+def fits(body, room, workers=None):
+    """Will pack() get it into this room? A look of two seconds, where pack() itself would try for minutes before it gives up."""
+    with ThreadPoolExecutor(workers or max(2, min(8, (os.cpu_count() or 2) - 1))) as pool:
+        return 2 + sum(len(b) for b in pool.map(lambda n: _zlib(body, n), range(max(1, -(-len(body) // PIECE))))) + len(END) + 4 - GAIN <= room
+
+
 def _zlib(body, n):
     at = n * PIECE
     known = {"zdict": body[max(0, at - 32768):at]} if n else {}
