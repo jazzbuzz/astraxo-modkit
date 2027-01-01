@@ -180,7 +180,7 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `compiler/vertex_attributes.py` | changed | 2026-12-29 |  |
 | `compiler/wear.py` | new | 2026-12-29 | Where every spot of a car lies on its map for dirt, water and damage (Astra XO Modkit, GPL-3.0-only). |
 | `compiler/wheel_assembly.py` | new | 2026-12-27 | Which joint carries an imported wheel, and which of the donor's own wheel parts it replaces. |
-| `compiler/wheel_part.py` | new | 2026-12-31 | A wheel by itself, for the cars of the game (Astra XO Modkit, GPL-3.0-only). |
+| `compiler/wheel_part.py` | new | 2027-01-01 | A wheel by itself, for the cars of the game (Astra XO Modkit, GPL-3.0-only). |
 | `docs/MICROSOFT-RUNTIME.txt` | new | 2026-12-27 |  |
 | `research/component_catalog.py` | changed | 2026-12-29 |  |
 | `research/import_reference_vehicle.py` | changed | 2026-12-29 |  |
@@ -193,7 +193,7 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `studio/project.py` | changed | 2027-01-01 |  |
 | `studio/runner_setup.py` | changed | 2026-12-30 |  |
 | `tests/test_anchors.py` | new | 2026-12-30 | Everything that hangs in the damage cage of a finished car is where the cage says, like in the Phoenix |
-| `tests/test_bike_joints.py` | new | 2026-12-31 | The joints of a motorbike (Astra XO Modkit) |
+| `tests/test_bike_joints.py` | new | 2027-01-01 | The joints of a motorbike (Astra XO Modkit) |
 | `tests/test_collision.py` | new | 2026-12-29 | Walls, bullets and people hit the shape of the car that is drawn, not the Phoenix's (Astra XO Modkit). |
 | `tests/test_dents.py` | new | 2026-12-30 | Every vertex of a car has a place of its own in the cage the game bends in a crash (Astra XO Modkit). |
 | `tests/test_donor_deformation.py` | changed | 2026-12-29 |  |
@@ -233,7 +233,7 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `tools/setup_sources.py` | changed | 2026-12-27 |  |
 | `vehicle_runtime/compatibility.py` | changed | 2026-12-30 |  |
 | `vehicle_runtime/core.py` | new | 2026-12-27 | The few helpers that the files taken over from Vehicle Forge's newer runtime ask for (Astra XO Modkit). |
-| `vehicle_runtime/direct.py` | new | 2026-12-31 | The original launcher, exactly as it is, with cars (Astra XO Modkit). |
+| `vehicle_runtime/direct.py` | new | 2027-01-01 | The original launcher, exactly as it is, with cars (Astra XO Modkit). |
 | `vehicle_runtime/families.py` | new | 2026-12-31 | Who is who among the launchers, and where each keeps its saves and settings (Astra XO Modkit). |
 | `vehicle_runtime/filesystem.py` | changed | 2026-12-28 |  |
 | `vehicle_runtime/forge_package.py` | new | 2026-12-31 | What brings cars into the game |

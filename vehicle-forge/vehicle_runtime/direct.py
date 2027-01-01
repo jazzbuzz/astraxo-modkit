@@ -382,7 +382,7 @@ def mend(key):
     if not parts(data.get("word")).items() <= data["files"].items():
         fresh.add(f"VISE {forge.VISE}")
     if bad and not same:
-        raise ValueError(f"The copy of your launcher is damaged ({', '.join(bad[:3])}), and the launcher itself is another version by now. Choose it again under “Change the launcher”.")
+        raise ValueError(f"The copy of your launcher is damaged ({', '.join(bad[:3])}), and the launcher itself is another version by now. Choose it again in the list of your launchers, at the top of the garage.")
     if bad or fresh:
         print("Making the copy of your launcher again: " + ", ".join(sorted([*bad, *fresh])[:6]), flush=True)
         try:

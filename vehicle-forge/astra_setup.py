@@ -260,7 +260,7 @@ It runs by itself, once for this PC. It asks one question: may it read your game
 
 Only when it can't find your launcher or your game it waits for you: then choose the folder.
 
-In the game press **F4** and choose Vehicle Menu, Vehicle Spawner. Your car is on the list. Some setups use Insert instead of F4.
+In the game press **F4** and choose Vehicle Menu, Vehicle Spawner. Your car is on the list. If you added Kerosene, F4 opens that one: Spawner, Vehicle Spawner, My Modkit Cars.
 
 If a step fails twice, press **Copy a report** and paste it in the Astra XO Discord.
 """
@@ -1002,7 +1002,15 @@ def main():
     modkit.lost = lambda: QTimer.singleShot(0, lambda: offer_again(window))
     # Lifted through Windows, because changing Qt's own "stay on top" would hide the window, and that ends it.
     modkit.ask("dark_bar", int(window.winId()), wait=modkit.quick)
-    QTimer.singleShot(0, lambda: modkit.ask("bring_up", int(window.winId()), True, wait=modkit.quick))
+    handle = int(window.winId())
+
+    def lift():
+        """Beside the window, never in it: Windows tells the window before the helper gets its answer. Asked from here the two waited for each other, and for 30 seconds nobody could click."""
+        try:
+            modkit.ask("bring_up", handle, True, wait=modkit.quick)
+        except ValueError:
+            pass                # it opens all the same
+    QTimer.singleShot(0, lambda: threading.Thread(target=lift, name="to the front", daemon=True).start())
     if window.exec() and window.key:
         project.save(home / "active-runner.json", dict(profile=window.key, target=window.manual))
         return 0 if window.result() == 2 else 3

@@ -177,7 +177,7 @@ Windows may show a warning once, because the file is not signed. Choose **More i
 - **Get launchers only from their makers.** Vodka Continued is on [GTA Hub](https://git.gtahub.st/ClemEsBot1/vodka-continued) and [CodeFloe](https://codefloe.com/ClemEsBot1/vodka-continued). Its makers warn that pages with the same name elsewhere are not theirs, and that some carry malware. The page with that name on GitHub is not theirs either.
 - The setup makes a private copy of your launcher that can load cars. Everything it needs for that comes with the Modkit. Your launcher, your saves and your game stay as they are. It needs room for one file of the game, about 4.5 GB.
 - **Your launcher got an update?** Your cars move over to the new version by themselves. You can go back any time.
-- **Another launcher?** Press **Put in game**, then **Show** next to **Change the launcher**. Your cars come along.
+- **Another launcher?** Click the name of your launcher at the top of the garage and pick another one. Your cars come along.
 - **Native mode** works too: in Tequila, Vodka Continued, Suspect, Darner, FUNK 3 and LARP More Better 0.9. The first start can take a while, because the private copy prepares its shaders for this PC once more.
 - A game on an exFAT drive needs a launcher built from its source. Moving the game to an NTFS drive is easier.
 

@@ -1,5 +1,12 @@
 # Changes
 
+## 0.99.26
+
+- **New: change your launcher with two clicks.** Its name stands at the top of the garage. Click it, pick another one, and your cars come along. The game starts from there, too.
+- **Fixed: the setup window** froze for half a minute every time it opened. It answers at once now, and it no longer blocks the list of launchers.
+- **Fixed: F4 opens a menu in every launcher.** With Kerosene added, F4 did nothing in Tequila and some others.
+- **Improved:** older versions of a launcher come last, and launchers in the folder for temporary files are not offered.
+
 ## 0.99.25
 
 - **New in the showroom: the Night Bike and the MIKE Raptor,** an eight-wheeled tank. One click gets them. Change them and drive them.
