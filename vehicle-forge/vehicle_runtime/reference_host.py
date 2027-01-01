@@ -179,12 +179,77 @@ def check_installed_catalog(base, rows):
                          ". Reconnect the workspace or reinstall the missing packages before launch.")
 
 
+def _whole(path):
+    """What stands in this note, or None when it can't be read."""
+    try:
+        return load(path)
+    except (OSError,ValueError):
+        return None
+
+
+def revive(key=runners.REFERENCE):
+    """Astra XO Modkit: a power cut in the moment a start was prepared leaves files of the right length full of zeros, and every start after it stopped with "Expecting value: line 1 column 1". The list of the installed cars is
+    made again out of the cars. The note about the private copy of the game comes back from the newest good backup of a start, and it has to fit what that copy really holds: that is looked at, and when the start list itself
+    was cut off, the one of the backup goes back in. Returns True when something was put right. When both files are whole nothing is locked or changed: a start while a car is being put in goes on as always."""
+    from .package_storage import runtime_data
+    try:
+        base=runners.directory(key)
+    except ValueError:
+        return False                                            # the start itself says what is wrong with it
+    note,mended=base/"multi-host.json",False
+    def broken():
+        catalog=runtime_data(base)/"catalog.json"
+        return note.is_file() and not isinstance(_whole(note),dict) or catalog.is_file() and not isinstance(_whole(catalog),list)
+    if not broken():
+        return False
+    with locked():
+        if note.is_file() and not isinstance(_whole(note),dict):
+            backups=sorted(workspace_paths.root(HOME).glob("restore-*/profile.json"),key=lambda p:p.stat().st_mtime,reverse=True)
+            for old in backups:
+                cfg=_whole(old)
+                if not isinstance(cfg,dict) or not isinstance(cfg.get("root"),str) or Path(cfg["root"]).parent not in (base,base.parent):
+                    continue
+                archive=runners.isolated_archive(cfg["privateArchive"],environment(HOME)["archive"])      # never the game itself
+                with archive.open("r+b") as f:
+                    f.seek(ENTRY)
+                    held=f.read(STORED)
+                    try:
+                        body=hashlib.sha256(zlib.decompress(held)).hexdigest()
+                    except zlib.error:
+                        held=(old.parent/"previous.deflate").read_bytes()
+                        try:
+                            body=hashlib.sha256(zlib.decompress(held)).hexdigest() if len(held)==STORED else ""
+                        except zlib.error:
+                            body=""
+                        if not body:
+                            continue
+                        f.seek(ENTRY)
+                        f.write(held)
+                        f.flush()
+                        os.fsync(f.fileno())
+                save(note,dict(cfg,lastBody=body))
+                mended=True
+                break
+            else:
+                note.unlink()                                   # nothing to go back to: the setup makes it again
+                mended=True
+        catalog=runtime_data(base)/"catalog.json"
+        if catalog.is_file() and not isinstance(_whole(catalog),list):
+            catalog.unlink()
+            refresh(base)
+            mended=True
+    if mended:
+        print("Files that a power cut had emptied are whole again.",flush=True)
+    return mended
+
+
 def launch_prepared(key=runners.REFERENCE, *, wait=False, options=None):
     """Reuse a current startup snapshot and stage pending package changes safely."""
     require_windows_runner()
     from .library import discover
     from .package_status import revision
     from . import direct, game_environment
+    revive(key)
     if direct.is_copy(key):
         direct.mend(key)
     game_environment.mend(key)

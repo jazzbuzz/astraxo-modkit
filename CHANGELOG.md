@@ -1,5 +1,17 @@
 # Changes
 
+## 0.99.23
+
+- **New: in through the front window (Trial).** Some armored GTA 5 trucks open in front. One press of F: your man climbs up, lifts the window, gets in and pulls it shut.
+- **New: out again the same way.** He lifts the window, climbs onto the hood and jumps off. The window falls shut behind him.
+- **New: guns that turn (Trial).** Turrets of GTA 5 vehicles follow your view. Left mouse button for the first gun, right one for the second.
+- **New: help with one click.** When something does not work, "Ask on my Discord" copies the message for you. You only paste it.
+- **Improved: the invitation to my Discord** no longer comes at the first start, and one click puts it away for good.
+- **Improved: no more short stop** when your car comes near or you get in for the first time.
+- **Fixed: big trucks are whole from the first moment.** One that fell or was hit in its first two seconds could still be crushed.
+- **Fixed: a shared car** shows up in the garage when all of it is there, not a moment before.
+- **Fixed: a power cut** while the game started could block every start after it. The Modkit repairs that by itself now.
+
 ## 0.99.22
 
 - **Fixed: big vehicles stay whole.** In their real size, trucks and armored vehicles could fall flat after a light crash.

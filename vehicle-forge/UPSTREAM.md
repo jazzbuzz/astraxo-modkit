@@ -164,7 +164,7 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `compiler/native_materials.py` | changed | 2026-12-30 |  |
 | `compiler/native_palette.py` | changed | 2026-12-27 |  |
 | `compiler/native_preflight.py` | changed | 2026-12-31 |  |
-| `compiler/own_lamps.py` | new | 2026-12-29 | Astra XO Modkit |
+| `compiler/own_lamps.py` | new | 2027-01-01 | Astra XO Modkit |
 | `compiler/panels.py` | changed | 2026-12-29 |  |
 | `compiler/patience.py` | new | 2026-12-29 | A virus scanner looks into every new file for a moment, and as long as it does Windows lets nobody move the folder (Astra XO Modkit, GPL-3.0-only). |
 | `compiler/position_buffer.py` | changed | 2026-12-29 |  |
@@ -190,7 +190,7 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `studio/gta5_archive.py` | changed | 2026-12-31 |  |
 | `studio/gta5_convert.py` | changed | 2026-12-31 |  |
 | `studio/launcher_play.py` | changed | 2026-12-29 |  |
-| `studio/project.py` | changed | 2026-12-31 |  |
+| `studio/project.py` | changed | 2027-01-01 |  |
 | `studio/runner_setup.py` | changed | 2026-12-30 |  |
 | `tests/test_anchors.py` | new | 2026-12-30 | Everything that hangs in the damage cage of a finished car is where the cage says, like in the Phoenix |
 | `tests/test_bike_joints.py` | new | 2026-12-31 | The joints of a motorbike (Astra XO Modkit) |
@@ -211,7 +211,7 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `tests/test_marks.py` | new | 2026-12-29 | Bullet holes, scratches and paint stay on a car of ours (Astra XO Modkit). |
 | `tests/test_neutral_materials.py` | new | 2026-12-28 | Our materials are neutral at every distance. |
 | `tests/test_occupant_targets.py` | changed | 2026-12-29 |  |
-| `tests/test_own_lamps.py` | new | 2026-12-29 | Lamps of our own in the game's own tables, own_lamps. |
+| `tests/test_own_lamps.py` | new | 2027-01-01 | Lamps of our own in the game's own tables, own_lamps. |
 | `tests/test_own_wheels.py` | new | 2026-12-27 | Imported wheels |
 | `tests/test_panels.py` | changed | 2026-12-29 |  |
 | `tests/test_patience.py` | new | 2026-12-29 | A finished car is moved to its place although a virus scanner still looks into it |
@@ -219,6 +219,7 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `tests/test_running_gear.py` | new | 2026-12-30 | The wheels a car rolls on and the joints it turns |
 | `tests/test_smooth_light.py` | new | 2026-12-28 | The light on a car is smooth, its glass has its colour and its lamps their power (Astra XO Modkit). |
 | `tests/test_snug.py` | new | 2026-12-29 | The invisible shapes of a car lie on what one sees of it (snug.py) |
+| `tests/test_staging.py` | changed | 2027-01-01 |  |
 | `tests/test_texture_jobs.py` | new | 2026-12-29 | The picture converters run side by side (build_events.start_tool). |
 | `tests/test_vehicle_glass.py` | changed | 2026-12-29 |  |
 | `tests/test_wear.py` | new | 2026-12-29 | The map for dirt, water and damage |
@@ -245,10 +246,10 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `vehicle_runtime/package_storage.py` | changed | 2026-12-27 |  |
 | `vehicle_runtime/platform_support.py` | changed | 2026-12-28 |  |
 | `vehicle_runtime/processes.py` | new | 2026-12-31 | Which programs run right now, asked from Windows itself (Astra XO Modkit). |
-| `vehicle_runtime/reference_host.py` | changed | 2026-12-31 |  |
+| `vehicle_runtime/reference_host.py` | changed | 2027-01-01 |  |
 | `vehicle_runtime/runner_storage.py` | changed | 2026-12-31 |  |
 | `vehicle_runtime/runners.py` | changed | 2026-12-28 |  |
 | `vehicle_runtime/shared_game.py` | changed | 2026-12-27 |  |
-| `vehicle_runtime/startup.py` | changed | 2026-12-31 |  |
+| `vehicle_runtime/startup.py` | changed | 2027-01-01 |  |
 | `vehicle_runtime/stock_vfs.py` | new | 2026-12-30 | Experimental transport for an already verified Vehicle Forge startup snapshot. |
-| `vehicle_runtime/tight_pack.py` | new | 2026-12-27 | Packs the game's list of all vehicles into the room it has, within seconds (Astra XO Modkit). |
+| `vehicle_runtime/tight_pack.py` | new | 2027-01-01 | Packs the game's list of all vehicles into the room it has, within seconds (Astra XO Modkit). |

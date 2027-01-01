@@ -1,6 +1,7 @@
 """Studio project, source-only exchange and local compiler orchestration."""
 import math
 import hashlib, json, os, re, struct, sys, tempfile, zipfile, shutil
+from os import fsync
 from pathlib import Path
 import mmh3
 
@@ -28,7 +29,10 @@ def load(p):
     return json.loads(Path(p).read_text(encoding="utf-8-sig"))
 def save(p,obj):
     tmp=p.with_suffix(p.suffix+".tmp")
-    tmp.write_text(json.dumps(obj,indent=2),encoding="utf8")
+    with open(tmp,"w",encoding="utf8") as f:          # Astra XO Modkit: on the drive before it takes the place of the old one, or a power cut leaves zeros
+        f.write(json.dumps(obj,indent=2))
+        f.flush()
+        fsync(f.fileno())
     tmp.replace(p)
 def digest(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -310,7 +314,7 @@ def unpack(src):
     with zipfile.ZipFile(src) as z:
         from package_security import check_members
         check_members(z)
-        root=Path(tempfile.mkdtemp(dir=project_directory()))
+        root=Path(tempfile.mkdtemp(prefix=".new-",dir=project_directory()))       # Astra XO Modkit: a garage shows no folder with a dot in front while the car in it is half there
         try:
             root=root.resolve(strict=True)
             for key in z.namelist():

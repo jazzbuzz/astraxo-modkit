@@ -124,6 +124,7 @@ Every change shows at once on the 3D model. Four quality levels from Low to Ultr
 2. **Build your car.** Pick one in the showroom and make it yours.
 3. **Press Put in game.** The first time you say yes once. The Modkit then finds your game and your launcher and sets everything up by itself, in about a minute, and your car goes in. After that, each car is one button.
 4. **Press Start the game** in the Modkit. In the game press **F4**, then Vehicle Menu, Vehicle Spawner, and choose your car.
+5. **Come to my [Discord](https://discord.gg/vmpcVMerAN).** More than 1,400 people show their cars there, help each other, and tell me what I should build next.
 
 Windows may show a warning once, because the file is not signed. Choose **More info**, then **Run anyway**. There is also a [ZIP](https://github.com/jazzbuzz/astraxo-modkit/releases/latest/download/Astra-XO-Modkit.zip): unpack all of it, then open **Astra XO Modkit** in the folder.
 
