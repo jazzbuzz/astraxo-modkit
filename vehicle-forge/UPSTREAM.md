@@ -44,6 +44,9 @@ the ones below. They were changed for Astra XO Modkit from 24 December 2026 on. 
 | `vehicle_runtime/runner_storage.py` | “Start the game” works with a LARP More Better that was used before. It stopped with an error, because that launcher keeps its settings in a file of its own |
 | `vehicle_runtime/reference_host.py` | Before the game starts, `modkit/ingame.py` may put the gadgets' plugin and their list into the prepared launcher, and the cars into the list of another menu. When that fails, the game starts without them |
 | `studio/launcher_play.py` | Its message window uses the plain words of `modkit/words.py` |
+| `studio/build_worker.py`, `vehicle_runtime/reference_host.py` | One job reads the fingerprint of a file once while its path, size, date and file number stay the same (`remember_digests`). A start of the game read every installed car four times. `verified_snapshot` takes `library.digest`, so it gets the same one. Each job is a process of its own, so its first look still reads every byte |
+| `vehicle_runtime/runner_dependencies.py` | `runtime_errors` checks each folder above the launcher's shader files once per call, not once for each of the hundreds of files. Every file is still checked itself |
+| `vehicle_runtime/families.py`, `direct.py` | Ours. What a look into a program finds (its word, whether it is only a window) is kept in `program-looks.json` in the engine's home, by path, size and date, and `LOOKS` plus the code of the look. The first question about the launchers took ten seconds with 13 of them. The search for the word reads only the places where its endings stand, with the same answers. Fingerprints are never kept there |
 | `.gitignore` | Lets Git keep the picture encoder, the only `.exe` that comes along |
 
 ## The materials
@@ -158,6 +161,7 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `compiler/game_resources.py` | changed | 2026-12-28 |  |
 | `compiler/glb_geometry.py` | changed | 2026-12-29 |  |
 | `compiler/handling_catalog.py` | changed | 2026-12-31 |  |
+| `compiler/handling_info.py` | changed | 2026-12-25 |  |
 | `compiler/joint_pose.py` | changed | 2026-12-31 |  |
 | `compiler/local_game_resources.py` | changed | 2026-12-28 |  |
 | `compiler/meshlet_buffer.py` | changed | 2026-12-29 |  |
@@ -186,7 +190,7 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `research/import_reference_vehicle.py` | changed | 2026-12-29 |  |
 | `research/startup_family.py` | changed | 2026-12-31 |  |
 | `research/startup_package.py` | changed | 2026-12-31 |  |
-| `studio/build_worker.py` | changed | 2026-12-27 |  |
+| `studio/build_worker.py` | changed | 2027-01-01 |  |
 | `studio/gta5_archive.py` | changed | 2026-12-31 |  |
 | `studio/gta5_convert.py` | changed | 2026-12-31 |  |
 | `studio/launcher_play.py` | changed | 2026-12-29 |  |
@@ -197,6 +201,7 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `tests/test_collision.py` | new | 2026-12-29 | Walls, bullets and people hit the shape of the car that is drawn, not the Phoenix's (Astra XO Modkit). |
 | `tests/test_dents.py` | new | 2026-12-30 | Every vertex of a car has a place of its own in the cage the game bends in a crash (Astra XO Modkit). |
 | `tests/test_donor_deformation.py` | changed | 2026-12-29 |  |
+| `tests/test_donor_profiles.py` | changed | 2026-12-25 |  |
 | `tests/test_exhaust_pose.py` | new | 2026-12-28 | Smoke, flames and nitrous out of the car's own pipes |
 | `tests/test_fast_geometry.py` | new | 2026-12-29 | The geometry of a car is made for whole arrays at once since 29 December 2026 (Astra XO Modkit). |
 | `tests/test_foremost.py` | new | 2026-12-29 | A car lies in its file in groups of at most 30 parts, what one sees most of first (Astra XO Modkit) |
@@ -215,6 +220,7 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `tests/test_own_wheels.py` | new | 2026-12-27 | Imported wheels |
 | `tests/test_panels.py` | changed | 2026-12-29 |  |
 | `tests/test_patience.py` | new | 2026-12-29 | A finished car is moved to its place although a virus scanner still looks into it |
+| `tests/test_private_handling.py` | changed | 2026-12-25 |  |
 | `tests/test_runner_storage.py` | changed | 2026-12-31 |  |
 | `tests/test_running_gear.py` | new | 2026-12-30 | The wheels a car rolls on and the joints it turns |
 | `tests/test_smooth_light.py` | new | 2026-12-28 | The light on a car is smooth, its glass has its colour and its lamps their power (Astra XO Modkit). |
@@ -234,7 +240,7 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `vehicle_runtime/compatibility.py` | changed | 2026-12-30 |  |
 | `vehicle_runtime/core.py` | new | 2026-12-27 | The few helpers that the files taken over from Vehicle Forge's newer runtime ask for (Astra XO Modkit). |
 | `vehicle_runtime/direct.py` | new | 2027-01-01 | The original launcher, exactly as it is, with cars (Astra XO Modkit). |
-| `vehicle_runtime/families.py` | new | 2026-12-31 | Who is who among the launchers, and where each keeps its saves and settings (Astra XO Modkit). |
+| `vehicle_runtime/families.py` | new | 2027-01-01 | Who is who among the launchers, and where each keeps its saves and settings (Astra XO Modkit). |
 | `vehicle_runtime/filesystem.py` | changed | 2026-12-28 |  |
 | `vehicle_runtime/forge_package.py` | new | 2026-12-31 | What brings cars into the game |
 | `vehicle_runtime/game_environment.py` | changed | 2026-12-30 |  |
@@ -247,6 +253,7 @@ Counted from the day the engine came into this project (25 December 2026). What 
 | `vehicle_runtime/platform_support.py` | changed | 2026-12-28 |  |
 | `vehicle_runtime/processes.py` | new | 2026-12-31 | Which programs run right now, asked from Windows itself (Astra XO Modkit). |
 | `vehicle_runtime/reference_host.py` | changed | 2027-01-01 |  |
+| `vehicle_runtime/runner_dependencies.py` | changed | 2027-01-01 |  |
 | `vehicle_runtime/runner_storage.py` | changed | 2026-12-31 |  |
 | `vehicle_runtime/runners.py` | changed | 2026-12-28 |  |
 | `vehicle_runtime/shared_game.py` | changed | 2026-12-27 |  |

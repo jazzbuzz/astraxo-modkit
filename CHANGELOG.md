@@ -1,5 +1,15 @@
 # Changes
 
+## 0.99.27
+
+- **Fixed: the game could crash after a few minutes** with a car of yours in it, when a Phoenix of the traffic came by. Your cars are repaired at the next start, nothing to build again.
+- **Fixed: at night the high beam** no longer shines through the rider of a bike, people in an open car, or you in front of your lamps.
+- **Much smoother.** Turning the car, opening doors and moving sliders take far less power. On a small laptop the picture runs up to three times smoother.
+- **Your cars open at once,** also after an update. A car with many parts took up to 17 seconds the first time. Now it shows after one, and parts that are still being made come onto it.
+- **Stickers and stripes follow your hand** on every slider. Sharp when you stop.
+- **Safer:** a power cut right after a change can no longer damage a car, and closing the window while a car comes in asks first.
+- **Fixed:** more than twenty small things: buttons that led nowhere, rows that closed, a progress ring that jumped back, and parts that looked a little different in the studio than in the game.
+
 ## 0.99.26
 
 - **New: change your launcher with two clicks.** Its name stands at the top of the garage. Click it, pick another one, and your cars come along. The game starts from there, too.

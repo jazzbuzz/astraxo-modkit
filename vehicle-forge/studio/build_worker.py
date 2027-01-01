@@ -1,6 +1,7 @@
 """Non-interactive Studio jobs. All compiler output goes to a single live log."""
 import ctypes
 import io
+import os
 import re
 import sys
 import traceback
@@ -82,10 +83,29 @@ def review_install(work, key, source, model):
     print("Installed locally. Startup changes will be prepared at launch.")
 
 
+def remember_digests():
+    """Astra XO Modkit: one start of the game checked every byte of every installed car four times, an install the game's program up to four times.
+    Here a file is read once per job, while its path, size, date and file number stay the same. Each job is a process of its own, so its first look
+    still reads every byte, and a file that was written again always has another date or number."""
+    seen, plain = {}, project.digest
+
+    def remembered(path):
+        s = os.stat(path)
+        key = (str(path), s.st_size, s.st_mtime_ns, s.st_ino)
+        if key not in seen:
+            seen[key] = plain(path)
+        return seen[key]
+    if library.digest is plain:
+        library.digest = remembered
+    if runners.digest is plain:
+        runners.digest = remembered
+
+
 def run(work):
     stream = io.TextIOWrapper(open(work/"build.log", "ab", buffering=0),
                               encoding="utf8", write_through=True)
     sys.stdout = sys.stderr = stream
+    remember_digests()
     job = {}
     try:
         job = project.load(work/"job.json")

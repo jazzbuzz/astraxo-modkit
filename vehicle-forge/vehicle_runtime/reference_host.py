@@ -126,7 +126,7 @@ if __name__=="__main__":print(stage())
 
 
 def verified_snapshot(provider, index, cfg):
-    from project import digest
+    from .library import digest         # Astra XO Modkit: the one the job remembers, see studio/build_worker.remember_digests
     from .library import ordinary_path
     from startup_family import PLATE_POLICY
     if index.get("platePolicy") != PLATE_POLICY:
@@ -139,6 +139,9 @@ def verified_snapshot(provider, index, cfg):
         return False
     from wheel_part import BOXES
     if index.get("parts") and index.get("boxes") != BOXES:                                # Astra XO Modkit: made before 0.99.18, with it the game's camera stands far away from the car
+        return False
+    from handling_info import NAMED
+    if index.get("handling") and index.get("named") != NAMED:                             # Astra XO Modkit: made before 0.99.27, with it the game crashed after a while
         return False
     required = {"startup.deflate","resources.tsv","vehicles.lang",
                 PATCH if layered else "changesets/ccs_core_vehicle_nonrpf.meta"}

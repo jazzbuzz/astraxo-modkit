@@ -7,11 +7,14 @@ Vodka, JAXE_DATA_DIR for Jaxe. That word stands in the program itself, so one no
 The names of the programs and the folders many of them use were collected by VISE (letilav0, MIT) and by gta6-save-to-anything
 (Noamb15, MIT). Saves are only looked for here, never opened.
 """
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import struct
+import tempfile
+import threading
 
 NAMES = {"vodka": "Vodka", "pascalvodka": "PascalVODKA", "tequila": "Tequila", "jaxe": "Jaxe", "larp": "LARP", "larpcity": "LarpCity", "larp-city": "LarpCity", "larp-amd": "LARP AMD",
          "larp-dilih": "DILIH", "dilih": "DILIH", "minixs": "MiniXS", "gimzzy": "GIMZZY", "gimmzy": "GIMZZY", "revictory": "ReVIctory", "victory": "VIctory", "justcity": "JustCity",
@@ -33,10 +36,88 @@ GAMES = {"larp.exe": "larp_runtime.dll", "funk.exe": "hustler_game.dll"}        
 LATER = {"tequila.exe", "darner.exe", "suspect-native.exe"}         # these go on making shaders behind a closed game, see processes.py
 HOOKS = ("COROQ", "KELVAROQ")            # they name what they load in COROQ_LOAD_DLLS, and VISE has a file for that (forge_package.HOOK)
 _WORD = re.compile(rb"([A-Z][A-Z0-9]{1,18})_(DATA|CACHE|GAME)_DIR")
+_ENDS = (b"_DATA_DIR", b"_CACHE_DIR", b"_GAME_DIR")             # how every match of _WORD ends
 _PLAIN = re.compile(r"[A-Za-z0-9_.,:+-]{1,64}")
+LOOKS = 1               # raise it when what a look into a program searches for changes: every look on the drive is made again
+KEEP = 400              # looks kept on the drive, the newest ones
 
 
-_windows = {}
+# ------------------------------------------------------------------ looks into programs, kept on the drive
+
+_looks, _guard = None, threading.Lock()
+
+
+def _stamp(path):
+    try:
+        s = os.stat(path)
+        return [s.st_size, s.st_mtime_ns]
+    except OSError:
+        return None
+
+
+def _rules():
+    """What a look depends on besides the program: LOOKS, and the code that looks. So a forgotten LOOKS can't leave a wrong answer behind."""
+    here = Path(__file__).parent
+    sign = hashlib.sha256(str(LOOKS).encode())
+    for name in ("families.py", "direct.py", "runner_selection.py"):
+        try:
+            sign.update((here / name).read_bytes())
+        except OSError:
+            sign.update(name.encode())
+    return sign.hexdigest()[:16]
+
+
+def _store():
+    from project import HOME
+    return Path(HOME) / "program-looks.json"
+
+
+def _load():
+    """The looks on the drive. A missing or damaged file, or one of other rules, is an empty one."""
+    try:
+        data = json.loads(_store().read_text(encoding="utf-8"))
+        if isinstance(data, dict) and data.get("rules") == _rules() and isinstance(data.get("found"), dict):
+            return data["found"]
+    except (OSError, ValueError):
+        pass
+    return {}
+
+
+def _keep(key, answer):
+    """Write one new look. Another process may have written its own meanwhile: those stay. The file is replaced in one step, so a reader never sees half of it."""
+    _looks[key] = answer
+    found = {**_load(), **_looks}
+    found = dict(list(found.items())[-KEEP:])
+    try:
+        store = _store()
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=store.parent, prefix=".looks-", suffix=".tmp", delete=False) as f:
+            json.dump({"rules": _rules(), "found": found}, f)
+        try:
+            os.replace(f.name, store)
+        finally:
+            Path(f.name).unlink(missing_ok=True)
+    except OSError:
+        pass            # somebody reads it right now, or the drive is full: it is looked at again next time
+
+
+def looked(kind, exe, beside, look):
+    """What look() finds in this program, remembered on the drive while the program and the files beside it that the look reads stay the same.
+    A look reads the whole program: with 13 launchers the first question after every start took ten seconds. Only looks are kept here, never fingerprints."""
+    global _looks
+    exe = Path(exe)
+    stamp = _stamp(exe)
+    if stamp is None:
+        return look()
+    key = json.dumps([kind, str(exe), stamp, [_stamp(exe.parent / name) for name in beside]])
+    with _guard:
+        if _looks is None:
+            _looks = _load()
+        if key in _looks:
+            return _looks[key]
+    answer = look()
+    with _guard:
+        _keep(key, answer)
+    return answer
 
 
 def whole_game(exe):
@@ -54,16 +135,15 @@ def is_funk(exe):
 def is_window(exe):
     """Is this only the window of a launcher? The owner had renamed vodka-continued-launcher.exe to Vodka.exe, and it was taken for a launcher of its own.
     The program that runs the game writes into a console. Its window does not, and shows a page like a browser."""
-    exe = Path(exe)
+    return looked("window", exe, (), lambda: _is_window(Path(exe)))
+
+
+def _is_window(exe):
     try:
-        s = exe.stat()
-        key = (str(exe), s.st_size, s.st_mtime_ns)
-        if key not in _windows:
-            with exe.open("rb") as f:
-                head = f.read(4096)
-            at = struct.unpack_from("<I", head, 60)[0]
-            _windows[key] = head[at:at + 4] == b"PE\0\0" and struct.unpack_from("<H", head, at + 92)[0] == 2 and b"webview2" in exe.read_bytes().lower()
-        return _windows[key]
+        with exe.open("rb") as f:
+            head = f.read(4096)
+        at = struct.unpack_from("<I", head, 60)[0]
+        return head[at:at + 4] == b"PE\0\0" and struct.unpack_from("<H", head, at + 92)[0] == 2 and b"webview2" in exe.read_bytes().lower()
     except (OSError, struct.error):
         return False
 
@@ -82,13 +162,35 @@ def word(data, stem=""):
         if mark in data and (name + "_DATA_DIR").encode() in data:
             return name
     found = {"DATA": set(), "CACHE": set(), "GAME": set()}
-    for name, what in _WORD.findall(data):
+    for name, what in _words(data):
         name = name.decode()
         # Texts lie in the program without a gap: LARP_CACHE_DIRLARP_DATA_DIR
         found[what.decode()].add(name[3:] if name.startswith("DIR") and len(name) > 5 else name)
     both = found["DATA"] & (found["CACHE"] | found["GAME"])
     short = re.sub("[^A-Z0-9]", "", stem.upper())
     return min(both, key=lambda w: (not short.startswith(w), w != "LARP", len(w), w), default="")
+
+
+def _words(data):
+    """_WORD.findall(data), the same answer, but the regular expression only reads the few places where one of its endings stands.
+    Across a whole program it took a third of a second. A name has at most 19 letters, so a match lies within 19 bytes before its ending."""
+    spots = []
+    for end in _ENDS:
+        at = data.find(end)
+        while at >= 0:
+            spots.append((max(0, at - 19), at + len(end)))
+            at = data.find(end, at + 1)
+    found, start, stop = [], 0, -1
+    for a, b in sorted(spots):
+        if a <= stop:           # two places that touch are read as one, as the whole program would be
+            stop = max(stop, b)
+            continue
+        if stop >= 0:
+            found += _WORD.findall(data, start, stop)
+        start, stop = a, b
+    if stop >= 0:
+        found += _WORD.findall(data, start, stop)
+    return found
 
 
 # ------------------------------------------------------------------ settings and saves

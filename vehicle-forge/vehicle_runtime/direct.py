@@ -50,25 +50,18 @@ PLACE = "launcher"                                         # the folder of a cop
 LIMIT = 3 << 30
 
 
-_seen = {}
-
-
 def suits(exe):
     """Can this program take cars this way?"""
     return bool(word(exe))
 
 
 def word(exe):
-    """The word in front of its folders when this program can take cars, else "". Only a look into the file, and one while it stays the same."""
+    """The word in front of its folders when this program can take cars, else "". Only a look into the file, kept on the drive while it
+    and what lies beside it stay the same (families.looked)."""
     exe = Path(exe)
-    try:
-        s = exe.stat()
-    except OSError:
+    if not exe.is_file():
         return ""
-    key = (str(exe), s.st_size, s.st_mtime_ns)
-    if key not in _seen:
-        _seen[key] = _word(exe)
-    return _seen[key]
+    return families.looked("word", exe, ("SDL3.dll", *families.GAMES.values()), lambda: _word(exe))
 
 
 def _word(exe):
@@ -93,6 +86,8 @@ def parts(name):
 
 
 def _asks(data):
+    if b"xinput1_4" in data or "xinput1_4".encode("utf-16-le") in data:          # as most programs write it: no copy of the whole program in small letters
+        return True
     data = data.lower()
     return b"xinput1_4" in data or "xinput1_4".encode("utf-16-le") in data
 

@@ -51,9 +51,10 @@ _prints = {}
 
 
 def _digest(path):
-    """runners.digest, remembered while size and date of the file stay the same: launcher and game are hundreds of megabytes."""
+    """runners.digest and library.digest, remembered while size, date and file number stay the same: launcher and game are hundreds of megabytes,
+    and switching one car off read every installed car again."""
     s = os.stat(path)
-    key = (str(path), s.st_size, s.st_mtime_ns)
+    key = (str(path), s.st_size, s.st_mtime_ns, s.st_ino)
     if key not in _prints:
         with open(path, "rb") as f:
             _prints[key] = hashlib.file_digest(f, "sha256").hexdigest()
@@ -129,9 +130,11 @@ def instances(doc, config, reference):
 def setup_digest():
     """Unless somebody in this process gave the engine a remembering one already (the full edition's game.py does)."""
     import project
-    from vehicle_runtime import runners
+    from vehicle_runtime import library, runners
     if runners.digest is project.digest:
         runners.digest = _digest
+    if library.digest is project.digest:
+        library.digest = _digest
     return True
 
 

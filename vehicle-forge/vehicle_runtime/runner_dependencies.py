@@ -39,19 +39,24 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def ordinary_file(path):
+def ordinary_file(path, folders=None):
+    """folders (Astra XO Modkit): the folders this same check found plain a moment ago. Hundreds of files of one launcher share them."""
     try:
         for part in (path, *path.parents):
+            if folders is not None and part in folders:          # it and every folder above it
+                break
             info = part.lstat()
             if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
                 return False
+        if folders is not None:
+            folders.update(path.parents)
         return path.is_file() and path.stat().st_size > 0
     except OSError:
         return False
 
 
-def shader_valid(path):
-    if not ordinary_file(path):
+def shader_valid(path, folders=None):
+    if not ordinary_file(path, folders):
         return False
     try:
         if path.suffix == ".dxil":
@@ -66,15 +71,15 @@ def runtime_errors(folder, spec, revision):
     """Report required files, even for legacy pairs without a build manifest."""
     if spec is None:
         return []
-    errors = []
+    errors, plain = [], set()
     for name in spec["shaderFiles"]:
         path = folder / "shader-replace" / name
-        if not shader_valid(path):
+        if not shader_valid(path, plain):
             errors.append(f"shader-replace/{name}")
     for name, checksum in spec["agilityFiles"].items():
         path = folder / "D3D12" / name
         try:
-            if ordinary_file(path) and digest(path) == checksum:
+            if ordinary_file(path, plain) and digest(path) == checksum:
                 continue
         except OSError:
             pass
@@ -94,7 +99,7 @@ def runtime_errors(folder, spec, revision):
                 raise ValueError("runtime manifest revision or inventory mismatch")
             for name, checksum in files.items():
                 path = folder / "shader-replace" / name
-                if shader_valid(path) and digest(path) != checksum:
+                if shader_valid(path, plain) and digest(path) != checksum:
                     errors.append(f"shader-replace/{name} (hash mismatch)")
         except (OSError, ValueError, KeyError, TypeError):
             errors.append(MANIFEST)

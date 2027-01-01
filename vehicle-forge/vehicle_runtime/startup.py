@@ -81,9 +81,12 @@ def compile_set(out,profile=None,*,layered=False):
         info=name+"_vehicleinfostr"
         suffixes=["","_hi","_mid","_vehicleinfostr"]
         if row.get("privateHandlingInfo"):
-            from handling_info import clone
-            if (source/(name+"_handlinginfo.zmt")).read_bytes()!=clone(Path(env["archive"]),name,donor):
+            from handling_info import clone,named
+            own=(source/(name+"_handlinginfo.zmt")).read_bytes()
+            right=named(own,name,donor)
+            if right!=clone(Path(env["archive"]),name,donor):
                 raise ValueError("Incompatible private handling dependency: "+name)
+            if right is not own:remade[name+"_handlinginfo.zmt"]=right          # Astra XO Modkit: built before 0.99.27
             handling.add(name)
             overrides[name]=row.get("handlingOverrides",{})
             suffixes.insert(3,"_handlinginfo")
@@ -250,5 +253,6 @@ def compile_set(out,profile=None,*,layered=False):
     staged_files={p.relative_to(out).as_posix():digest(p) for p in out.rglob("*") if p.is_file()}
     from startup_family import PLATE_POLICY
     from wheel_part import BOXES
-    save(out/"index.json",dict(**({"layeredVfs":True} if layered else {}),**({"parts":sorted(parts),"boxes":BOXES} if parts else {}),platePolicy=PLATE_POLICY,donors=donors,packageStore=storage_id(profile),stagedFiles=staged_files,body=checksum,revisions={r["modelId"]:revision(r) for r in entries},models=[r["modelId"] for r in entries],handlingRevision=2 if handling else None,handling=overrides,handlingDigest=hashlib.sha256(catalog_data).hexdigest() if handling else None))
+    from handling_info import NAMED
+    save(out/"index.json",dict(**({"layeredVfs":True} if layered else {}),**({"named":NAMED} if handling else {}),**({"parts":sorted(parts),"boxes":BOXES} if parts else {}),platePolicy=PLATE_POLICY,donors=donors,packageStore=storage_id(profile),stagedFiles=staged_files,body=checksum,revisions={r["modelId"]:revision(r) for r in entries},models=[r["modelId"] for r in entries],handlingRevision=2 if handling else None,handling=overrides,handlingDigest=hashlib.sha256(catalog_data).hexdigest() if handling else None))
     return checksum
