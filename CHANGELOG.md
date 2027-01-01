@@ -1,5 +1,10 @@
 # Changes
 
+## 0.99.25
+
+- **New in the showroom: the Night Bike and the MIKE Raptor,** an eight-wheeled tank. One click gets them. Change them and drive them.
+- **Changed: the cars JazzBuzz made** are locked now, like other locked files. Paint, change and drive them as before. For the original file ask on Discord.
+
 ## 0.99.24
 
 - **New: locked files.** Share a car without giving away its 3D model: Export, "Locked file". Other people change it and drive it in their Modkit. No 3D program opens it.

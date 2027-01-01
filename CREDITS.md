@@ -86,3 +86,12 @@ Our own cars are made by JazzBuzz for Astra XO Modkit. All rights reserved: they
 | Sand Hauler Double | [JazzBuzz](https://github.com/jazzbuzz/astraxo-modkit) | All rights reserved |
 | Palace Box | [JazzBuzz](https://github.com/jazzbuzz/astraxo-modkit) | All rights reserved |
 | Oasis | [JazzBuzz](https://github.com/jazzbuzz/astraxo-modkit) | All rights reserved |
+
+## Guests in the showroom
+
+Made for GTA 5 by these people. All credit for them goes to their makers, and all rights stay with them. They are not in the download: each comes as one locked file when somebody opens it.
+
+| Vehicle | Original | By |
+| --- | --- | --- |
+| MIKE Raptor | [GTA5-Mods.com](https://www.gta5-mods.com/vehicles/mike-armored-car-8x8-add-on) | angel-wt, 3D model from 3DMODEL |
+| Night Bike | [GTA5-Mods.com](https://www.gta5-mods.com/vehicles/batpod-3f4dc0c1-e7b5-40e4-80e1-4e1b67adb910) | esrohraw and kazuki, 3D model by Basil_Frash |
