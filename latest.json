@@ -1,10 +1,12 @@
 {
-  "version": "0.99.25",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.25/Astra-XO-Modkit.zip",
-  "size": 234943879,
-  "sha256": "2af6733f8a299b3c36f414d57e483aa40368391b8a337270bdf9b76ebafc00b5",
+  "version": "0.99.26",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.26/Astra-XO-Modkit.zip",
+  "size": 234949952,
+  "sha256": "c05fcd7a518a771ac067455aae9aa7e4f5704311ca78a485da8f7d9bf37a1dca",
   "news": [
-    "New in the showroom: the Night Bike and the MIKE Raptor, an eight-wheeled tank. One click gets them. Change them and drive them.",
-    "Changed: the cars JazzBuzz made are locked now, like other locked files. Paint, change and drive them as before. For the original file ask on Discord."
+    "New: change your launcher with two clicks. Its name stands at the top of the garage. Click it, pick another one, and your cars come along. The game starts from there, too.",
+    "Fixed: the setup window froze for half a minute every time it opened. It answers at once now, and it no longer blocks the list of launchers.",
+    "Fixed: F4 opens a menu in every launcher. With Kerosene added, F4 did nothing in Tequila and some others.",
+    "Improved: older versions of a launcher come last, and launchers in the folder for temporary files are not offered."
   ]
 }
