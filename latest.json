@@ -1,14 +1,10 @@
 {
-  "version": "0.99.24",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.24/Astra-XO-Modkit.zip",
-  "size": 234890802,
-  "sha256": "0e4ba758b080faff6bd69f4c1069e53711f8bf519c7b7ed233538c19af2b9a8b",
+  "version": "0.99.25",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.25/Astra-XO-Modkit.zip",
+  "size": 234943879,
+  "sha256": "2af6733f8a299b3c36f414d57e483aa40368391b8a337270bdf9b76ebafc00b5",
   "news": [
-    "New: locked files. Share a car without giving away its 3D model: Export, \"Locked file\". Other people change it and drive it in their Modkit. No 3D program opens it.",
-    "Fixed: the game could close when a motorbike and a big truck, or a car with a suspension you can see, were in the same game. Your cars are repaired by themselves at the next start.",
-    "Fixed: bikes from plain 3D models no longer carry the hood scoop of the game's own car.",
-    "Fixed: the rider holds the real grips of such a bike, also when wide parts are on it.",
-    "Fixed: a car or bike you saved as a 3D model and bring back keeps the points its handlebar, doors and guns turn around.",
-    "Fixed: menus are no longer covered by the \"Click anything\" label."
+    "New in the showroom: the Night Bike and the MIKE Raptor, an eight-wheeled tank. One click gets them. Change them and drive them.",
+    "Changed: the cars JazzBuzz made are locked now, like other locked files. Paint, change and drive them as before. For the original file ask on Discord."
   ]
 }
