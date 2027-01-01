@@ -15,6 +15,9 @@ Seen in the game on 30 December 2026, on its own Phoenix and Dominator:
   game runs: every ring goes to its own place, and the side of the tyre is stretched or pressed together without a step.
 - A part needs an entry in the game's own list of models, else it is taken and nothing is drawn (models() below).
 - An empty place in the list of names is ffffffff. Zero there is a name.
+- The game keeps ready-made tables for a whole car, one row for each joint, and finds them by the signatures of all its files. The front of a motorbike has 4 joints and the one of a truck 8, and until 0.99.23 both had
+  the same signature: after the bike the game took its table for the truck, read behind the end of it and closed, at joint 315 of 321 (twice on 1 January 2027, where both were in one game). So the signature of a part
+  says its corner and how many joints it has (sign()), and parts of older cars get theirs on the way into a start (marked()).
 - The game's camera stands as far behind a car as the box around it and all its parts needs, and the box of a part is the one in the game's list of models (models()), not the size in its file. The light under the
   doors had one of 12 x 28 metres there, and the camera stood 37 metres away instead of 6 (told by the owner and measured on 31 December 2026: part on 37.5, off 7.3, on 37.6). A box inside the car changes nothing.
 """
@@ -31,7 +34,7 @@ HIDES = 0x901b22a8          # one of the game's own features: what is drawn on i
 REACH = 3.5                 # how much bigger the balls around the groups of triangles are than they have to be: a wheel may be stretched that much, and no group may vanish at the edge of the picture
 EMPTY = 0xffffffff
 INSIDE = -.4, -.8, -.1, 0, .4, .8, .3, 0            # a box within every car, for what belongs to the car itself: its suspension and the light under its doors
-BOXES = 1                   # of the boxes in a finished list of cars. A list with parts and another number is made anew once (reference_host.py)
+BOXES = 2                   # of a finished list of cars: 1 the boxes of its parts, 2 their signatures. A list with parts and another number is made anew once (reference_host.py)
 RINGS = 10                  # so many joints for the side of a tyre at most
 VERSION = 2                 # of what package.json says about the wheels of a car
 MOST = 26                   # joints in one file (native/gadgets/stretch.h has room for so many)
@@ -129,7 +132,26 @@ def names(corner, many):
     return [f"aw_rim{corner}", *(f"aw_{chr(97 + k)}{corner}" for k in range(many - 1))]
 
 
-def cut(f, corner=0, where=None, own=OWN, called=names):
+def sign(corner, joints):
+    """What is laid over the signature of the Phoenix for this part. native/gadgets/stretch.h which() works it out the same way."""
+    s = (joints * 0x9e3779b1 ^ (corner + 1) * 0x85ebca77) & EMPTY
+    s = (s ^ s >> 15) * 0xc2b2ae3d & EMPTY
+    return OWN ^ s ^ s >> 13
+
+
+def marked(raw):
+    """A finished part with the signature every part of its corner had until 0.99.23 gets the right one. Everything else comes back as it is."""
+    f = read(raw)
+    at = f.ptr(f.draw + 24) + 96
+    has, joints = _word(f, "3I", at), _word(f, "H", at + 12)[0]
+    corner = has[0] ^ OWN ^ STOCK[0]
+    if corner > len(CORNERS) + len(AXLES) or has != tuple(x ^ OWN ^ corner for x in STOCK):
+        return raw
+    new = struct.pack("<3I", *(x ^ sign(corner, joints) for x in STOCK))
+    return raw[:16 + at] + new + raw[16 + at + 12:]
+
+
+def cut(f, corner=0, where=None, called=names):
     """A few joints, one body, a signature of its own for every corner. What a car needs and a part must not have goes: names, doors, dents, lights, pairs that never touch.
     where: a function that says for the corners of a piece which joint each follows (from 1 on) and how far it has to be moved, and how many joints there are: (joints, move) = where(points), where.many."""
     from metadata_control import hash32
@@ -141,7 +163,7 @@ def cut(f, corner=0, where=None, own=OWN, called=names):
     skeleton = f.ptr(f.draw + 24)
     many, joints, groups, whole = _word(f, "H", skeleton + 108)[0], f.ptr(skeleton + 40), f.ptr(32), f.ptr(f.ptr(16) + 32)
     if many > 1:
-        put("3I", skeleton + 96, *(x ^ own ^ corner for x in _word(f, "3I", skeleton + 96)))
+        put("3I", skeleton + 96, *(x ^ sign(corner, count) for x in _word(f, "3I", skeleton + 96)))
     table, room = f.ptr(skeleton + 32), _word(f, "I", skeleton + 24)[0]
     rows = [row for row in (_word(f, "II", table + 8 * k) for k in range(room)) if row[0] != EMPTY and row[1] & 0xffff == 0]
     if many <= count or room < 2 * count + 1 or bytes(v[f.ptr(joints + 48):][:8]) != b"chassis\0" or hash32("chassis") not in (key for key, _ in rows):

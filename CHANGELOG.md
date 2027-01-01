@@ -1,5 +1,14 @@
 # Changes
 
+## 0.99.24
+
+- **New: locked files.** Share a car without giving away its 3D model: Export, "Locked file". Other people change it and drive it in their Modkit. No 3D program opens it.
+- **Fixed: the game could close** when a motorbike and a big truck, or a car with a suspension you can see, were in the same game. Your cars are repaired by themselves at the next start.
+- **Fixed: bikes from plain 3D models** no longer carry the hood scoop of the game's own car.
+- **Fixed: the rider holds the real grips** of such a bike, also when wide parts are on it.
+- **Fixed: a car or bike you saved as a 3D model** and bring back keeps the points its handlebar, doors and guns turn around.
+- **Fixed: menus** are no longer covered by the "Click anything" label.
+
 ## 0.99.23
 
 - **New: in through the front window (Trial).** Some armored GTA 5 trucks open in front. One press of F: your man climbs up, lifts the window, gets in and pulls it shut.

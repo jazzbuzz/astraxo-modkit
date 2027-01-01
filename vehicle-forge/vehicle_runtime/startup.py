@@ -66,7 +66,7 @@ def compile_set(out,profile=None,*,layered=False):
     donors={r["modelId"]:package_profile(r) for r in entries}
     for donor in {r["donor"] for r in entries if r.get("retainDonorWindows")}:
         check_inputs(donor,env["archive"])
-    staged={}
+    staged,remade={},{}
     lit={}                                                  # Astra XO Modkit: {car: (its table without our points of light, what it wants)}
     parts=[]
     catalog_data=None
@@ -109,7 +109,7 @@ def compile_set(out,profile=None,*,layered=False):
             if hashlib.sha256(data).hexdigest()!=row["files"][filename]:raise ValueError("Changed package during staging")
             resources.append((filename,hashval))
         if row.get("wheelParts") and layered:               # Astra XO Modkit: wheels for the cars of the game come along with this one. A launcher built from its source counts the files, see bare()
-            from wheel_part import stems, check, known
+            from wheel_part import stems, check, known, marked
             if not known(row["wheelParts"]):print("Warning: the wheels of "+name+" for the game's own cars were built by another version. Build this car once more to get them.",flush=True)
             for stem in stems(row["wheelParts"],name) if known(row["wheelParts"]) else ():
                 for suffix in ("","_hi","_mid"):
@@ -124,6 +124,7 @@ def compile_set(out,profile=None,*,layered=False):
                     check(data_,stem+suffix)
                     staged[filename]=(source/filename,row["files"][filename])
                     resources.append((filename,hashval))
+                    if (right:=marked(data_)) is not data_:remade[filename]=right          # built before 0.99.24
                 parts.append(stem)
         if row.get("retainDonorWindows"):
             from startup_package import info_resource
@@ -237,6 +238,7 @@ def compile_set(out,profile=None,*,layered=False):
         shutil.copyfile(src,target/filename)
         if digest(target/filename)!=digest_expected:
             raise ValueError("Package changed during copy: "+filename)
+        if filename in remade:(target/filename).write_bytes(remade.pop(filename))
     if catalog_data is not None:
         (target/"vehiclehandling.zmt").write_bytes(catalog_data)
     (out/"vehicles.lang").write_bytes(labels_data)
