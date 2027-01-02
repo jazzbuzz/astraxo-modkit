@@ -1,14 +1,14 @@
 {
-  "version": "0.99.27",
-  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.27/Astra-XO-Modkit.zip",
-  "size": 234973585,
-  "sha256": "b3e136a24e9ea4eb935b89875a5c5fc635eb783454f9229f1fe3ef7f513f0ee3",
+  "version": "0.99.28",
+  "url": "https://github.com/jazzbuzz/astraxo-modkit/releases/download/v0.99.28/Astra-XO-Modkit.zip",
+  "size": 235051526,
+  "sha256": "864fc63ab1c656f38bfe47ebdb583d41b0c0c5466cda8fc1d0bf35b9db6a460f",
   "news": [
-    "Fixed: the game could crash after a few minutes with a car of yours in it, when a Phoenix of the traffic came by. Your cars are repaired at the next start, nothing to build again.",
-    "Fixed: at night the high beam no longer shines through the rider of a bike, people in an open car, or you in front of your lamps.",
-    "Much smoother. Turning the car, opening doors and moving sliders take far less power. On a small laptop the picture runs up to three times smoother.",
-    "Your cars open at once, also after an update. A car with many parts took up to 17 seconds the first time. Now it shows after one, and parts that are still being made come onto it.",
-    "Stickers and stripes follow your hand on every slider. Sharp when you stop.",
-    "Safer: a power cut right after a change can no longer damage a car, and closing the window while a car comes in asks first."
+    "New: real engines (Trial). Every car and bike comes with an engine that fits it. I wrote down the engines of more than 800 cars and bikes, and the Modkit finds yours by its name.",
+    "New: no more speed limit. Until now no car got past about 192 km/h, whatever engine you chose. Now each car has its own gears, its own power curve and its own top speed.",
+    "New: choose which wheels push: rear, front or all four. You find it on the Engine page.",
+    "New: Tequila 2.0 works, with your settings and the same Fast-Stream Cache. Update your Tequila as you like, your cars come along by themselves.",
+    "Improved: the Engine page says 0 to 100, top speed, pull and weight as the game drives it. A white mark on each bar shows how the car was before.",
+    "Improved: turbos work like real ones: a short delay, then the push. Tires and brakes fit the engine."
   ]
 }
