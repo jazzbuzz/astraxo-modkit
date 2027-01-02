@@ -61,7 +61,7 @@ def word(exe):
     exe = Path(exe)
     if not exe.is_file():
         return ""
-    return families.looked("word", exe, ("SDL3.dll", *families.GAMES.values()), lambda: _word(exe))
+    return families.looked("word", exe, ("SDL3.dll", *families.GAMES.values(), families.TEQUILA_NATIVE[0]), lambda: _word(exe))
 
 
 def _word(exe):
@@ -72,6 +72,9 @@ def _word(exe):
         if library := families.whole_game(exe):          # no words to look for: it is the game itself
             return "LARP" if _asks(library.read_bytes()) else ""
         data = exe.read_bytes()
+        if families.native_only(exe):           # Tequila 2.0: its words are the same, but only its native library loads what lies beside tequila.exe
+            library = exe.parent / families.TEQUILA_NATIVE[0]
+            return families.word(data, exe.stem) if library.is_file() and _asks(library.read_bytes()) else ""
         # It starts a game from the command line, and it loads the controller library that lies beside it, by itself or through SDL. That is the way in.
         if b"--execute" not in data and not any(mark in data for mark in families.NATIVE) or not _asks(data) and not ((exe.parent / "SDL3.dll").is_file() and _asks((exe.parent / "SDL3.dll").read_bytes())):
             return ""
@@ -105,6 +108,10 @@ def program_files(exe):
             for path, rel, info in everything(root / folder, folder):
                 if info is not None:
                     found[rel.as_posix()] = path
+    if families.native_only(exe):                   # Tequila 2.0 brings its native program in its zip: that is part of the launcher. What it makes there on the PC is not, see bring_made
+        for path, rel, info in everything(root / "native", "native") if (root / "native").is_dir() else ():
+            if info is not None and _shipped(rel):
+                found[rel.as_posix()] = path
     for folder, mark in LIBRARY:                    # some people keep these in the folder of the game, and the launcher looks there next
         if f"{folder}/{mark}" not in found and (other := _bin_of_the_game(exe)) and (other / folder / mark).is_file():
             for path, rel, info in everything(other / folder, folder):
@@ -115,6 +122,15 @@ def program_files(exe):
     if sum(p.stat().st_size for p in found.values()) > LIMIT:
         raise ValueError("The launcher's folder is unexpectedly large.")
     return found
+
+
+def _shipped(rel):
+    """A file of Tequila's `native` folder that comes in its zip: its libraries and programs, and Microsoft's runtime in D3D12. Its tequila.exe there is the game, made on the PC
+    from the player's own files, and the pack, the pipelines and the logs are made there, too. Other mods somebody put in there stay out, as beside the launcher (Astra XO Modkit)."""
+    parts = [part.lower() for part in rel.parts]
+    if len(parts) == 3 and parts[1] == "d3d12":
+        return True
+    return len(parts) == 2 and Path(parts[1]).suffix in (".dll", ".exe") and parts[1] != "tequila.exe" and parts[1] not in STRANGERS
 
 
 def _bin_of_the_game(exe):
@@ -166,6 +182,12 @@ def describe(stock, fingerprint):
     return target, "lmb" if lmb else "vodka" if families.window_settings(stock) else "other", RUNNER_PROFILES[target][2].split(" ")[0] if target else ""
 
 
+def unfinished(stock):
+    """The files a Tequila 2.0 still lacks to play, [] for every other launcher. Its update is not finished while one is missing."""
+    stock = Path(stock)
+    return [name for name in families.TEQUILA_NATIVE if not (stock.parent / name).is_file()] if families.native_only(stock) else []
+
+
 def prepare(stock, progress=lambda text: None, cancelled=lambda: False, name="", version="", saves=None, like=None):
     """Make the copy. Returns the program in it, ready for use(). name and version are what people call it.
     saves: the folder of a newer LARP More Better that can't take cars. This one plays with the saves of that one.
@@ -177,6 +199,9 @@ def prepare(stock, progress=lambda text: None, cancelled=lambda: False, name="",
     require_windows_runner()
     stock = Path(stock).resolve(strict=not like)
     source = Path(like).resolve(strict=True) if like else stock
+    if missing := unfinished(source):
+        # An update that is not finished: the window of 1.1.0 leaves out files it does not know, and the one of 2.0 fetches them at its first start. The copy in use stays as it is
+        raise ValueError(f"Your Tequila is not complete yet ({', '.join(missing)} is missing). Open Tequila once and let it finish its update, then try again.")
     if not suits(source):
         raise ValueError("This launcher can't load cars.")
     idle({"process": stock.name})
@@ -774,8 +799,9 @@ def vodka_native(exe, launch, env, cache, game, maker):
 def attach(exe, env, *, external=False, game=None):
     """Give this start the person's own saves, cache and settings. Returns what the launcher's own window would add to the command line, or a whole command line (Alone).
     external: that window starts the game itself and has passed all of it on already."""
-    from .runner_storage import TEQUILA_OWN, addon_for, apply_launcher_settings, apply_runtime_paths, graphics_card
+    from .runner_storage import addon_for, apply_launcher_settings, apply_runtime_paths, graphics_card, tequila_own
     data = policy(exe)
+    only = families.native_only(exe)                            # Tequila 2.0: nothing but the native way
     stock, cache, saves, settings = storage(exe)
     name, mine, words = data.get("word") or "LARP", {}, []
     launch, home = settings.get("launch") or {}, Path(data["saves"]) / "bin" if data.get("saves") else stock.parent        # home: where the person's own launcher keeps its add-ons
@@ -792,10 +818,10 @@ def attach(exe, env, *, external=False, game=None):
             mine["LARP_MNK_BINDINGS"] = str(stock.parent / "bindings.ini")
     else:
         if "engine" in launch:                                  # Tequila's window takes these away from what Windows brings along
-            for key in [key for key in env if key.upper() in TEQUILA_OWN and key.upper() != "LARP_ENGINE"]:
+            for key in [key for key in env if key.upper() in tequila_own(only) and key.upper() != "LARP_ENGINE"]:
                 del env[key]
-        if launch.get("engine") == "native":                    # what was chosen in Tequila's window. If this PC can't, it starts the classic way by itself
-            mine["LARP_ENGINE"] = "native"
+        if launch.get("engine") == "native" or only:            # what was chosen in Tequila's window. If this PC can't, it starts the classic way by itself. From 2.0 on there is
+            mine["LARP_ENGINE"] = "native"                      # no other, also when an old settings file still says "classic" (config.rs of 2.0.0)
         if settings or data["kind"] == "vodka":                 # a Vodka nobody has opened yet has the usual settings
             apply_launcher_settings(settings, mine, stock, data=saves)
         if data["kind"] == "vodka":
@@ -833,8 +859,9 @@ def attach(exe, env, *, external=False, game=None):
         for key, folder in (("DLSS_PATH", "streamline"), ("FSR_PATH", "fsr")):
             if (exe.parent / folder).is_dir():
                 mine["LARP_" + key] = str(exe.parent / folder)          # all of NVIDIA's files lie in one folder there
-    if name in families.NATIVE.values() or mine.get("LARP_ENGINE") == "native":
-        bring_made(stock.parent / "native", exe.parent / "native")
+    if name in families.NATIVE.values() or mine.get("LARP_ENGINE") == "native" or only:
+        listed = {key.lower() for key in data["files"]}         # what came with the copy and was checked stays: after an update of Tequila its new libraries would not fit this tequila.exe
+        bring_made(stock.parent / "native", exe.parent / "native", lambda rel: ("native/" + rel.as_posix()).lower() not in listed)
     if name == "SUSPECT_NATIVE":
         mine.update(LARP_HOME=str(stock.parent / "home"), LARP_UPDATE_CHECK="0")
     mine.update(LARP_DATA_DIR=str(saves), LARP_CACHE_DIR=str(cache))

@@ -411,8 +411,101 @@ TEQUILA_OWN = frozenset("LARP_" + name for name in """
     RAIN_BARRIERS KILLS_GO_ON FSR_FG_MOTION RDNA2_BENT_CONES RDNA2_NIGHT_SHADOWS DSTORAGE_CACHE_GB""".split())
 
 
-def tequila(launch, language, env, threads=None):
-    """What only Tequila's window hands over (process.rs of its 1.0.0, read on 31 December 2026; Astra XO Modkit). A setting it does not have stays unsaid, then the program decides."""
+# What the window of Tequila 2.0.0 decides itself besides (MANAGED_LARP_ENV_KEYS in its process.rs, read on 2 January 2027; Astra XO Modkit). Only for that one and newer: an older
+# window lets these through from Windows and from its Debug tab
+TEQUILA2_OWN = TEQUILA_OWN | frozenset("LARP_" + name for name in """
+    ANR_PATH OPTISCALER_FG DS_PHONE_CALLS DS_CAR_FEEL DS_TRIGGER_STYLE DS_ROAD_FEEL DS_KNOCKS TRIGGER_FULL_AT""".split()) | {"TEQUILA_JOURNAL", "TEQUILA_JOURNAL_EVERY", "TEQUILA_JOURNAL_AREAS"}
+# The game's own detail settings its window sets with "Console detail" off, each with the value that takes it back (CONSOLE_DETAIL in process.rs of 2.0.0)
+CONSOLE_DETAIL = ("MODEL_DETAIL", "PEOPLE_DETAIL", "TEXTURE_DISTANCE", "TEXTURES_AT_SPEED", "RT_TREE_DISTANCE", "TREE_CHANGE", "TREE_FADE", "TREE_FAR_FADE", "LOD_GRADIENT", "FADE_IN")
+FAST_STREAM = {"off": None, "8gb": "8", "16gb": "16", "32gb": "32", "full": "full"}         # gdeflate_cache_gb in config.rs of Tequila 2.0.0
+PAD_BUTTONS = ("A", "B", "X", "Y", "LB", "RB", "LT", "RT", "LS", "RS", "View", "Menu", "Up", "Down", "Left", "Right")
+
+
+def tequila_own(native=False):
+    """The variables Tequila's window takes away from what Windows brings along: those of 2.0 when this Tequila is 2.0 or newer."""
+    return TEQUILA2_OWN if native else TEQUILA_OWN
+
+
+def _kept(data, key):
+    """What the game's own menu keeps in settings.ini for a key it has no row for in the window. The last line counts (kept in native.rs of Tequila 2.0.0)."""
+    try:
+        lines = (Path(data) / "7952987A/settings.ini").read_text(encoding="utf-8-sig", errors="replace").splitlines()
+    except (OSError, TypeError, ValueError):
+        return None
+    found = [value.strip() for name, sign, value in (line.partition("=") for line in lines) if sign and name.strip() == key]
+    return found[-1] if found else None
+
+
+def tequila2(launch, env, say, places=None, data=None, card=None):
+    """What only the window of Tequila 2.0 hands over besides (prepare_command, enginehook_options and fast_stream_folder_env in its process.rs, environment in its native.rs;
+    Astra XO Modkit). The same rules: a setting the file does not have, or with a value that window would throw away, stays unsaid, then the program decides.
+    Above all the Fast-Stream Cache: the game from the modkit takes the same size and the same folder, so it never fills a second one. Without a folder of its own it lies in
+    `gdeflate` in the cache folder, and that is the person's own, too."""
+    places, amd = places or {}, (card or ("", ""))[0] == "amd"
+    flag = lambda key: launch[key] if isinstance(launch.get(key), bool) else None
+    mode = launch.get("gdeflateCacheMode")
+    if isinstance(mode, str) and mode in FAST_STREAM:
+        size = FAST_STREAM[mode]
+        say("PC_GDEFLATE_CACHE", "1" if size else "0")
+        say("PC_GDEFLATE_ENCODE", "1" if size else "0")
+        if size:
+            say("PC_GDEFLATE_GB", size)
+            folder = places.get("fastStreamDir")
+            if isinstance(folder, str) and folder and Path(folder).is_absolute() and not folder.startswith("\\\\"):
+                say("PC_GDEFLATE_DIR", folder)
+    for key, names in (("scriptFixes", ("PC_SCRIPT_FIXES", "PC_SCRIPT_TIME_FIX")), ("preinputPacing", ("PC_PREINPUT_PACE",))):
+        if flag(key) is not None:
+            for name in names:
+                say(name, int(flag(key)))
+    if flag("amdAgs") is not None:
+        say("PC_AMD_AGS", int(flag("amdAgs") and amd))          # on another card the switch shows as off, and is
+    for key, name, when, value in (("memoryGovernor", "MEMORY_GOVERNOR", False, "watch"), ("smoothTurns", "PC_TURN_SMOOTH", True, "1"), ("fgFillGaps", "PC_FG_FILL_GAPS", True, "1"),
+                                   ("rrWater", "RR_WATER", True, "1"), ("fineHair", "PC_RENDER_HAIR", False, "0"), ("fsrFgMotion", "FSR_FG_MOTION", True, "1"),
+                                   ("waterSparkles", "ASYNC_COMPUTE", True, "0"), ("dsKnocks", "DS_KNOCKS", False, "0"), ("fastStartup", "FAST_STARTUP", False, "0")):
+        if flag(key) is when:
+            say(name, value)
+    for key, name in (("steadyLight", "STEADY_INDIRECT_LIGHT"), ("rtFarObjects", "RT_FAR_OBJECTS")):
+        if flag(key) is not None:
+            say(name, int(flag(key)))
+    if flag("rdna2ShadowFix") is False:
+        say("RDNA2_BENT_CONES", "0")
+        say("RDNA2_NIGHT_SHADOWS", "0")
+    if flag("consoleDetail"):
+        for name in CONSOLE_DETAIL:
+            say(name, "0")
+    if launch.get("fogFilter") in ("on", "off"):
+        say("FOG_FILTER", "1" if launch["fogFilter"] == "on" else "0")
+    if flag("dsCarFeel") and launch.get("dsTriggers") is not False:
+        say("DS_CAR_FEEL", "1")
+    if flag("dsPhoneCalls") and launch.get("dsSpeaker") == "all":
+        say("DS_PHONE_CALLS", "1")
+    if launch.get("dsRoadFeel") in ("off", "strong"):
+        say("DS_ROAD_FEEL", launch["dsRoadFeel"])
+    if launch.get("dsTriggerStyle") == "ps5":
+        say("DS_TRIGGER_STYLE", "ps5")
+    full = [launch.get(key) for key in ("triggerFullLeft", "triggerFullRight")]
+    if all(isinstance(at, str) for at in full):
+        full = [min(100, max(20, int(at))) if re.fullmatch(r"\d{1,3}", at) else 100 for at in full]
+        if full != [100, 100]:
+            say("TRIGGER_FULL_AT", f"{full[0]},{full[1]}")
+    # What the classic program took as words, and the native one only as variables
+    if launch.get("console") in ("series-x", "series-s"):
+        say("CONSOLE", launch["console"])
+    for key, name in (("streamBudget", "STREAM_BUDGET_MB"), ("cardBudget", "CARD_BUDGET_MB")):
+        if type(launch.get(key)) is int and launch[key] > 0:
+            say(name, launch[key])
+    if flag("skipIntro") and str(_kept(data, "skip_intro") or "").lower() != "all":
+        say("SKIP_INTRO", "on")
+    chord = launch.get("padMenuChord")
+    if flag("padMenu") and isinstance(chord, str) and chord.strip():
+        held = [name.strip().lower() for name in chord.split("+")]
+        if all(name in map(str.lower, PAD_BUTTONS) for name in held):
+            say("PAD_MENU_CHORD", "+".join(name for name in PAD_BUTTONS if name.lower() in held))
+
+
+def tequila(launch, language, env, threads=None, native=False, places=None, data=None, card=None):
+    """What only Tequila's window hands over (process.rs of its 1.0.0, read on 31 December 2026; Astra XO Modkit). A setting it does not have stays unsaid, then the program decides.
+    native: a Tequila 2.0 or newer, which has more of them, see tequila2()."""
     def say(name, value):
         env["LARP_" + name] = str(value)
     # A value its window would throw away (a file written by hand, or half) stays unsaid
@@ -456,7 +549,9 @@ def tequila(launch, language, env, threads=None):
             say("ASYNC_COMPUTE", 0)
     if isinstance(language, str) and re.fullmatch(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*", language):
         say("LANGUAGE", language)
-    env.update({name: value for name, value in debug_variables(launch.get("debugVars")).items() if name not in TEQUILA_OWN})          # the Debug tab has the last word, about the language too
+    if native:
+        tequila2(launch, env, say, places, data, card)
+    env.update({name: value for name, value in debug_variables(launch.get("debugVars")).items() if name not in tequila_own(native)})          # the Debug tab has the last word, about the language too
 
 
 def apply_launcher_settings(config, env, launcher, *, card=None, data=None):
@@ -526,7 +621,8 @@ def apply_launcher_settings(config, env, launcher, *, card=None, data=None):
         if path.is_absolute() and path.exists():
             env[name] = str(real_place(path))
     if "engine" in launch:                          # only Tequila has two ways to play under this name
-        tequila(launch, config.get("language"), env)
+        from .families import native_only
+        tequila(launch, config.get("language"), env, native=native_only(launcher), places=places, data=data, card=card)
     apply_runtime_paths(config, env, launcher)
     for name, value in own_variables(launch.get("customEnv")).items():
         env.setdefault(name, value)                 # its window refuses names it sets itself

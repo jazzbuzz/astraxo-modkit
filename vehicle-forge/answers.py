@@ -16,7 +16,7 @@ from pathlib import Path
 GROUPS = {
     "launchers": ("vehicle_runtime.runners", "directory executable profiles active label rename add detect inspect target_conflict saved_target component_pair"),
     "store": ("vehicle_runtime.library", "installation_folder check_build refresh publish ordinary_path"),
-    "copies": ("vehicle_runtime.direct", "settle policy suits is_copy profile copies current prepare use tidy storage _toml"),
+    "copies": ("vehicle_runtime.direct", "settle policy suits is_copy profile copies current prepare use tidy storage _toml unfinished"),
     "names": ("vehicle_runtime.families", "is_window title window_settings"),
     "views": ("vehicle_runtime.game_environment", "mend lost release own_view"),
     "play_link": ("vehicle_runtime.launcher_link", "entry places _upgrade_entry stock_path config_path original candidate connect windows"),

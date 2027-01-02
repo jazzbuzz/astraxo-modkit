@@ -35,6 +35,10 @@ NATIVE = {b"darner_native.dll": "DARNER", b"suspect_native.dll": "SUSPECT_NATIVE
 GAMES = {"larp.exe": "larp_runtime.dll", "funk.exe": "hustler_game.dll"}           # programs that are the whole game, and the library of the launcher behind them, see whole_game
 LATER = {"tequila.exe", "darner.exe", "suspect-native.exe"}         # these go on making shaders behind a closed game, see processes.py
 HOOKS = ("COROQ", "KELVAROQ")            # they name what they load in COROQ_LOAD_DLLS, and VISE has a file for that (forge_package.HOOK)
+# Tequila from 2.0.0 on has no Classic any more: tequila.exe always makes and starts the game as a program of its own, out of what its zip brings in `native`
+# (SHIPPED in launcher/src-tauri/src/native.rs of 2.0.0). Only that library still loads the controller library beside tequila.exe (ROOT_PROXIES in
+# native/crates/tequila-pc/src/mods.rs). Its 2.0.0-legacy, and every version before, still has both ways and reads LARP_ENGINE (Astra XO Modkit).
+TEQUILA_NATIVE = ("native/tequila_native.dll", "native/tequila-native.exe", "native/D3D12/D3D12Core.dll")
 _WORD = re.compile(rb"([A-Z][A-Z0-9]{1,18})_(DATA|CACHE|GAME)_DIR")
 _ENDS = (b"_DATA_DIR", b"_CACHE_DIR", b"_GAME_DIR")             # how every match of _WORD ends
 _PLAIN = re.compile(r"[A-Za-z0-9_.,:+-]{1,64}")
@@ -126,6 +130,21 @@ def whole_game(exe):
     exe = Path(exe)
     name = GAMES.get(exe.name.lower())
     return exe.parent / name if name and (exe.parent / name).is_file() else None
+
+
+def native_only(exe):
+    """Is this a Tequila that knows only the native way, 2.0.0 or newer? Its program names its native library, and no longer the variable that chose between the two ways.
+    Only a look into the program, kept on the drive like the others (Astra XO Modkit)."""
+    exe = Path(exe)
+    return exe.suffix.lower() == ".exe" and exe.is_file() and looked("native-only", exe, TEQUILA_NATIVE[:1], lambda: _native_only(exe))
+
+
+def _native_only(exe):
+    try:
+        data = exe.read_bytes() if exe.stat().st_size < 512 << 20 else b""
+    except OSError:
+        return False
+    return b"tequila_native.dll" in data and b"LARP_ENGINE" not in data and b"LARP_DATA_DIR" in data
 
 
 def is_funk(exe):

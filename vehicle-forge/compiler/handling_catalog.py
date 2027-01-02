@@ -58,7 +58,7 @@ def split(payload):
 # SDK trial bounds for this donor, not engine-wide limits.
 FIELDS = {
     "fSuspensionRaise": (105,156,0.02,0,0.05),
-    "fEngineInertia": (93,24,0.165,0.165,1.0),
+    "fEngineInertia": (93,24,0.165,0.01,1.0),
     "fMass": (65,8,1660,150,4000),
     "fBrakeForce": (86,180,0.375,0.04,1.3),
     "fSteeringLock": (86,8,0.725,0.1,0.99),
@@ -71,11 +71,33 @@ FIELDS = {
     "fCentreOfMassZ": (65,40,0.21,-0.25,0.55),
     "fInertiaZ": (65,56,1.775,0.9,3.0),
     "fDownforce112": (112,24,0.85,0,3.0),
-    # Not on a slider yet, here so the page can show and later set them: top speed in m/s (a guess, unnamed 111+156), engine torque, drive split.
-    "fMaxFlatVelocity": (111,156,60,20,100),
-    "fEngineTorqueMultiplier": (93,32,453,50,2200),
-    "fDriveBias": (86,96,0,0,1),
+    "fDriveBias": (86,96,0,0,1),          # the share of the engine that goes to the front wheels
+    # An engine of its own (modkit/garage/motor.py, docs/ENGINE.md), read in the game's code and measured on its runway on 2 January 2027.
+    # The speed in m/s at the highest revs of the last gear (from 45 m/s on the game takes a little less). Nothing else sets the top speed, and no car gets past it.
+    "fMaxFlatVelocity": (111,156,60,5,170),
+    "fEngineTorqueMultiplier": (93,32,453,5,9000),      # Nm where the curve is 1
+    "fEngineBraking": (93,28,62,0,600),                 # Nm the engine holds back at the highest revs without gas
+    "fTurboSpool": (93,76,0.5,0.05,8),                  # how fast the turbo comes, in halves a second from empty (-1) to full (+1)
+    "fTurboFull": (93,80,0,-0.5,1.5),                   # what a full turbo adds to the force, in parts of it. No car of the game uses the three, the code for it is there and works
+    "fTurboEmpty": (93,84,0,-0.8,0.5),                  # and an empty one
+    "fGearUpSeconds": (111,132,0.42,0.01,1.5),
+    "fGearDownSeconds": (111,136,0.08,0.005,1.0),
+    "fInitialDragCoeff": (65,12,0.00049,0.0001,0.002),  # the air holds back with .9 times this times the speed squared, whatever the car weighs
 }
+
+
+# Astra XO Modkit: what is more than one number. The gears lie in a list of block 16 (reverse first, below zero), the force over the revs in a curve of block 13 with its points
+# in block 118. Both are the donor's, so a car with an own set gets a list and a curve of its own, as its tyres do. All of a set or nothing of it:
+# "gear.1" to "gear.N" without a hole, each longer than the one before; "revs.idle", "revs.top" and the force at CURVE points evenly apart between them.
+CURVE,GEARS = 10,10
+MOTOR = {
+    "revs.idle": (850,10,4000),
+    "revs.top": (5000,1500,22000),
+    **{f"torque.{i+1}": (v,0,1) for i,v in enumerate((0.68,0.8278,0.9267,0.984,0.9876,0.9415,0.8589,0.7655,0.6787,0.58))},
+    "gear.R": (-2.78,-15,-0.2),
+    **{f"gear.{i+1}": (v,0.1,15) for i,v in enumerate((2.8,1.99,1.39,1.0)+(1.0,)*(GEARS-4))},
+}
+GEAR_LIST,CURVES,CURVE_POINTS = (111,184,16),(93,16,13,48),(118,20)
 
 
 # Astra XO Modkit: what each axle has of its own, as "front.fSuspensionRaise". Its place in the block, the donor's value in front and behind, and the bounds.
@@ -118,18 +140,35 @@ def flat():
         for name,(_,own,low,high) in table.items():
             for i,end in enumerate(("front","rear")):
                 out[end+"."+name]=(own[i],low,high)
-    return out
+    return {**out,**MOTOR}
+
+
+def motor(values):
+    """([reverse, first gear, ...] or None, [(revs, force), ...] or None) a car has of its own, else ValueError for half a set."""
+    own=[k for k in values if k in MOTOR]
+    gears=sorted(int(k[5:]) for k in own if k.startswith("gear.") and k!="gear.R")
+    ratios=[values[f"gear.{i}"] for i in gears]
+    if gears!=list(range(1,len(gears)+1)) or "gear.R" in own and not gears or any(b>=a for a,b in zip(ratios,ratios[1:])):
+        raise ValueError("The gears must be a whole set, each longer than the one before")
+    need=("revs.idle","revs.top",*(f"torque.{i+1}" for i in range(CURVE)))
+    have=[k in values for k in need]
+    if any(have) and (not all(have) or values["revs.top"]<values["revs.idle"]+500 or max(values[k] for k in need[2:])<=0):
+        raise ValueError("The engine's curve must be whole")
+    idle,top=(values["revs.idle"],values["revs.top"]) if all(have) else (0,0)
+    return ([values.get("gear.R",MOTOR["gear.R"][0]),*ratios] if gears else None,
+            [(0,0),*((idle+(top-idle)*i/(CURVE-1),values[k]) for i,k in enumerate(need[2:]))] if all(have) else None)
 
 
 def validate(values,private):
     if not isinstance(values,dict) or (values and private is not True):
         raise ValueError("Handling overrides require a private profile")
     for field,value in values.items():
-        if field not in FIELDS and not per_axle(field) and not per_axle(field,TYRES) or type(value) not in (int,float):
+        if field not in FIELDS and field not in MOTOR and not per_axle(field) and not per_axle(field,TYRES) or type(value) not in (int,float):
             raise ValueError("Unsupported handling property: "+str(field))
-        low,high=(per_axle(field) or per_axle(field,TYRES) or FIELDS[field])[-2:]
+        low,high=(per_axle(field) or per_axle(field,TYRES) or FIELDS.get(field) or MOTOR[field])[-2:]
         if not low<=value<=high:
             raise ValueError(f"{field} must be between {low} and {high}")
+    motor(values)
     return values
 
 
@@ -218,6 +257,26 @@ def extend(stock,names,overrides=None,*,donors=None):
                         if stock_tyres[src+TYRE*end+offset:src+TYRE*end+offset+4]!=struct.pack("<f",default):
                             raise ValueError("Unexpected tyre default for "+field)
                         struct.pack_into("<f",blocks[8],dest+TYRE*end+offset,value)
+            gears,curve=motor(values)
+            if index==GEAR_LIST[0] and gears:           # Astra XO Modkit: gears of its own, one list behind all the others
+                _,place,pool=GEAR_LIST
+                if struct.unpack_from("<Q",block,start+place)[0]&0xfffff!=pool or len(blocks[pool])%4:
+                    raise ValueError("Invalid gear list")
+                struct.pack_into("<QHH",block,start+place,pool|(len(blocks[pool])<<20),len(gears),len(gears))
+                blocks[pool].extend(struct.pack(f"<{len(gears)}f",*gears))
+            if index==CURVES[0] and curve:              # and its own force over the revs
+                _,place,pool,size=CURVES
+                points,wide=CURVE_POINTS
+                old=struct.unpack_from("<Q",block,start+place)[0]
+                src=old>>20
+                if old&0xfffff!=pool or src%size or len(blocks[pool])%size or len(blocks[points])%wide or struct.unpack_from("<Q",blocks[pool],src+32)[0]&0xfffff!=points:
+                    raise ValueError("Invalid engine curve")
+                new=bytearray(blocks[pool][src:src+size])
+                struct.pack_into("<I",new,8,hash32(name+" engine"))         # the game's curves carry a name of their own here; the same one always belongs to the same points
+                struct.pack_into("<QHH",new,32,points|(len(blocks[points])<<20),len(curve),len(curve))
+                struct.pack_into("<Q",block,start+place,pool|(len(blocks[pool])<<20))
+                blocks[pool].extend(new)
+                blocks[points].extend(b"".join(struct.pack("<5f",revs,force,0,0,0) for revs,force in curve))
             for field,value in values.items():
                 if field not in FIELDS:
                     continue

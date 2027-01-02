@@ -1,5 +1,17 @@
 # Changes
 
+## 0.99.28
+
+- **New: real engines (Trial).** Every car and bike comes with an engine that fits it. I wrote down the engines of more than 800 cars and bikes, and the Modkit finds yours by its name.
+- **New: no more speed limit.** Until now no car got past about 192 km/h, whatever engine you chose. Now each car has its own gears, its own power curve and its own top speed.
+- **New: choose which wheels push:** rear, front or all four. You find it on the Engine page.
+- **New: Tequila 2.0 works,** with your settings and the same Fast-Stream Cache. Update your Tequila as you like, your cars come along by themselves.
+- **Improved: the Engine page** says 0 to 100, top speed, pull and weight as the game drives it. A white mark on each bar shows how the car was before.
+- **Improved: turbos** work like real ones: a short delay, then the push. Tires and brakes fit the engine.
+- **Improved: Driving help (Trial)** keeps the tail of a strong car now. You switch it off in the F4 menu, for drifting.
+- **Fixed: cars with a strong engine or bigger wheels** got double power by mistake and slid away.
+- **Put your cars in the game once more** to give them their new engine.
+
 ## 0.99.27
 
 - **Fixed: the game could crash after a few minutes** with a car of yours in it, when a Phoenix of the traffic came by. Your cars are repaired at the next start, nothing to build again.

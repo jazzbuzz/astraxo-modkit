@@ -308,7 +308,8 @@ def resources(files, key):
         identifier = row.findtext("handlingId","").lower()
         for item in xml(handling).findall("./HandlingData/Item"):
             if identifier and item.findtext("handlingName","").lower()==identifier:
-                for field in ("fMass","fInitialDriveForce","fBrakeForce","fSteeringLock","fSuspensionRaise"):
+                for field in ("fMass","fInitialDriveForce","fBrakeForce","fSteeringLock","fSuspensionRaise",
+                              "fInitialDriveMaxFlatVel","nInitialDriveGears","fDriveBiasFront","fDriveInertia","fClutchChangeRateScaleUpShift","fTractionCurveMax","fInitialDragCoeff"):          # Astra XO Modkit: the second row for its engine (garage/motor.py)
                     value = item.find(field)
                     if value is not None:
                         parsed = float(value.get("value"))
@@ -844,7 +845,7 @@ def write_glb(root, folder, destination, name, row=None, mods=(), tuning=(), unr
         doc["extras"]["liveries"] = found
     if row is not None:
         doc["extras"]["vehicle"]={x.tag:x.text for x in row if x.tag in
-                                  ("vehicleMakeName","gameName","handlingId","vehicleClass","layout")}
+                                  ("vehicleMakeName","gameName","handlingId","vehicleClass","layout","audioNameHash")}
     blob.extend(bytes(-len(blob)%4))
     doc["buffers"]=[dict(byteLength=len(blob))]
     header=json.dumps(doc,separators=(",",":"),allow_nan=False).encode()
